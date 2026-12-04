@@ -4,7 +4,7 @@ As-built ≠ intent. This file records what actually shipped, and every place th
 
 | Milestone | State | PR |
 |---|---|---|
-| FC0 — the spec | | |
+| FC0 — the spec | ✅ done (FC-1 spec, FC-2 listing-ready) | #3, this PR |
 | FC1 — import | | |
 | FC2 — contracts release | | |
 | FC3 — registry + launcher | | |

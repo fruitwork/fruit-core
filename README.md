@@ -1,10 +1,23 @@
 # Fruit.work
 
-A multi-tenant SaaS on Cloudflare alone, kept as an
-[Orun](https://github.com/sourceplane/orun) desired-state repository:
-twelve bounded-context Workers behind one public edge API, a Next.js console
-on Workers + Static Assets, and Cloudflare D1 and KV as the data plane.
-Merges to `main` deploy it to `stage` and `prod`.
+**Fruit.work: one login, one drive and one MCP endpoint for a suite of professional tools.**
+
+`fruit-core` is the platform every Fruit app shares: sign-in and organisations, members and roles, a drive with versions, sharing, links and guests, live review and comments, Ask across documents with citations, Spaces, one remote MCP endpoint for agents, jobs, credits, the app registry, the launcher and console, and the `fruit.work` site. Apps — [Fruit PDF](https://github.com/fruitwork/fruit-pdf) first — plug in through a manifest (`fruit-app.yaml`), service bindings and versioned contracts (`@fruit/contracts`, `@fruit/sdk`, `@fruit/app-sdk`, the `fruit-host` crate). They keep no users, orgs, files or comments of their own.
+
+## Lineage
+
+- Derived from [Pagewell](https://github.com/vijayakrishnans/pagewell) at `d0dcc906862d56b7b2b0ce269b1d725ecd00ab2e` (Apache-2.0), modified: Pagewell's platform, drive, review, AI and MCP moved here; its PDF editor, runner and e-signatures moved to fruit-pdf. Every file and where it went is in [`specs/epics/fruit-core-suite-platform/MOVE-MAP.md`](specs/epics/fruit-core-suite-platform/MOVE-MAP.md).
+- Built from the [Orunbase](https://orunbase.com) `cirrus-baseline` (listed on [openproduct.live](https://openproduct.live)).
+- Fruit PDF is built on [PdfCraft](https://github.com/storytold/pdfcraft) (Apache-2.0).
+- **Not affiliated with ArtCraft or Adobe.** See [`NOTICE`](NOTICE) and [`THIRD_PARTY_NOTICES.md`](THIRD_PARTY_NOTICES.md).
+
+## Where things are
+
+| | |
+|---|---|
+| Design of record | [`specs/epics/fruit-core-suite-platform/`](specs/epics/fruit-core-suite-platform/) (epic FC, FC0–FC10) |
+| Deploys | merges to `main` converge `stage` and `prod` through Orunbase (workspace `fruit-core`) |
+| Contributing | [`CONTRIBUTING.md`](CONTRIBUTING.md) · security: [`SECURITY.md`](SECURITY.md) |
 
 ## Live deployment
 
@@ -102,3 +115,5 @@ secret in the workspace.
 The product answers on workers.dev from its first deploy. To serve it on
 your own domain, follow "Setting the domain later" in
 [ai/context/operations.md](ai/context/operations.md).
+
+Licensed under Apache-2.0.

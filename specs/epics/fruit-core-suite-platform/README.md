@@ -8,7 +8,7 @@ It is for the organisations that use Fruit apps and for the people who build the
 
 | Field | Value |
 |-------|-------|
-| Status | Draft |
+| Status | In progress (FC0 ✅) |
 | Cluster | **FC** (FC0–FC10) · Orunbase epic `fruit-core-suite-platform` = EP-3 (`epc_4JANWAQ1`) in workspace `fruit-core` (`ws_M2C17MFJ`) |
 | Owner(s) | `apps/*-worker` (Cirrus platform, files, review, ai, mcp, jobs) · `packages/contracts` + `packages/sdk` + `packages/app-sdk` + `crates/fruit-host` (the wire) · `apps/web-console-next` (console + launcher) · `apps/site` (fruit.work) |
 | Builds on | `cirrus-baseline` `baseline-v29` (the registry resolves the requested v28 to v29), derived from `vijayakrishnans/pagewell@d0dcc906862d56b7b2b0ce269b1d725ecd00ab2e` (Apache-2.0) |

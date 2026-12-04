@@ -32,8 +32,8 @@ FC0 `mls_15FQMHZF` · FC1 `mls_4H4KX8BP` · FC2 `mls_8N44PY8T` · FC3 `mls_BE45W
 
 | Key | Milestone | PR | Rung |
 |---|---|---|---|
-| FC-1 | FC0 | (this PR) | |
-| FC-2 | FC0 | | |
+| FC-1 | FC0 | #3 (91f6f96) | done on merge |
+| FC-2 | FC0 | (this PR) | |
 
 ## Skill revisions run under (orun skills list, 2026-12-04)
 

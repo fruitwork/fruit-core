@@ -1,0 +1,23 @@
+apiVersion: orun.io/v1
+kind: TaskContract
+metadata:
+  name: FC-2
+  title: "FC0: fruit-core is a public, listing-ready repository"
+spec:
+  goal: "fruitwork/fruit-core carries LICENSE, NOTICE, THIRD_PARTY_NOTICES, SECURITY, CONTRIBUTING and a README with its Pagewell and PdfCraft lineage, and its .gitignore covers secrets and build artefacts."
+  affects:
+    - "LICENSE"
+    - "NOTICE"
+    - "THIRD_PARTY_NOTICES.md"
+    - "SECURITY.md"
+    - "CONTRIBUTING.md"
+    - "README.md"
+    - ".gitignore"
+    - "specs/epics/fruit-core-suite-platform/**"
+    - "tasks/**"
+    - "ai/context/fruit-core-ledger.md"
+  doneWhen:
+    - "the repository is public with topics openproduct, fruit-work, mcp; secret scanning, push protection and branch protection on main are on"
+    - "THIRD_PARTY_NOTICES.md says: Portions derived from vijayakrishnans/pagewell@d0dcc906862d56b7b2b0ce269b1d725ecd00ab2e (Apache-2.0), modified"
+    - "README states the lineage and 'not affiliated with ArtCraft or Adobe'"
+  gates: []

@@ -2,7 +2,7 @@
 
 Milestones land in order (the cross-repo order interleaves FP milestones; see the sequencing note). Each milestone is one task and one PR unless a part must land separately. A milestone is marked ✅ here when its "done when" list is true, and recorded in `IMPLEMENTATION-STATUS.md`. Milestone table pre-approved by the user in the prompt, 2026-12-04.
 
-## FC0 — the spec
+## FC0 — the spec ✅
 
 FC-1: this doc set and `MOVE-MAP.md` / `move-map.json` with `tools/move-map/generate.ts`. FC-2: the repo listing-ready — public, Apache-2.0 `LICENSE`, `NOTICE`, `THIRD_PARTY_NOTICES.md` ("Portions derived from vijayakrishnans/pagewell@d0dcc906862d56b7b2b0ce269b1d725ecd00ab2e (Apache-2.0), modified"), `SECURITY.md`, `CONTRIBUTING.md`, README with lineage and "not affiliated with ArtCraft or Adobe", topics (`openproduct`, `fruit-work`, `mcp`), secret scanning, push protection, branch protection on `main`.
 
