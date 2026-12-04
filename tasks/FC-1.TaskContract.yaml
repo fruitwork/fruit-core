@@ -1,0 +1,16 @@
+apiVersion: orun.io/v1
+kind: TaskContract
+metadata:
+  name: FC-1
+  title: "FC0: the fruit-core epic doc set and the Pagewell move map"
+spec:
+  goal: "The fruit-core-suite-platform doc set (README, design, plan, risks, status), MOVE-MAP.md/move-map.json and the generator that writes them are on main."
+  affects:
+    - "specs/epics/fruit-core-suite-platform/**"
+    - "tools/move-map/**"
+    - "tasks/**"
+    - "ai/context/fruit-core-ledger.md"
+  doneWhen:
+    - "specs/epics/fruit-core-suite-platform/ holds README, design, implementation-plan, risks-and-open-questions, IMPLEMENTATION-STATUS, MOVE-MAP.md and move-map.json"
+    - "node tools/move-map/generate.ts over vijayakrishnans/pagewell@d0dcc906862d56b7b2b0ce269b1d725ecd00ab2e reports 3705 rows and 0 unmatched"
+  gates: []

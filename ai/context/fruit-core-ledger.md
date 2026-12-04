@@ -1,0 +1,77 @@
+# fruit-core ledger
+
+Read first on every resume, then `fruit-factory-notes.md` and `WAITING.md` (beside the checkouts, outside the repo), `orun task epic show fruit-core-suite-platform`, `specs/epics/fruit-core-suite-platform/IMPLEMENTATION-STATUS.md`, `MOVE-MAP.md`, and `gh pr list --state all`. The paired app's ledger is fruitwork/fruit-pdf `ai/context/fruit-pdf-ledger.md`.
+
+## Status (2026-12-04)
+
+Phase A done: workspace `fruit-core` = `ws_M2C17MFJ` under `openproduct-k3vfwcch` (`ws_K3VFWCCH`); cirrus-baseline v29 bootstrapped (PR #1, #2); stage and prod healthy. Epic EP-3 minted with FC0–FC10; FC-1 (this PR) and FC-2 open.
+
+## Inputs actually used
+
+| Input | Value |
+|---|---|
+| Account | `openproduct-k3vfwcch` / `ws_K3VFWCCH` |
+| Workspace | `Fruit Core` / `fruit-core` = `ws_M2C17MFJ` (`org_4188cc2cfbcf4ebe8dfe3fc95a3164d7`) |
+| Paired workspace | `Fruit PDF` / `fruit-pdf` = `ws_PZ26XB18` |
+| Cloudflare connection | `fruitwork` = `int_2ea7aaffee4f43588426e5b3a75ce2ad` (account-shared) |
+| GitHub connection | `fruitwork` = `int_b5198f3b8bb44a59b350fa4457bf8ea3` (Orunbase App on org `fruitwork`, all repos; replaced the user-level `fruitadmin` install for repo work) |
+| workers.dev subdomain | `fruitwork` |
+| Repo | `fruitwork/fruit-core` (public) |
+| Domain | `fruit.work` zone on the fruitwork Cloudflare account; Email Sending on `mail.fruit.work` |
+| Baseline | `cirrus-baseline` `baseline-v29` (v28 requested; the registry resolves it to v29) |
+| `PAGEWELL_REF` | `d0dcc906862d56b7b2b0ce269b1d725ecd00ab2e` |
+| `PDFCRAFT_REF` | `v0.22.0` = `ac140f809d554981a5276d748e6193fcf4d4bdfa` (fruit-pdf) |
+| Contracts | none released yet (FC2) |
+| Epic | `fruit-core-suite-platform` = EP-3 (`epc_4JANWAQ1`), cluster FC |
+
+## Milestones (Orunbase ids)
+
+FC0 `mls_15FQMHZF` · FC1 `mls_4H4KX8BP` · FC2 `mls_8N44PY8T` · FC3 `mls_BE45WRGN` · FC4 `mls_F8MK848Z` · FC5 `mls_9KJMJ84A` · FC6 `mls_NGT6XYCX` · FC7 `mls_SEPTQW2Z` · FC8 `mls_XCAG9RRV` · FC9 `mls_QD2SS6GK` · FC10 `mls_XEGB7MA8`
+
+## Tasks
+
+| Key | Milestone | PR | Rung |
+|---|---|---|---|
+| FC-1 | FC0 | (this PR) | |
+| FC-2 | FC0 | | |
+
+## Skill revisions run under (orun skills list, 2026-12-04)
+
+| Skill | rev |
+|---|---|
+| orunbase | `sha256:fe17c72a27677ad7935fb59f4e74076038d5bf6f95639eebcbaf175087f32404` |
+| software-factory | `sha256:ac5be0858451337cddf64fe65be336be119dd17a5d11aff776c918b73af1dc35` |
+| orun-cli | `sha256:8c475ab27e312b0f7bf78453bab1ee64d9c8f77d033a3c9986a654b85ec229d9` |
+| planning | `sha256:6caf76f6fc7099f355761e45d23afcaf59ccc7b8458af81def0b4d95f49c0f63` |
+| design-authoring | `sha256:e6ed5ba1b93ec7d9f2900fcae69b7e7b54db92094f4f1a60f746f38c1c3ed975` |
+| initiative-lifecycle | `sha256:9ed675c8927140e4aee5f64cc21521cf1889af9d45b86b89dee68d92b3a13085` |
+| milestone-loop | `sha256:8a814c285a9f30d0a4d2c91521ac513aed0f532ff18bdc3fb4e30ccf840c2293` |
+| task-branch-pr | `sha256:83c7d906a21d7919290364e9e5fa429b84947cab4f70c7083f456c80f1f6ebfd` |
+| pr-provenance | `sha256:ea0af746b15ef259878c1573ea57faf427f160a43f7cfcbf94516a434f682b43` |
+| mcp-tools | `sha256:d070d616a00b1fe03e17062e1daf4c95d05509090b2b563f9a511f268938e73a` |
+
+## Decisions
+
+- 2026-12-04: milestone tables pre-approved by the user in the prompt.
+- 2026-12-04: build on cirrus-baseline v29 (registry moved past v28) — FC-J.
+- 2026-12-04: no data migration from Pagewell (FC-K); Pagewell keeps running untouched.
+- 2026-12-04: Orunbase writes go through the orun CLI as `admin@fruit.work`; the session's remote MCP connector is another identity (FC-I).
+
+## Build notes
+
+- The bootstrap needs an orun newer than the latest release (v2.96.0): baseline v29's `orun.integrations/reconcile` hook passes a `secrets` list that exists only on sourceplane/orun `main`. Built from main (12d3a55) with `ORUN_BACKEND_URL=https://api.orunbase.com` (source builds default to the oruncloud workers.dev backend).
+- The GitHub org runs ~5 Actions jobs at once: the first convergence deadlocked (prod lanes polling for prod wiring held every slot while the prod D1 job waited). Fix: cancel, re-run the D1 job alone, then `gh run rerun --failed`.
+
+## Live URLs
+
+- api-edge: https://fruit-core-api-edge-stage.fruitwork.workers.dev/health · https://fruit-core-api-edge-prod.fruitwork.workers.dev/health
+- console: https://fruit-core-web-console-next-stage.fruitwork.workers.dev · https://fruit-core-web-console-next-prod.fruitwork.workers.dev
+- repo: https://github.com/fruitwork/fruit-core
+
+## Measured budgets
+
+(none yet; Pagewell's are the baseline — see the epic's inherited notes)
+
+## Open risks
+
+See `specs/epics/fruit-core-suite-platform/risks-and-open-questions.md` (FC-A…FC-K, carried PW-D/F/G).

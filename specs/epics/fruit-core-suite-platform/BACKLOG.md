@@ -1,0 +1,22 @@
+# fruit-core-suite-platform — backlog (deferred)
+
+Deferred work carried from Pagewell's GAPS/BACKLOG at `d0dcc906`, with Pagewell's reason, plus Fruit's own deferrals.
+
+| Source | Row | Summary |
+|---|---|---|
+| GAPS | "Groups" in the share dialog | No group model; people one by one |
+| GAPS | The drive checks the edit lease on save | not done; 409 version check suffices |
+| GAPS | Vectorize index | differently: exact scoring in D1 (D30) |
+| GAPS | BYOK model keys | open: Workers AI only |
+| GAPS | AI on/off and retention settings per org ⚠ | open; on/off shipped in PW-93, retention not |
+| GAPS | A conversation history kept on the server | differently: kept in editor session only |
+| GAPS | Visitors proving who they are | differently: typed name + random browser id |
+| BACKLOG | Drive#1 | Sharing with groups (if asked for) |
+| BACKLOG | AI#1 | AI settings: retention and BYOK provider keys |
+| BACKLOG | AI#2 | Server-side conversation history (only if cross-device resume wanted) |
+| BACKLOG | Spaces#1 | Optional visitor email check (code, like signing) |
+| BACKLOG | Platform#1 | Read rate limits per isolate; durable read cap for share links if abused |
+| BACKLOG | Platform#2 | Ask under concurrency: p95 10.5 s for 8 at once |
+
+| Fruit | Data migration | Move Pagewell orgs/members/documents/versions/threads/spaces to Fruit: needs an export from Pagewell's D1+R2 (org-scoped), an import into core's D1+R2 preserving ids, and a user re-invite flow; e-sign evidence stays in Pagewell. Deferred (FC-K). |
+| Fruit | Synced desktop connector | Local-copy help page documents `pdfcraft-cli mcp --root` instead (FC9). |
