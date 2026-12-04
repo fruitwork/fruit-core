@@ -57,7 +57,15 @@ export type RouteFamily =
   | "billing"
   | "audit"
   | "notifications"
-  | "integrations";
+  | "integrations"
+  | "files"
+  | "links"
+  | "jobs"
+  | "review"
+  | "mcp"
+  | "mcp_oauth"
+  | "ai"
+  | "spaces";
 
 interface BucketLimits {
   /** Bucket capacity (max tokens). */
@@ -118,6 +126,54 @@ const LIMITS: Record<RouteFamily, FamilyConfig> = {
   },
   integrations: {
     identity: { limit: 60, windowSec: 60 },
+    org: { limit: 300, windowSec: 60 },
+  },
+  // Fruit.work's drive: a multipart upload is one request per 10 MiB part, and
+  // opening a folder fetches a thumbnail per document, so the drive needs
+  // more headroom than the control-plane families.
+  files: {
+    identity: { limit: 300, windowSec: 60 },
+    org: { limit: 1500, windowSec: 60 },
+  },
+  // Public share links (PW3): no account, so the identity is the client
+  // address. Tight enough to blunt password guessing on a protected link,
+  // loose enough for a viewer paging through a folder.
+  links: {
+    identity: { limit: 60, windowSec: 60 },
+    org: { limit: 600, windowSec: 60 },
+  },
+  // Heavy jobs (PW4): a person polls a running job's status, so reads need room; starting jobs
+  // is also capped by the plan's concurrency in pdf-jobs-worker.
+  jobs: {
+    identity: { limit: 120, windowSec: 60 },
+    org: { limit: 600, windowSec: 60 },
+  },
+  // Review (PW5): comments and threads; live updates arrive over the room's WebSocket, not polling.
+  review: {
+    identity: { limit: 120, windowSec: 60 },
+    org: { limit: 600, windowSec: 60 },
+  },
+  // Remote MCP (PW7): an agent calls tools in bursts; keyed by the bearer's hash (one key or
+  // OAuth token). /mcp has no org in its path, so the identity bucket is the one that applies.
+  mcp: {
+    identity: { limit: 120, windowSec: 60 },
+    org: { limit: 600, windowSec: 60 },
+  },
+  // OAuth for MCP clients: registration, the token endpoint and the consent page's calls, per
+  // address (registration needs no account, so it is the one to keep small).
+  mcp_oauth: {
+    identity: { limit: 30, windowSec: 60 },
+    org: { limit: 300, windowSec: 60 },
+  },
+  // Chat with documents (PW8): each ask runs models; the org's daily quota is ai-worker's.
+  ai: {
+    identity: { limit: 20, windowSec: 60 },
+    org: { limit: 120, windowSec: 60 },
+  },
+  // Spaces (PW10): visitors with a link and no account, keyed by address; each ask also counts
+  // against the space's org daily quota in ai-worker.
+  spaces: {
+    identity: { limit: 30, windowSec: 60 },
     org: { limit: 300, windowSec: 60 },
   },
 };

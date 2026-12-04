@@ -55,7 +55,7 @@ compositions:
     # a commit here. Bumping the tag is the deliberate upgrade step.
     - name: stack-tectonic
       kind: oci
-      ref: oci://ghcr.io/sourceplane/stack-tectonic:0.23.0
+      ref: oci://ghcr.io/sourceplane/stack-tectonic:0.24.1
   resolution:
     precedence:
       - stack-tectonic
@@ -139,6 +139,7 @@ environments:
     url: https://fruit-core-web-console-next-stage.fruitwork.workers.dev
     links:
       - { title: API, url: https://fruit-core-api-edge-stage.fruitwork.workers.dev }
+      - { title: Site, url: https://fruit-core-site-stage.fruitwork.workers.dev }
       - { title: Health, url: https://fruit-core-api-edge-stage.fruitwork.workers.dev/health }
     activation:
       triggerRefs:
@@ -162,6 +163,7 @@ environments:
     url: https://fruit-core-web-console-next-prod.fruitwork.workers.dev
     links:
       - { title: API, url: https://fruit-core-api-edge-prod.fruitwork.workers.dev }
+      - { title: Site, url: https://fruit-core-site-prod.fruitwork.workers.dev }
       - { title: Health, url: https://fruit-core-api-edge-prod.fruitwork.workers.dev/health }
     activation:
       triggerRefs:

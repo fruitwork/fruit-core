@@ -23,7 +23,16 @@
     "./billing": "./src/billing.ts",
     "./notifications": "./src/notifications.ts",
     "./integrations": "./src/integrations.ts",
-    "./idempotency": "./src/idempotency.ts"
+    "./idempotency": "./src/idempotency.ts",
+    "./files": "./src/files.ts",
+    "./sharing": "./src/sharing.ts",
+    "./jobs": "./src/jobs.ts",
+    "./engine-tools": "./src/engine-tools.ts",
+    "./review": "./src/review.ts",
+    "./mcp": "./src/mcp.ts",
+    "./ai": "./src/ai.ts",
+    "./agent": "./src/agent.ts",
+    "./spaces": "./src/spaces.ts"
   },
   "scripts": {
     "build": "tsc --project tsconfig.build.json",

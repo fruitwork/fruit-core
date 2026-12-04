@@ -1,0 +1,30 @@
+apiVersion: orun.io/v1
+kind: TaskContract
+metadata:
+  name: FC-3
+  title: "FC1: import Pagewell's platform into fruit-core"
+spec:
+  goal: "Every core and both-template row of the move map is in fruit-core, renamed, three-way merged onto the bootstrap's v29 wiring (base: Pagewell's own v28 bootstrap commit ef64264), with the PDF parts left out or stubbed, so stage runs the drive, sharing, review, Ask, Spaces and MCP (minus pdf_run) as Pagewell did."
+  affects:
+    - "apps/**"
+    - "packages/**"
+    - "tests/**"
+    - "tooling/**"
+    - "infra/**"
+    - "tools/move-map/**"
+    - ".github/workflows/**"
+    - "intent.yaml"
+    - "package.json"
+    - "pnpm-lock.yaml"
+    - "pnpm-workspace.yaml"
+    - ".gitignore"
+    - "specs/epics/fruit-core-suite-platform/**"
+    - "tasks/**"
+    - "ai/context/fruit-core-ledger.md"
+    - "WAITING.md"
+  doneWhen:
+    - "pnpm typecheck, lint, test, build and brand:check are green in CI; the merge deploys stage"
+    - "on stage: drive-stage, sharing-stage, review-stage, mcp-stage (minus pdf_run), mcp-conformance, ai-eval and the spaces checks are green at Pagewell's counts or better"
+    - "cross-org isolation tests pass for every imported route"
+    - "MOVE-MAP.md marks every FC1 row moved (verified once stage passes); import/RECONCILE.md lists each reconciled file"
+  gates: []

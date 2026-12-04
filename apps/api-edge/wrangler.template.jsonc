@@ -4,6 +4,13 @@
 // committed wiring.fixture.json for offline dry-runs (wire-fixture).
 {
   "name": "fruit-core-api-edge",
+  // Workers Logs (review #10): our own structured logs are kept, but not the per-request
+  // invocation log, which records the full request URL, and with it any link, space, signing
+  // or room token in a path or query. Our logs name route families, never paths.
+  "observability": {
+    "enabled": true,
+    "logs": { "enabled": true, "invocation_logs": false }
+  },
   "compatibility_date": "2025-05-01",
   "compatibility_flags": ["nodejs_compat"],
   "main": "src/index.ts",
@@ -13,7 +20,7 @@
     "CONSOLE_CUSTOM_DOMAIN": "",
     // M0 / Solo profile (fruit-core ships single-user). Set "false" to restore the
     // full multi-tenant baseline. See specs/profiles/solo-m0.md.
-    "SOLO_MODE": "true"
+    "SOLO_MODE": "false"
   },
   "durable_objects": {
     "bindings": [
@@ -28,7 +35,7 @@
       "vars": {
         "ENVIRONMENT": "dev",
         "CONSOLE_CUSTOM_DOMAIN": "",
-        "SOLO_MODE": "true"
+        "SOLO_MODE": "false"
       },
       "durable_objects": {
         "bindings": [
@@ -43,7 +50,7 @@
       "vars": {
         "ENVIRONMENT": "stage",
         "CONSOLE_CUSTOM_DOMAIN": "stage.fruit.work",
-        "SOLO_MODE": "true"
+        "SOLO_MODE": "false"
       },
       "d1_databases": [
         {
@@ -70,6 +77,22 @@
         {
           "binding": "PROJECTS_WORKER",
           "service": "fruit-core-projects-worker-stage"
+        },
+        {
+          "binding": "FILES_WORKER",
+          "service": "fruit-core-files-worker-stage"
+        },
+        {
+          "binding": "REVIEW_WORKER",
+          "service": "fruit-core-review-worker-stage"
+        },
+        {
+          "binding": "MCP_WORKER",
+          "service": "fruit-core-mcp-worker-stage"
+        },
+        {
+          "binding": "AI_WORKER",
+          "service": "fruit-core-ai-worker-stage"
         },
         {
           "binding": "EVENTS_WORKER",
@@ -113,7 +136,7 @@
       "vars": {
         "ENVIRONMENT": "prod",
         "CONSOLE_CUSTOM_DOMAIN": "prod.fruit.work",
-        "SOLO_MODE": "true"
+        "SOLO_MODE": "false"
       },
       "d1_databases": [
         {
@@ -140,6 +163,22 @@
         {
           "binding": "PROJECTS_WORKER",
           "service": "fruit-core-projects-worker-prod"
+        },
+        {
+          "binding": "FILES_WORKER",
+          "service": "fruit-core-files-worker-prod"
+        },
+        {
+          "binding": "REVIEW_WORKER",
+          "service": "fruit-core-review-worker-prod"
+        },
+        {
+          "binding": "MCP_WORKER",
+          "service": "fruit-core-mcp-worker-prod"
+        },
+        {
+          "binding": "AI_WORKER",
+          "service": "fruit-core-ai-worker-prod"
         },
         {
           "binding": "EVENTS_WORKER",

@@ -1,0 +1,22 @@
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  // Per-environment name (fruit-core-site-<env>) comes from component.yaml.
+  "name": "fruit-core-site",
+  // Workers Logs (review #10): our own structured logs are kept, but not the per-request
+  // invocation log, which records the full request URL, and with it any link, space, signing
+  // or room token in a path or query. Our logs name route families, never paths.
+  "observability": {
+    "enabled": true,
+    "logs": { "enabled": true, "invocation_logs": false }
+  },
+  "main": "src/worker.ts",
+  "compatibility_date": "2025-05-01",
+  "assets": {
+    "directory": "dist",
+    "binding": "ASSETS",
+    // The worker fills in the environment's links on every page; everything else is an asset.
+    "run_worker_first": true,
+    "not_found_handling": "404-page",
+    "html_handling": "auto-trailing-slash"
+  }
+}

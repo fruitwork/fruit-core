@@ -13,13 +13,14 @@
     "test": "turbo run test",
     "lint": "turbo run lint",
     "typecheck": "turbo run typecheck",
-    "deploy": "turbo run deploy"
+    "deploy": "turbo run deploy",
+    "brand:check": "node --test tooling/brand-check/check.test.mjs && node tooling/brand-check/check.mjs"
   },
   "devDependencies": {
     "@typescript-eslint/eslint-plugin": "^8.32.0",
     "@typescript-eslint/parser": "^8.32.0",
     "eslint": "^9.27.0",
-    "turbo": "^2.5.4",
+    "turbo": "^2.11.13",
     "typescript": "^5.8.3"
   }
 }

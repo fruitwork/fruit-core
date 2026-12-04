@@ -59,6 +59,16 @@ export const RULES: Rule[] = [
   { re: /^tests\/sign-worker\//, dest: "pdf", to: swap("tests/sign-worker/", "tests/pdf-app-worker/"), milestone: "FP4" },
   { re: PDF_JOBS_FILES, dest: "pdf", to: swap("apps/pdf-jobs-worker/", "apps/pdf-runner-worker/"), milestone: "FP3", note: "split: PdfRunner Container host and ops catalog" },
   { re: PDF_MIGRATIONS, dest: "pdf", to: swap("packages/db/src/migrations/", "packages/pdf-db/src/migrations/"), milestone: "FP4", note: "envelope tables move to the pdf D1" },
+  // The e-sign module's pieces inside shared packages (contracts, db, sdk) and the console's tests of
+  // the pages that move: envelopes leave core (design 1.1), so they go with sign-worker.
+  { re: /^packages\/db\/src\/sign\//, dest: "pdf", to: swap("packages/db/src/sign/", "packages/pdf-db/src/sign/"), milestone: "FP4", note: "envelope repository moves to the pdf D1 package" },
+  { re: /^tests\/db\/src\/sign\.test\.ts$/, dest: "pdf", to: () => "tests/pdf-db/src/sign.test.ts", milestone: "FP4" },
+  { re: /^packages\/contracts\/src\/sign\.ts$/, dest: "pdf", to: () => "apps/pdf-app-worker/src/sign/contracts.ts", milestone: "FP4", note: "envelope wire types are the app's, not @fruit/contracts'" },
+  { re: /^packages\/sdk\/src\/(sign\.ts|__tests__\/sign\.test\.ts)$/, dest: "pdf", to: (p) => p.replace("packages/sdk/src/", "apps/pdf-web/src/pages-app/sdk/"), milestone: "FP6", note: "the signing client goes with the envelope pages" },
+  { re: /^apps\/site\/pages\/docs\/e-signatures\.html$/, dest: "pdf", to: () => "apps/pdf-web/site/docs/e-signatures.html", milestone: "FP6", note: "the PDF app's help; the suite site links app pages from manifests (FC9)" },
+  { re: /^tests\/mcp-worker\/src\/engine-tools\.test\.ts$/, dest: "pdf", to: () => "tests/pdf-runner-worker/src/engine-tools.test.ts", milestone: "FP3", note: "checks the PdfCraft catalog against the runner's list; core's catalog comes from the registry" },
+  { re: /^tests\/web-console-next\/src\/(sign|jobs)\.test\.ts$/, dest: "pdf", to: (p) => p.replace("tests/web-console-next/src/", "tests/pdf-web/src/pages-app/"), milestone: "FP6", note: "tests of the console pages that move" },
+  { re: /^(apps\/api-edge\/src\/sign-facade\.ts|tests\/api-edge\/src\/sign-facade\.test\.ts)$/, dest: "drop", to: same, milestone: "FC1", note: "replaced by the generic /v1/apps/pdf/* proxy (FC3); signer rate limits move with sign-worker" },
   { re: /^tooling\/engine-tools\//, dest: "pdf", to: same, milestone: "FP3" },
   { re: /^specs\/epics\/pagewell-pdf-workspace\//, dest: "pdf", to: swap("specs/epics/pagewell-pdf-workspace/", "specs/epics/fruit-pdf-app/inherited/"), milestone: "FP0", note: "history; live status in the new epics" },
   { re: /^tooling\/e2e\/(jobs-stage|runner-cold-stage|mcp-jobs-stage|sign-stage)\.mjs$/, dest: "pdf", to: same, milestone: "FP7", note: "retargeted through core's edge and MCP gateway" },

@@ -86,6 +86,28 @@ export interface CreateSessionInput {
   createdAt: Date;
 }
 
+/** An editor token (PW11, risk PW-N): one org and one document, minted from a session. */
+export interface EditorToken {
+  id: string;
+  sessionId: string;
+  userId: string;
+  orgId: string;
+  documentId: string;
+  expiresAt: Date;
+  createdAt: Date;
+}
+
+export interface CreateEditorTokenInput {
+  id: string;
+  sessionId: string;
+  userId: string;
+  tokenHash: string;
+  orgId: string;
+  documentId: string;
+  expiresAt: Date;
+  createdAt: Date;
+}
+
 export interface SecurityEvent {
   id: string;
   eventType: string;
@@ -235,6 +257,15 @@ export interface IdentityRepository {
    */
   getSessionWithUserByTokenHash(tokenHash: string): Promise<IdentityResult<{ session: Session; user: User }>>;
   revokeSession(id: string, revokedAt: Date): Promise<IdentityResult<Session>>;
+
+  createEditorToken(input: CreateEditorTokenInput): Promise<IdentityResult<EditorToken>>;
+  /**
+   * An editor token by hash, with its session and user in one JOIN. `not_found` when there is
+   * none or its session is revoked; `expired` when the token or its session has expired.
+   */
+  getEditorTokenWithUserByTokenHash(tokenHash: string): Promise<IdentityResult<{ token: EditorToken; session: Session; user: User }>>;
+  /** End an editor token by `at` (renewal retires the token it replaced, PW-91). Never extends one. */
+  expireEditorToken(id: string, at: Date): Promise<IdentityResult<void>>;
 
   recordSecurityEvent(input: CreateSecurityEventInput): Promise<IdentityResult<SecurityEvent>>;
   querySecurityEventsByUser(params: SecurityEventPageQueryParams): Promise<IdentityResult<SecurityEventPagedResult>>;

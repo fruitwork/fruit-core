@@ -11,6 +11,14 @@ export const WORKERS_DEV_SUBDOMAIN = "fruitwork";
 /** Worker name prefix of the console delivery (per-env: `${prefix}-${env}`). */
 export const CONSOLE_WORKER_PREFIX = "fruit-core-web-console-next";
 
+/** Worker name prefix of the PDF editor (fruit-pdf apps/pdf-web, design 2: fruit-pdf-web-<env>), per env. FC6 moves it to pdf.fruit.work. */
+export const EDITOR_WORKER_PREFIX = "fruit-pdf-web";
+
+/** workers.dev origin of the editor for a given environment name. */
+export function editorWorkersDevOrigin(environment: string): string {
+  return `https://${EDITOR_WORKER_PREFIX}-${environment}.${WORKERS_DEV_SUBDOMAIN}.workers.dev`;
+}
+
 /** workers.dev origin of the console for a given environment name. */
 export function consoleWorkersDevOrigin(environment: string): string {
   return `https://${CONSOLE_WORKER_PREFIX}-${environment}.${WORKERS_DEV_SUBDOMAIN}.workers.dev`;

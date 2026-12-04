@@ -95,12 +95,33 @@ export interface ResolveBearerResult {
   actorType: "user" | "service_principal";
   actorId: string;
   orgId?: string;
+  /** Set for an editor token: the only org and document it may be used for (the edge enforces it). */
+  scope?: { kind: "editor"; orgId: string; documentId: string };
   projectId?: string | null;
   displayName?: string | null;
   email?: string | null;
   session?: { id: string; expiresAt: Date; createdAt: Date };
   user?: { id: string; email: string; displayName: string | null };
 }
+
+export interface MintEditorTokenResult {
+  token: string;
+  expiresAt: Date;
+}
+
+export interface MintEditorTokenError {
+  error: "unauthenticated" | "validation_failed" | "internal_error";
+  message: string;
+}
+
+/** An editor token lives at most this long, and never past the session it was minted from. */
+export const EDITOR_TOKEN_TTL_MS = 8 * 60 * 60 * 1000;
+/** How long a renewed editor token still works, so requests already in flight finish (PW-91). */
+export const EDITOR_RENEW_GRACE_MS = 60_000;
+export const EDITOR_TOKEN_PREFIX = "fwa_";
+const ORG_PUBLIC_ID = /^org_[0-9a-f]{32}$/;
+const DOC_PUBLIC_ID = /^doc_[0-9a-f]{32}$/;
+const EDITOR_TOKEN_SHAPE = /^fwa_[0-9a-f]{64}$/;
 
 export interface ResolveBearerError {
   error: "unauthenticated";
@@ -537,7 +558,112 @@ export function createAuthService(deps: AuthServiceDeps) {
       };
     },
 
+    /**
+     * Mint an editor token (PW11, risk PW-N): the console's Open hands this to the editor tab
+     * instead of its own session. Only a session can mint one (not an API key, not another editor
+     * token); it names one org and one document, and dies with the session.
+     */
+    async mintEditorToken(sessionToken: string, orgId: unknown, documentId: unknown): Promise<MintEditorTokenResult | MintEditorTokenError> {
+      const parsed = parseSessionToken(sessionToken);
+      if (!parsed) return { error: "unauthenticated", message: "An editor token can only be minted from a session" };
+      if (typeof orgId !== "string" || !ORG_PUBLIC_ID.test(orgId)) return { error: "validation_failed", message: "orgId must be an organization id" };
+      if (typeof documentId !== "string" || !DOC_PUBLIC_ID.test(documentId)) return { error: "validation_failed", message: "documentId must be a document id" };
+
+      const found = await repo.getSessionWithUserByTokenHash(await hashSha256(parsed.secret));
+      if (!found.ok) return { error: "unauthenticated", message: "Session not found" };
+      const { session } = found.value;
+      const at = now();
+      if (session.revokedAt !== null || session.expiresAt.getTime() <= at.getTime()) {
+        return { error: "unauthenticated", message: "Session is not active" };
+      }
+
+      const token = `${EDITOR_TOKEN_PREFIX}${generateTokenSecret()}`;
+      const expiresAt = new Date(Math.min(at.getTime() + EDITOR_TOKEN_TTL_MS, session.expiresAt.getTime()));
+      const created = await repo.createEditorToken({
+        id: crypto.randomUUID(),
+        sessionId: session.id,
+        userId: session.userId,
+        tokenHash: await hashSha256(token),
+        orgId,
+        documentId,
+        expiresAt,
+        createdAt: at,
+      });
+      if (!created.ok) return { error: "internal_error", message: "Failed to create editor token" };
+      await repo.recordSecurityEvent({
+        ...eventBase(),
+        eventType: "editor_token.created",
+        outcome: "success",
+        userId: session.userId,
+        sessionId: session.id,
+        metadata: { orgId, documentId, expiresAt: expiresAt.toISOString() },
+      });
+      return { token, expiresAt };
+    },
+
+    /**
+     * Renew an editor token from the editor tab (PW-91): a fresh token for the same session,
+     * organization and document, never past the session, and the old one retired a minute later
+     * (so requests already in flight finish). Only a live editor token can renew itself.
+     */
+    async renewEditorToken(editorToken: string): Promise<MintEditorTokenResult | MintEditorTokenError> {
+      if (!editorToken.startsWith(EDITOR_TOKEN_PREFIX) || !EDITOR_TOKEN_SHAPE.test(editorToken)) {
+        return { error: "unauthenticated", message: "Only an editor token can be renewed" };
+      }
+      const found = await repo.getEditorTokenWithUserByTokenHash(await hashSha256(editorToken));
+      if (!found.ok) return { error: "unauthenticated", message: "Invalid editor token" };
+      const { token: old, session } = found.value;
+      const at = now();
+      if (session.revokedAt !== null || session.expiresAt.getTime() <= at.getTime() || old.expiresAt.getTime() <= at.getTime()) {
+        return { error: "unauthenticated", message: "Editor token has expired" };
+      }
+      const token = `${EDITOR_TOKEN_PREFIX}${generateTokenSecret()}`;
+      const expiresAt = new Date(Math.min(at.getTime() + EDITOR_TOKEN_TTL_MS, session.expiresAt.getTime()));
+      const created = await repo.createEditorToken({
+        id: crypto.randomUUID(),
+        sessionId: session.id,
+        userId: session.userId,
+        tokenHash: await hashSha256(token),
+        orgId: old.orgId,
+        documentId: old.documentId,
+        expiresAt,
+        createdAt: at,
+      });
+      if (!created.ok) return { error: "internal_error", message: "Failed to create editor token" };
+      await repo.expireEditorToken(old.id, new Date(at.getTime() + EDITOR_RENEW_GRACE_MS));
+      await repo.recordSecurityEvent({
+        ...eventBase(),
+        eventType: "editor_token.renewed",
+        outcome: "success",
+        userId: session.userId,
+        sessionId: session.id,
+        metadata: { orgId: old.orgId, documentId: old.documentId, expiresAt: expiresAt.toISOString() },
+      });
+      return { token, expiresAt };
+    },
+
     async resolveBearer(token: string): Promise<ResolveBearerResult | ResolveBearerError> {
+      // An editor token: its user, narrowed to one org and document (the edge enforces the scope).
+      if (token.startsWith(EDITOR_TOKEN_PREFIX)) {
+        if (!EDITOR_TOKEN_SHAPE.test(token)) return { error: "unauthenticated", message: "Invalid bearer token" };
+        const found = await repo.getEditorTokenWithUserByTokenHash(await hashSha256(token));
+        if (!found.ok) return { error: "unauthenticated", message: "Invalid bearer token" };
+        const { token: row, session, user } = found.value;
+        const t = now().getTime();
+        if (session.revokedAt !== null || session.expiresAt.getTime() <= t || row.expiresAt.getTime() <= t) {
+          return { error: "unauthenticated", message: "Editor token has expired" };
+        }
+        const publicUser = { id: userPublicId(user.id), email: user.email, displayName: user.displayName };
+        return {
+          actorType: "user",
+          actorId: publicUser.id,
+          email: user.email,
+          displayName: user.displayName,
+          user: publicUser,
+          scope: { kind: "editor", orgId: row.orgId, documentId: row.documentId },
+        };
+      }
+
       // Try session token first (sps_ses_ prefix)
       const parsed = parseSessionToken(token);
       if (parsed) {

@@ -15,6 +15,13 @@ export const BOUNDED_CONTEXTS = [
   "notifications",
   "support",
   "integrations",
+  "files",
+  "jobs",
+  "review",
+  "sign",
+  "mcp",
+  "ai",
+  "spaces",
 ] as const;
 
 export type BoundedContext = (typeof BOUNDED_CONTEXTS)[number];

@@ -4,6 +4,13 @@
 // committed wiring.fixture.json for offline dry-runs (wire-fixture).
 {
   "name": "fruit-core-identity-worker",
+  // Workers Logs (review #10): our own structured logs are kept, but not the per-request
+  // invocation log, which records the full request URL, and with it any link, space, signing
+  // or room token in a path or query. Our logs name route families, never paths.
+  "observability": {
+    "enabled": true,
+    "logs": { "enabled": true, "invocation_logs": false }
+  },
   "compatibility_date": "2025-05-01",
   "compatibility_flags": ["nodejs_compat"],
   "main": "src/index.ts",
@@ -25,7 +32,7 @@
     "GOOGLE_OAUTH_CLIENT_ID": "",
     "OAUTH_REDIRECT_BASE_URL": "http://localhost:8787",
     "OAUTH_ALLOWED_CONSOLE_ORIGINS": "http://localhost:3000",
-    "SOLO_MODE": "true"
+    "SOLO_MODE": "false"
   },
   "env": {
     "dev": {
@@ -36,10 +43,13 @@
         "GOOGLE_OAUTH_CLIENT_ID": "",
         "OAUTH_REDIRECT_BASE_URL": "",
         "OAUTH_ALLOWED_CONSOLE_ORIGINS": "https://fruit-core-web-console-next-dev.fruitwork.workers.dev",
-        "SOLO_MODE": "true"
+        "SOLO_MODE": "false"
       }
     },
     "stage": {
+      // Internal only (PW-90): reached through api-edge's service binding. Its API-key routes
+      // take the caller from x-actor-* headers, which only api-edge may set.
+      "workers_dev": false,
       "vars": {
         "ENVIRONMENT": "stage",
         "DEBUG_DELIVERY": "true",
@@ -47,7 +57,7 @@
         "GOOGLE_OAUTH_CLIENT_ID": "441163126775-7fabhvpbl9tsga921rklpdlde7mduq34.apps.googleusercontent.com",
         "OAUTH_REDIRECT_BASE_URL": "https://fruit-core-api-edge-stage.fruitwork.workers.dev",
         "OAUTH_ALLOWED_CONSOLE_ORIGINS": "https://stage.fruit.work,https://fruit-core-web-console-next-stage.fruitwork.workers.dev",
-        "SOLO_MODE": "true"
+        "SOLO_MODE": "false"
       },
       "d1_databases": [
         {
@@ -72,6 +82,9 @@
       ]
     },
     "prod": {
+      // Internal only (PW-90): reached through api-edge's service binding. Its API-key routes
+      // take the caller from x-actor-* headers, which only api-edge may set.
+      "workers_dev": false,
       "vars": {
         "ENVIRONMENT": "prod",
         "DEBUG_DELIVERY": "false",
@@ -79,7 +92,7 @@
         "GOOGLE_OAUTH_CLIENT_ID": "441163126775-7fabhvpbl9tsga921rklpdlde7mduq34.apps.googleusercontent.com",
         "OAUTH_REDIRECT_BASE_URL": "https://fruit-core-api-edge-prod.fruitwork.workers.dev",
         "OAUTH_ALLOWED_CONSOLE_ORIGINS": "https://prod.fruit.work,https://fruit-core-web-console-next-prod.fruitwork.workers.dev",
-        "SOLO_MODE": "true"
+        "SOLO_MODE": "false"
       },
       "d1_databases": [
         {
