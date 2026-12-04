@@ -1,0 +1,28 @@
+Fruit.work (fruit-core)
+Copyright 2026 the Fruit.work contributors.
+Licensed under the Apache License, Version 2.0 (LICENSE).
+
+Fruit.work was built from the Orunbase cirrus-baseline (https://orunbase.com,
+listed on https://openproduct.live), and includes portions derived from
+Pagewell (https://github.com/vijayakrishnans/pagewell) at d0dcc906862d56b7b2b0ce269b1d725ecd00ab2e,
+Copyright 2026 Orunbase and the Pagewell contributors, used under Apache-2.0
+and modified. Pagewell's NOTICE follows.
+
+----
+Pagewell
+Copyright 2026 Orunbase and the Pagewell contributors.
+Licensed under the Apache License, Version 2.0 (LICENSE).
+
+Pagewell was built from the Orunbase cirrus-baseline (https://orunbase.com,
+listed on https://openproduct.live).
+
+This product includes portions of PdfCraft (https://github.com/storytold/pdfcraft),
+Copyright (c) 2026 ArtCraft Team and the PdfCraft contributors, used under the
+Apache License, Version 2.0 (PdfCraft is offered under MIT OR Apache-2.0).
+Pagewell is not affiliated with, endorsed by or sponsored by ArtCraft or Adobe.
+The ArtCraft name, wordmark and logos are trademarks of the ArtCraft Team and are
+not used in this product. See THIRD_PARTY_NOTICES.md and ATTRIBUTION.md.
+----
+
+Fruit.work is not affiliated with, endorsed by or sponsored by ArtCraft or Adobe.
+See THIRD_PARTY_NOTICES.md.
