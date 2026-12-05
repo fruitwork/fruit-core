@@ -240,6 +240,22 @@ describe("who may run what", () => {
     expect((await json(await w.request("GET", `${A}/jobs?documentId=${doc.id}`, { user: VERA }))).data.jobs).toHaveLength(1);
     expect((await w.request("GET", `${A}/jobs?documentId=${doc.id}`, { user: BOB })).status).toBe(404);
   });
+
+  it("a reader of only some of a job's documents does not see it or its files (FC10)", async () => {
+    const w = await setup();
+    const shared = await upload(w, "Shared.pdf");
+    const secret = await upload(w, "Secret.pdf");
+    await w.files.request("POST", `${A}/documents/${shared.id}/grants`, { user: ALICE, json: { email: "guest@example.com", role: "viewer", notify: false } });
+    const job = (await json(await create(w, { operation: "stats", documentIds: [shared.id, secret.id] }))).data.job;
+    await w.runQueued();
+    expect((await jobOf(w, job.id)).status).toBe("succeeded");
+    const asGuest = { user: GUEST, email: "guest@example.com" };
+    expect((await w.request("GET", `${A}/jobs/${job.id}`, asGuest)).status).toBe(404);
+    expect((await w.request("GET", `${A}/jobs/${job.id}/files/result.json`, asGuest)).status).toBe(404);
+    expect((await json(await w.request("GET", `${A}/jobs?documentId=${shared.id}`, asGuest))).data.jobs).toEqual([]);
+    // A member who reads both still sees it.
+    expect((await w.request("GET", `${A}/jobs/${job.id}`, { user: VERA })).status).toBe(200);
+  });
 });
 
 describe("limits, failures and retries", () => {

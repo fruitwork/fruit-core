@@ -460,6 +460,19 @@ describe("live sessions in the DocRoom (FC7)", () => {
     expect((await w.request("GET", `${A}/internal/documents/${doc.id}/sessions`, { user: BOB })).status).toBe(404);
   });
 
+  it("a tab let in on an app token registers only as that app (FC10)", async () => {
+    const w = setup();
+    const doc = await upload(w);
+    const r = await w.request("POST", `${A}/documents/${doc.id}/room/ticket`, { user: ALICE, email: AE, app: "other" });
+    const docUuid = (await import("@review-worker/ids")).fromPublic("doc", doc.id)!;
+    const tab = (await w.connect(ORG_A, docUuid, (await body(r)).data.ticket))!;
+    await say(w, doc.id, tab, { type: "session.register", app: "sample", tools: ["sample_stamp"] });
+    expect(tab.socket.last("session.registered")).toBeUndefined();
+    expect((await relay(w, doc.id, ALICE, {})).status).toBe(409);
+    await say(w, doc.id, tab, { type: "session.register", app: "other", tools: ["other_tool"] });
+    expect(tab.socket.last("session.registered")).toEqual({ type: "session.registered", app: "other", tools: 1 });
+  });
+
   it("ignores a malformed registration", async () => {
     const w = setup();
     const doc = await upload(w);

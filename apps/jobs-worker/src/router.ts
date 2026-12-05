@@ -66,11 +66,22 @@ interface Ctx {
   events: ReturnType<typeof createEventsRepository>;
 }
 
-/** Can the caller see this job: they made it, or they may read its first document. */
-async function visible(ctx: Ctx, job: Job): Promise<boolean> {
+/** Can the caller see this job: they made it, or they may read every one of its documents. A
+ *  job's results can be built from all its inputs, so reading one of them is not enough (FC10,
+ *  OWASP). `seen` memoizes the drive's answers across the jobs of one request. */
+async function visible(ctx: Ctx, job: Job, seen: Map<string, Promise<boolean>> = new Map()): Promise<boolean> {
   if (job.createdBy === ctx.actor.subjectId) return true;
-  const first = job.inputs[0];
-  return first ? (await ctx.drive.access("document", toPublic("doc", first.docId))) !== null : false;
+  if (job.inputs.length === 0) return false;
+  const can = (docId: string) => {
+    let p = seen.get(docId);
+    if (!p) {
+      p = ctx.drive.access("document", toPublic("doc", docId)).then((a) => a !== null);
+      seen.set(docId, p);
+    }
+    return p;
+  };
+  for (const input of job.inputs) if (!(await can(input.docId))) return false;
+  return true;
 }
 
 async function createJob(ctx: Ctx, request: Request): Promise<Response> {
@@ -176,7 +187,11 @@ async function listJobs(ctx: Ctx, url: URL): Promise<Response> {
     const docId = fromPublic("doc", docParam);
     if (!docId || !(await ctx.drive.access("document", docParam))) return notFound(ctx.requestId);
     const r = await ctx.repo.list(ctx.orgId, { docId, limit: 50 });
-    return r.ok ? ok({ jobs: r.value.map(publicJob) }, ctx.requestId) : unavailable(ctx.requestId);
+    if (!r.ok) return unavailable(ctx.requestId);
+    const seen = new Map<string, Promise<boolean>>([[docId, Promise.resolve(true)]]);
+    const shown: Job[] = [];
+    for (const j of r.value) if (await visible(ctx, j, seen)) shown.push(j);
+    return ok({ jobs: shown.map(publicJob) }, ctx.requestId);
   }
   const r = await ctx.repo.list(ctx.orgId, { limit: 200 });
   if (!r.ok) return unavailable(ctx.requestId);

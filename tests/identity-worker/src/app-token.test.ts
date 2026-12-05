@@ -140,6 +140,19 @@ describe("app tokens", () => {
     expect("error" in (await auth.resolveBearer(minted.token))).toBe(true);
   });
 
+  it("stop working, and cannot renew, once an admin turns the app off in the org (FC10)", async () => {
+    const { repo, auth, session } = await signedIn();
+    const minted = await auth.mintAppToken(session, { appId: APP, orgId: ORG, documentId: DOC });
+    if ("error" in minted) throw new Error(minted.message);
+    expect("error" in (await auth.resolveBearer(minted.token))).toBe(false);
+    repo._apps.add(`${APP}@${ORG_UUID}`);
+    const resolved = await auth.resolveBearer(minted.token);
+    expect("error" in resolved && resolved.error).toBe("unauthenticated");
+    expect("error" in (await auth.renewAppToken(minted.token))).toBe(true);
+    repo._apps.delete(`${APP}@${ORG_UUID}`); // turned back on: the same tab works again
+    expect("error" in (await auth.resolveBearer(minted.token))).toBe(false);
+  });
+
   it("are unknown when malformed or never minted", async () => {
     const { auth } = await signedIn();
     for (const t of [`fwa_${"0".repeat(64)}`, "fwa_short", `fwa_${"Z".repeat(64)}`]) {

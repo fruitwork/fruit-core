@@ -59,7 +59,7 @@ export interface ReviewWorld {
   files: FilesWorld;
   env: ReviewEnv;
   rooms: Map<string, { room: DocRoom; state: FakeState }>;
-  request(method: string, path: string, init?: { user?: string; email?: string; json?: unknown }): Promise<Response>;
+  request(method: string, path: string, init?: { user?: string; email?: string; app?: string; json?: unknown }): Promise<Response>;
   room(orgId: string, docId: string): { room: DocRoom; state: FakeState };
   /** Open a fake socket into a room with a ticket, as the browser would. */
   connect(orgId: string, docId: string, ticket: string): Promise<{ socket: FakeSocket; who: Attachment } | null>;
@@ -99,6 +99,7 @@ export function reviewWorld(shared?: FilesWorld): ReviewWorld {
         headers["x-actor-subject-id"] = init.user;
         headers["x-actor-subject-type"] = "user";
         if (init.email) headers["x-actor-email"] = init.email;
+        if (init.app) headers["x-actor-app"] = init.app;
       }
       let body: string | null = null;
       if (init.json !== undefined) {

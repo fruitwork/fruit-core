@@ -383,4 +383,16 @@ describe("AI is paid in credits (FC8)", () => {
     expect(balance(w)).toEqual({ balance: 10 });
     expect(open(w)).toBe(0);
   });
+  it("a client that drops the stream after the first piece still pays and is counted (FC10)", async () => {
+    const w = setup({ "credits.monthly_grant": 10 });
+    const invoice = await upload(w, A, ALICE, "Invoice Acme.pdf", INVOICE);
+    const res = await w.askStream(ALICE, A, { question: "Who is the invoice from?", documentIds: [invoice.id] });
+    const reader = res.body!.getReader();
+    await reader.read(); // the first piece
+    await reader.cancel(); // and gone
+    for (let i = 0; i < 50 && open(w) > 0; i++) await new Promise((r) => setTimeout(r, 10));
+    expect(balance(w)).toEqual({ balance: 9 });
+    expect(open(w)).toBe(0);
+    expect(w.files.db.prepare("SELECT state FROM metering_credit_reservations").all()).toEqual([{ state: "settled" }]);
+  });
 });

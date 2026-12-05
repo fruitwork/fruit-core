@@ -46,12 +46,15 @@ interface Ctx {
   now: Date;
 }
 
+const APP_ID = /^[a-z][a-z0-9-]{1,30}$/;
+
 function resolveActor(request: Request): Actor | null {
   const subjectId = request.headers.get("x-actor-subject-id");
   const subjectType = request.headers.get("x-actor-subject-type");
   if (!subjectId || !subjectType) return null;
   const email = request.headers.get("x-actor-email")?.trim().toLowerCase() ?? "";
-  return { subjectId, subjectType, email: subjectType === "user" && EMAIL.test(email) ? email : null };
+  const app = request.headers.get("x-actor-app");
+  return { subjectId, subjectType, email: subjectType === "user" && EMAIL.test(email) ? email : null, app: app && APP_ID.test(app) ? app : null };
 }
 
 const auditCtx = (ctx: Ctx) => ({ orgId: ctx.orgId, actor: { type: ctx.actor.subjectType, id: ctx.actor.subjectId }, requestId: ctx.requestId, now: ctx.now });
@@ -343,7 +346,7 @@ async function roomTicket(ctx: Ctx, docUuid: Uuid): Promise<Response> {
   if (!can(access, "files.read")) return notFound(ctx.requestId);
   const room = roomFor(ctx.env, ctx.orgId, docUuid);
   if (!room) return unavailable(ctx.requestId);
-  const person = { id: ctx.actor.subjectId, type: ctx.actor.subjectType, name: ctx.actor.email, canEdit: can(access, "files.write"), canBreak: can(access, "files.share") };
+  const person = { id: ctx.actor.subjectId, type: ctx.actor.subjectType, name: ctx.actor.email, canEdit: can(access, "files.write"), canBreak: can(access, "files.share"), app: ctx.actor.app };
   // The room re-checks each person's access with the drive while they stay (review #5).
   const where = { org: ctx.orgPublic, doc: toPublic("doc", docUuid) };
   const res = await room.fetch("https://room/ticket", { method: "POST", body: JSON.stringify({ person, where }) });

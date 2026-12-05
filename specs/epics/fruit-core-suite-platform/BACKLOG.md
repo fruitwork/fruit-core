@@ -35,3 +35,4 @@ Deferred work carried from Pagewell's GAPS/BACKLOG at `d0dcc906`, with Pagewell'
 | Fruit | `credits.*` audit events | The design lists `credits.granted|reserved|settled|released|topped_up`; FC8 keeps the ledger as the record and emits none. Add them (and webhooks) if an org asks for credits in its audit log. |
 | Fruit | A job's output versions have no page count | A version a job saves (FC4) stores no `pageCount`, so a later job on it is charged for 0 input pages (credits, FC8) and the drive shows no count. The runner could report each output's pages. |
 | Fruit | Job prices on app pages | The registry's public listing has no `prices`; app pages (FC9) cannot show what a job costs until it does (a contracts change). |
+| Fruit | Deploy identity by repository id | The registry's OIDC check pins the repository name and accepts any workflow on `main`; pinning `repository_id` and a workflow ref would survive a rename (FC10 OWASP review, informational). |

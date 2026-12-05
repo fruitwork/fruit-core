@@ -49,6 +49,9 @@ export async function handleReviewRoute(request: Request, env: Env, requestId: s
     if ("error" in session) return session.error;
     const headers = new Headers({ "x-request-id": requestId, "x-actor-subject-id": session.subjectId, "x-actor-subject-type": session.subjectType });
     if (session.email) headers.set("x-actor-email", session.email);
+    // An app token's app (FC10, OWASP): the live room binds the tab's ticket to it, so one app's
+    // tab cannot offer tools as another. Set here, never taken from the client.
+    if (session.scope) headers.set("x-actor-app", session.scope.appId);
     for (const name of ["content-type", "content-length", "traceparent", "idempotency-key"]) {
       const v = request.headers.get(name);
       if (v) headers.set(name, v);

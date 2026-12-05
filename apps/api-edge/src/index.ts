@@ -115,7 +115,8 @@ export default {
     } else if (isAiRoute(url.pathname)) {
       // Chat with documents (PW8).
       response = await handleAiRoute(request, env, requestId, url.pathname);
-    // Envelope and signing routes are fruit-pdf's (FP4), reached through /v1/apps/pdf/* (FC3).
+    // Envelope and signing routes are fruit-pdf's (FP4). No /v1/apps/{app}/* proxy exists yet: FP4 adds
+    // it with the signing routes (the registry only lists APP_* bindings for availability).
     } else if (isReviewRoute(url.pathname)) {
       // Before the files facade: review's document sub-routes share its /documents prefix.
       response = await handleReviewRoute(request, env, requestId, url.pathname);
