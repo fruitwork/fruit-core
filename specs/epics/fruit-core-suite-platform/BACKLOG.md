@@ -31,3 +31,4 @@ Deferred work carried from Pagewell's GAPS/BACKLOG at `d0dcc906`, with Pagewell'
 | Fruit | Drop `identity_editor_tokens` | FC6 stopped reading it (`310_identity_app_tokens` replaces it); drop the table in a later migration once no deploy reads it (FC10). |
 | Fruit | Sidebar app links hand off a token | the launcher's app pages and Open with hand the tab an app token (FC6); the sidebar's app links still open plainly, so the page asks the user to open it from the launcher. |
 | Fruit | Retire `/v1/auth/editor-tokens` | the pre-FC6 alias (mints for `pdf` when no `appId`); remove once fruit-pdf's editor calls `/v1/auth/app-tokens` (FP follow-up to FC6). |
+| Fruit | Redeploy workers when a package they bundle changes | A change to `packages/contracts` alone (fruitwork/fruit-core#17) deployed no worker, so mcp-worker on stage kept the old argument messages until its next deploy. The deploy plan should treat bundled workspace packages as inputs of each worker. |

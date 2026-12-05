@@ -145,7 +145,7 @@ check("the new version is the stamped one", (await tool(key.secret, "doc_get", {
 check("job_status reads the job", (await tool(key.secret, "job_status", { jobId: stamped?.job?.id }))?.structuredContent?.job?.status === "succeeded");
 const badArgs = (await tool(key.secret, "tool_call", { documentId: invoice.id, name: "sample_stamp", arguments: { text: "" } }))?.structuredContent;
 // FC7: core checks the arguments against the tool's inputSchema first, so no job is made.
-check("arguments that do not fit the schema are refused before a job is made", badArgs?.error?.code === "invalid_arguments" && !badArgs?.job && /at least 1 character$/.test(badArgs?.error?.message ?? ""), JSON.stringify(badArgs ?? {}).slice(0, 300));
+check("arguments that do not fit the schema are refused before a job is made", badArgs?.error?.code === "invalid_arguments" && !badArgs?.job && /arguments\.text must be at least 1 character/.test(badArgs?.error?.message ?? ""), JSON.stringify(badArgs ?? {}).slice(0, 300));
 check("tool_call refuses a tool no app provides", (await tool(key.secret, "tool_call", { documentId: invoice.id, name: "pdf_extract" }))?.structuredContent?.error?.code === "invalid_arguments");
 check("tool_call sends drive tools back to be called directly", (await tool(key.secret, "tool_call", { documentId: invoice.id, name: "doc_get" }))?.structuredContent?.error?.code === "invalid_arguments");
 check("another org's key cannot run a tool on this document", (await tool(otherKey.secret, "tool_call", { documentId: invoice.id, name: "sample_byte_count" }))?.structuredContent?.error?.code === "not_found");
