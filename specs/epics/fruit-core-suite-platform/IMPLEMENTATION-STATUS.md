@@ -108,7 +108,7 @@ Part 1 (#19): the ledger and jobs. Part 2: the Usage page. Pagewell's AI daily q
 - **No `credits.*` audit events**; the ledger is the record (each entry names its app, member and job) and the Usage page shows it. BACKLOG row.
 - **Usage is in the primary nav, not Settings.** The console already had `/orgs/{org}/usage` (metering summary and quota violations) beside Projects; the Credits card leads it: balance, held, monthly credits, the month's spending by app and (for admins) by member with names from the org's members, and the last 20 ledger changes. `@fruit/sdk` gains `metering.getCredits` and `getCreditUsage`.
 - **Contracts 0.6.0**: `@fruit/contracts/credits` (prices, costs, grant period, the public shapes) and the `insufficient_credits` job error. Tag on W1.
-- **Stage proof.** `tooling/e2e/credits-stage.mjs` (in `apps-stage.yml` after `jobs-stage`): a new org opens with its grant; echo costs 3, copies 6, fail nothing (its hold comes back); usage adds up by app and member; another org's member gets 404.
+- **Stage proof.** `tooling/e2e/credits-stage.mjs` (in `apps-stage.yml` after `jobs-stage`): a new org opens with its grant; echo costs 3, copies 6, fail nothing (its hold comes back); usage adds up by app and member; another org's member gets 404. The first post-merge run stopped at copies: it ran on echo's version 2, which stores no page count (BACKLOG), so it cost 5. The follow-up runs copies on a fresh upload; from the session, credits-stage 22, mcp-stage 62, conformance 6, app-tokens 39, session 14 passed on stage after #19.
 
 ### FC7 — live-session relay (FC-9)
 
