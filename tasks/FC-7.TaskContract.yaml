@@ -1,0 +1,28 @@
+apiVersion: orun.io/v1
+kind: TaskContract
+metadata:
+  name: FC-7
+  title: "FC5: multi-app MCP gateway"
+spec:
+  goal: "The MCP gateway offers every available app's tools from the registry: apps upload a validated tool catalog with their deploy identity, tool_search returns the drive's and the apps' tools with their app and executors, and tool_call runs a cloud tool as the app's tool job as the principal, audited as agent:<client>."
+  affects:
+    - "packages/contracts/**"
+    - "packages/sdk/**"
+    - "packages/app-sdk/**"
+    - "packages/db/**"
+    - "crates/fruit-host/**"
+    - "apps/mcp-worker/**"
+    - "apps/config-worker/**"
+    - "apps/api-edge/**"
+    - "apps/stub-runner-worker/**"
+    - "tests/**"
+    - "tooling/e2e/**"
+    - ".github/workflows/**"
+    - "specs/epics/fruit-core-suite-platform/**"
+    - "tasks/**"
+    - "ai/context/fruit-core-ledger.md"
+    - "WAITING.md"
+  doneWhen:
+    - "mcp-conformance passes and mcp-stage is green on stage"
+    - "tool_search returns drive and app tools, each naming its app and executors"
+  gates: []

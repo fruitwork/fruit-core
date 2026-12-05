@@ -8,5 +8,6 @@ The sample app's runner, on stage only (FC4). Core's generic jobs-worker reaches
 | `copies` | 1–5 | document | each input as its own document |
 | `stats` | 1–50 | files | `stats.json` (sizes, SHA-256, the warm instance, the limits) and `text.json` |
 | `fail` | 1 | files | refuses with `stub_refused` |
+| `tool` | 1 | files, version, document | the sample's tool catalog (FC5, `tooling/e2e/fixtures/sample-tools.json`): `sample_byte_count` → `result.json` (bytes, lines, SHA-256); `sample_stamp {text}` → the input with a stamp line appended |
 
 The operations are declared in the sample manifest (`tooling/e2e/fixtures/sample-app.json`).

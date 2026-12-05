@@ -25,6 +25,7 @@ const API = arg("api", "https://fruit-core-api-edge-stage.fruitwork.workers.dev"
 const ENV = /-stage\./.test(API) ? "stage" : /-prod\./.test(API) ? "prod" : "stage";
 const run = Date.now().toString(36);
 const sample = JSON.parse(readFileSync(fileURLToPath(new URL("./fixtures/sample-app.json", import.meta.url)), "utf8"));
+const sampleTools = JSON.parse(readFileSync(fileURLToPath(new URL("./fixtures/sample-tools.json", import.meta.url)), "utf8"));
 
 let passed = 0;
 function check(label, ok, detail = "") {
@@ -115,6 +116,18 @@ if (!token) {
   check("the sample manifest registers", (ok.status === 200 || ok.status === 201) && reg?.app?.id === "sample", `status ${ok.status}`);
   const again = await call(token, "PUT", "/v1/admin/apps/sample/manifest", { json: sample });
   check("registering it again changes nothing", again.status === 200 && (await read(again))?.data?.changed === false);
+
+  // FC5: the tool catalog, uploaded after the manifest by the same identity.
+  const noTokenCatalog = await call(null, "PUT", "/v1/admin/apps/sample/catalog", { json: sampleTools });
+  check("a catalog without a deploy identity is refused (401)", noTokenCatalog.status === 401, `status ${noTokenCatalog.status}`);
+  const badCatalog = await call(token, "PUT", "/v1/admin/apps/sample/catalog", { json: { ...sampleTools, tools: [{ ...sampleTools.tools[0], name: "Bad Name" }, sampleTools.tools[0]] } });
+  const catalogPaths = ((await read(badCatalog))?.error?.details?.catalog ?? []).map((e) => e.path);
+  check("an invalid catalog is refused (422) with its paths", badCatalog.status === 422 && catalogPaths.includes("tools[0].name"), `status ${badCatalog.status} ${JSON.stringify(catalogPaths)}`);
+  const catalog = await call(token, "PUT", "/v1/admin/apps/sample/catalog", { json: sampleTools });
+  const stored = (await read(catalog))?.data?.catalog;
+  check("the sample's tool catalog registers", (catalog.status === 200 || catalog.status === 201) && stored?.tools === sampleTools.tools.length, `status ${catalog.status}`);
+  const catalogAgain = await call(token, "PUT", "/v1/admin/apps/sample/catalog", { json: sampleTools });
+  check("uploading the same catalog changes nothing", catalogAgain.status === 200 && (await read(catalogAgain))?.data?.changed === false);
 }
 
 // ── The registry as the launcher, nav and Open with read it ─
@@ -128,6 +141,7 @@ check("its nav page is templated", listed.routes.pages[0]?.url === sample.routes
 check("it opens .txt from the drive", listed.fileTypes.some((ft) => ft.opens && ft.extensions.includes("txt")));
 const one = await read(await call(null, "GET", "/v1/apps/sample"));
 check("GET /v1/apps/sample returns its manifest", one?.data?.app?.manifest?.id === "sample");
+check("the sample offers its tools in the cloud", JSON.stringify(listed.executors) === JSON.stringify(["cloud"]), JSON.stringify(listed.executors));
 check("an unknown app is 404", (await call(null, "GET", "/v1/apps/no-such-app")).status === 404);
 
 // ── Per-org enablement ──────────────────────────────────────

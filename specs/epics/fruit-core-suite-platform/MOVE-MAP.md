@@ -13,7 +13,7 @@ Rename rules (applied by script, then reviewed): `pagewell-web-bridge` → `frui
 | `.github/workflows/brand-check.yml` | both-template | = | — | FC1 | verified | each repo keeps its bootstrap's CI; Pagewell's additions ported |
 | `.github/workflows/ci.yml` | both-template | = | — | FC1 | verified | each repo keeps its bootstrap's CI; Pagewell's additions ported |
 | `.github/workflows/editor-e2e.yml` | pdf | = | — | FP1 | planned |  |
-| `.github/workflows/pdf-runner.yml` | pdf | = | — | FP1 | planned |  |
+| `.github/workflows/pdf-runner.yml` | pdf | = | — | FP3 | moved | returns with the runner image (FP3) |
 | `.github/workflows/prod-smoke.yml` | core | = | — | FC10 | planned |  |
 | `.github/workflows/rust.yml` | pdf | = | — | FP1 | moved |  |
 | `.gitignore` | both-template | = | — | FC1 | verified | bootstrap's version kept; additions reconciled (RECONCILE.md) |
@@ -191,28 +191,28 @@ Rename rules (applied by script, then reviewed): `pagewell-web-bridge` → `frui
 | `apps/config-worker/tsconfig.json` | core | = | — | FC1 | verified | Cirrus platform; behaviour unchanged |
 | `apps/config-worker/wiring.fixture.json` | core | = | — | FC1 | verified | Cirrus platform; behaviour unchanged |
 | `apps/config-worker/wrangler.template.jsonc` | core | = | — | FC1 | verified | Cirrus platform; behaviour unchanged |
-| `apps/editor-web/.gitignore` | pdf | `apps/pdf-web/.gitignore` | path | FP2 | planned |  |
-| `apps/editor-web/component.yaml` | pdf | `apps/pdf-web/component.yaml` | path | FP2 | planned |  |
-| `apps/editor-web/docs/overview.md` | pdf | `apps/pdf-web/docs/overview.md` | path | FP2 | planned |  |
-| `apps/editor-web/docs/runbook.md` | pdf | `apps/pdf-web/docs/runbook.md` | path | FP2 | planned |  |
-| `apps/editor-web/editor-artifact.pin.json` | pdf | `apps/pdf-web/editor-artifact.pin.json` | path | FP2 | planned |  |
-| `apps/editor-web/package.json` | pdf | `apps/pdf-web/package.json` | path | FP2 | planned |  |
-| `apps/editor-web/public/ask.js` | pdf | `apps/pdf-web/public/ask.js` | path | FP2 | planned |  |
-| `apps/editor-web/public/assistant.js` | pdf | `apps/pdf-web/public/assistant.js` | path | FP2 | planned |  |
-| `apps/editor-web/public/cloud.js` | pdf | `apps/pdf-web/public/cloud.js` | path | FP2 | planned |  |
-| `apps/editor-web/public/editor.css` | pdf | `apps/pdf-web/public/editor.css` | path | FP2 | planned |  |
-| `apps/editor-web/public/editor.html` | pdf | `apps/pdf-web/public/editor.html` | path | FP2 | planned |  |
-| `apps/editor-web/public/editor.js` | pdf | `apps/pdf-web/public/editor.js` | path | FP2 | planned |  |
-| `apps/editor-web/public/favicon.svg` | pdf | `apps/pdf-web/public/favicon.svg` | path | FP2 | planned |  |
-| `apps/editor-web/public/review.js` | pdf | `apps/pdf-web/public/review.js` | path | FP2 | planned |  |
-| `apps/editor-web/public/signing.js` | pdf | `apps/pdf-web/public/signing.js` | path | FP2 | planned |  |
-| `apps/editor-web/public/space.js` | pdf | `apps/pdf-web/public/space.js` | path | FP2 | planned |  |
-| `apps/editor-web/scripts/editor-artifact.mjs` | pdf | `apps/pdf-web/scripts/editor-artifact.mjs` | path | FP2 | planned |  |
-| `apps/editor-web/scripts/fixture.mjs` | pdf | `apps/pdf-web/scripts/fixture.mjs` | path | FP2 | planned |  |
-| `apps/editor-web/scripts/fixture.test.mjs` | pdf | `apps/pdf-web/scripts/fixture.test.mjs` | path | FP2 | planned |  |
-| `apps/editor-web/src/worker.ts` | pdf | `apps/pdf-web/src/worker.ts` | path | FP2 | planned |  |
-| `apps/editor-web/tsconfig.json` | pdf | `apps/pdf-web/tsconfig.json` | path | FP2 | planned |  |
-| `apps/editor-web/wrangler.jsonc` | pdf | `apps/pdf-web/wrangler.jsonc` | path | FP2 | planned |  |
+| `apps/editor-web/.gitignore` | pdf | `apps/pdf-web/.gitignore` | path | FP2 | moved |  |
+| `apps/editor-web/component.yaml` | pdf | `apps/pdf-web/component.yaml` | path | FP2 | moved |  |
+| `apps/editor-web/docs/overview.md` | pdf | `apps/pdf-web/docs/overview.md` | path | FP2 | moved |  |
+| `apps/editor-web/docs/runbook.md` | pdf | `apps/pdf-web/docs/runbook.md` | path | FP2 | moved |  |
+| `apps/editor-web/editor-artifact.pin.json` | pdf | `apps/pdf-web/editor-artifact.pin.json` | path | FP2 | moved |  |
+| `apps/editor-web/package.json` | pdf | `apps/pdf-web/package.json` | path | FP2 | moved |  |
+| `apps/editor-web/public/ask.js` | pdf | `apps/pdf-web/public/ask.js` | path | FP2 | moved |  |
+| `apps/editor-web/public/assistant.js` | pdf | `apps/pdf-web/public/assistant.js` | path | FP2 | moved |  |
+| `apps/editor-web/public/cloud.js` | pdf | `apps/pdf-web/public/cloud.js` | path | FP2 | moved |  |
+| `apps/editor-web/public/editor.css` | pdf | `apps/pdf-web/public/editor.css` | path | FP2 | moved |  |
+| `apps/editor-web/public/editor.html` | pdf | `apps/pdf-web/public/editor.html` | path | FP2 | moved |  |
+| `apps/editor-web/public/editor.js` | pdf | `apps/pdf-web/public/editor.js` | path | FP2 | moved |  |
+| `apps/editor-web/public/favicon.svg` | pdf | `apps/pdf-web/public/favicon.svg` | path | FP2 | moved |  |
+| `apps/editor-web/public/review.js` | pdf | `apps/pdf-web/public/review.js` | path | FP2 | moved |  |
+| `apps/editor-web/public/signing.js` | pdf | `apps/pdf-web/public/signing.js` | path | FP2 | moved |  |
+| `apps/editor-web/public/space.js` | pdf | `apps/pdf-web/public/space.js` | path | FP2 | moved |  |
+| `apps/editor-web/scripts/editor-artifact.mjs` | pdf | `apps/pdf-web/scripts/editor-artifact.mjs` | path | FP2 | moved |  |
+| `apps/editor-web/scripts/fixture.mjs` | pdf | `apps/pdf-web/scripts/fixture.mjs` | path | FP2 | moved |  |
+| `apps/editor-web/scripts/fixture.test.mjs` | pdf | `apps/pdf-web/scripts/fixture.test.mjs` | path | FP2 | moved |  |
+| `apps/editor-web/src/worker.ts` | pdf | `apps/pdf-web/src/worker.ts` | path | FP2 | moved |  |
+| `apps/editor-web/tsconfig.json` | pdf | `apps/pdf-web/tsconfig.json` | path | FP2 | moved |  |
+| `apps/editor-web/wrangler.jsonc` | pdf | `apps/pdf-web/wrangler.jsonc` | path | FP2 | moved |  |
 | `apps/events-worker/component.yaml` | core | = | — | FC1 | verified | Cirrus platform; behaviour unchanged |
 | `apps/events-worker/docs/architecture.md` | core | = | — | FC1 | verified | Cirrus platform; behaviour unchanged |
 | `apps/events-worker/docs/overview.md` | core | = | — | FC1 | verified | Cirrus platform; behaviour unchanged |
@@ -454,20 +454,20 @@ Rename rules (applied by script, then reviewed): `pagewell-web-bridge` → `frui
 | `apps/pdf-jobs-worker/docs/runbook.md` | core | `apps/jobs-worker/docs/runbook.md` | path | FC4 | moved | split: generic job DOs, alarms, retries, warm runner, upload keys |
 | `apps/pdf-jobs-worker/eslint.config.js` | core | `apps/jobs-worker/eslint.config.js` | path | FC4 | moved | split: generic job DOs, alarms, retries, warm runner, upload keys |
 | `apps/pdf-jobs-worker/package.json` | core | `apps/jobs-worker/package.json` | path | FC4 | moved | split: generic job DOs, alarms, retries, warm runner, upload keys |
-| `apps/pdf-jobs-worker/runner/runner-image.pin.json` | pdf | `apps/pdf-runner-worker/runner/runner-image.pin.json` | path | FP3 | planned | split: PdfRunner Container host and ops catalog |
-| `apps/pdf-jobs-worker/scripts/push-runner-image.mjs` | pdf | `apps/pdf-runner-worker/scripts/push-runner-image.mjs` | path | FP3 | planned | split: PdfRunner Container host and ops catalog |
+| `apps/pdf-jobs-worker/runner/runner-image.pin.json` | pdf | `apps/pdf-runner-worker/runner/runner-image.pin.json` | path | FP3 | moved | split: PdfRunner Container host and ops catalog |
+| `apps/pdf-jobs-worker/scripts/push-runner-image.mjs` | pdf | `apps/pdf-runner-worker/scripts/push-runner-image.mjs` | path | FP3 | moved | split: PdfRunner Container host and ops catalog |
 | `apps/pdf-jobs-worker/src/audit.ts` | core | `apps/jobs-worker/src/audit.ts` | path | FC4 | moved | split: generic job DOs, alarms, retries, warm runner, upload keys |
 | `apps/pdf-jobs-worker/src/cron.ts` | core | `apps/jobs-worker/src/cron.ts` | path | FC4 | moved | split: generic job DOs, alarms, retries, warm runner, upload keys |
 | `apps/pdf-jobs-worker/src/deps.ts` | core | `apps/jobs-worker/src/deps.ts` | path | FC4 | moved | split: generic job DOs, alarms, retries, warm runner, upload keys |
 | `apps/pdf-jobs-worker/src/dispatch.ts` | core | `apps/jobs-worker/src/dispatch.ts` | path | FC4 | moved | split: generic job DOs, alarms, retries, warm runner, upload keys |
 | `apps/pdf-jobs-worker/src/drive.ts` | core | `apps/jobs-worker/src/drive.ts` | path | FC4 | moved | split: generic job DOs, alarms, retries, warm runner, upload keys |
 | `apps/pdf-jobs-worker/src/env.ts` | core | `apps/jobs-worker/src/env.ts` | path | FC4 | moved | split: generic job DOs, alarms, retries, warm runner, upload keys |
-| `apps/pdf-jobs-worker/src/execute.ts` | pdf | `apps/pdf-runner-worker/src/execute.ts` | path | FP3 | planned | split: PdfRunner Container host and ops catalog |
+| `apps/pdf-jobs-worker/src/execute.ts` | pdf | `apps/pdf-runner-worker/src/execute.ts` | path | FP3 | moved | absorbed: core's generic execute (FC4) runs every app's jobs; no file in fruit-pdf (FP3 departure) |
 | `apps/pdf-jobs-worker/src/http.ts` | core | `apps/jobs-worker/src/http.ts` | path | FC4 | moved | split: generic job DOs, alarms, retries, warm runner, upload keys |
 | `apps/pdf-jobs-worker/src/ids.ts` | core | `apps/jobs-worker/src/ids.ts` | path | FC4 | moved | split: generic job DOs, alarms, retries, warm runner, upload keys |
 | `apps/pdf-jobs-worker/src/index.ts` | core | `apps/jobs-worker/src/index.ts` | path | FC4 | moved | split: generic job DOs, alarms, retries, warm runner, upload keys |
 | `apps/pdf-jobs-worker/src/limits.ts` | core | `apps/jobs-worker/src/limits.ts` | path | FC4 | moved | split: generic job DOs, alarms, retries, warm runner, upload keys |
-| `apps/pdf-jobs-worker/src/pdf-runner.ts` | pdf | `apps/pdf-runner-worker/src/pdf-runner.ts` | path | FP3 | planned | split: PdfRunner Container host and ops catalog |
+| `apps/pdf-jobs-worker/src/pdf-runner.ts` | pdf | `apps/pdf-runner-worker/src/pdf-runner.ts` | path | FP3 | moved | split: PdfRunner Container host and ops catalog |
 | `apps/pdf-jobs-worker/src/public.ts` | core | `apps/jobs-worker/src/public.ts` | path | FC4 | moved | split: generic job DOs, alarms, retries, warm runner, upload keys |
 | `apps/pdf-jobs-worker/src/router.ts` | core | `apps/jobs-worker/src/router.ts` | path | FC4 | moved | split: generic job DOs, alarms, retries, warm runner, upload keys |
 | `apps/pdf-jobs-worker/src/runner.ts` | core | `apps/jobs-worker/src/runner.ts` | path | FC4 | moved | split: generic job DOs, alarms, retries, warm runner, upload keys |
@@ -799,14 +799,14 @@ Rename rules (applied by script, then reviewed): `pagewell-web-bridge` → `frui
 | `apps/webhooks-worker/tsconfig.json` | core | = | — | FC1 | verified | Cirrus platform; behaviour unchanged |
 | `apps/webhooks-worker/wiring.fixture.json` | core | = | — | FC1 | verified | Cirrus platform; behaviour unchanged |
 | `apps/webhooks-worker/wrangler.template.jsonc` | core | = | — | FC1 | verified | Cirrus platform; behaviour unchanged |
-| `containers/pdf-runner/Dockerfile` | pdf | = | — | FP2 | planned | image recipe unchanged |
-| `containers/pdf-runner/engine-tools.json` | pdf | = | — | FP2 | planned | image recipe unchanged |
-| `containers/pdf-runner/operations.mjs` | pdf | = | — | FP2 | planned | image recipe unchanged |
-| `containers/pdf-runner/package.json` | pdf | = | — | FP2 | planned | image recipe unchanged |
-| `containers/pdf-runner/server.mjs` | pdf | = | — | FP2 | planned | image recipe unchanged |
-| `containers/pdf-runner/test/fixtures.mjs` | pdf | = | — | FP2 | planned | image recipe unchanged |
-| `containers/pdf-runner/test/operations.test.mjs` | pdf | = | — | FP2 | planned | image recipe unchanged |
-| `containers/pdf-runner/test/run-tests.mjs` | pdf | = | — | FP2 | planned | image recipe unchanged |
+| `containers/pdf-runner/Dockerfile` | pdf | = | — | FP3 | moved | image recipe unchanged; lands with pdf-runner-worker (FP3) |
+| `containers/pdf-runner/engine-tools.json` | pdf | = | — | FP3 | moved | image recipe unchanged; lands with pdf-runner-worker (FP3) |
+| `containers/pdf-runner/operations.mjs` | pdf | = | — | FP3 | moved | image recipe unchanged; lands with pdf-runner-worker (FP3) |
+| `containers/pdf-runner/package.json` | pdf | = | — | FP3 | moved | image recipe unchanged; lands with pdf-runner-worker (FP3) |
+| `containers/pdf-runner/server.mjs` | pdf | = | — | FP3 | moved | image recipe unchanged; lands with pdf-runner-worker (FP3) |
+| `containers/pdf-runner/test/fixtures.mjs` | pdf | = | — | FP3 | moved | image recipe unchanged; lands with pdf-runner-worker (FP3) |
+| `containers/pdf-runner/test/operations.test.mjs` | pdf | = | — | FP3 | moved | image recipe unchanged; lands with pdf-runner-worker (FP3) |
+| `containers/pdf-runner/test/run-tests.mjs` | pdf | = | — | FP3 | moved | image recipe unchanged; lands with pdf-runner-worker (FP3) |
 | `crates/pagewell-web-bridge/Cargo.toml` | pdf | `crates/fruit-pdf-bridge/Cargo.toml` | path, crate, worker/script/binding names | FP1 | moved | implements the fruit-host trait |
 | `crates/pagewell-web-bridge/clippy.toml` | pdf | `crates/fruit-pdf-bridge/clippy.toml` | path, crate, worker/script/binding names | FP1 | moved | implements the fruit-host trait |
 | `crates/pagewell-web-bridge/src/brand.rs` | pdf | `crates/fruit-pdf-bridge/src/brand.rs` | path, crate, worker/script/binding names | FP1 | moved | implements the fruit-host trait |
@@ -1443,18 +1443,18 @@ Rename rules (applied by script, then reviewed): `pagewell-web-bridge` → `frui
 | `tests/db/src/sqlite-schema.test.ts` | core | = | — | FC1 | verified | contracts + sdk published as tarballs in FC2 |
 | `tests/db/src/webhooks.test.ts` | core | = | — | FC1 | verified | contracts + sdk published as tarballs in FC2 |
 | `tests/db/tsconfig.json` | core | = | — | FC1 | verified | contracts + sdk published as tarballs in FC2 |
-| `tests/editor-e2e/.gitignore` | pdf | `tests/pdf-web-e2e/.gitignore` | path | FP2 | planned |  |
-| `tests/editor-e2e/package.json` | pdf | `tests/pdf-web-e2e/package.json` | path | FP2 | planned |  |
-| `tests/editor-e2e/playwright.config.mjs` | pdf | `tests/pdf-web-e2e/playwright.config.mjs` | path | FP2 | planned |  |
-| `tests/editor-e2e/specs/ask-live.spec.mjs` | pdf | `tests/pdf-web-e2e/specs/ask-live.spec.mjs` | path | FP2 | planned |  |
-| `tests/editor-e2e/specs/assistant-live.spec.mjs` | pdf | `tests/pdf-web-e2e/specs/assistant-live.spec.mjs` | path | FP2 | planned |  |
-| `tests/editor-e2e/specs/cloud-live.spec.mjs` | pdf | `tests/pdf-web-e2e/specs/cloud-live.spec.mjs` | path | FP2 | planned |  |
-| `tests/editor-e2e/specs/cloud.spec.mjs` | pdf | `tests/pdf-web-e2e/specs/cloud.spec.mjs` | path | FP2 | planned |  |
-| `tests/editor-e2e/specs/editor.spec.mjs` | pdf | `tests/pdf-web-e2e/specs/editor.spec.mjs` | path | FP2 | planned |  |
-| `tests/editor-e2e/specs/engine.spec.mjs` | pdf | `tests/pdf-web-e2e/specs/engine.spec.mjs` | path | FP2 | planned |  |
-| `tests/editor-e2e/specs/mcp-live.spec.mjs` | pdf | `tests/pdf-web-e2e/specs/mcp-live.spec.mjs` | path | FP2 | planned |  |
-| `tests/editor-e2e/specs/spaces-live.spec.mjs` | pdf | `tests/pdf-web-e2e/specs/spaces-live.spec.mjs` | path | FP2 | planned |  |
-| `tests/editor-e2e/summarize.mjs` | pdf | `tests/pdf-web-e2e/summarize.mjs` | path | FP2 | planned |  |
+| `tests/editor-e2e/.gitignore` | pdf | `tests/pdf-web-e2e/.gitignore` | path | FP2 | moved |  |
+| `tests/editor-e2e/package.json` | pdf | `tests/pdf-web-e2e/package.json` | path | FP2 | moved |  |
+| `tests/editor-e2e/playwright.config.mjs` | pdf | `tests/pdf-web-e2e/playwright.config.mjs` | path | FP2 | moved |  |
+| `tests/editor-e2e/specs/ask-live.spec.mjs` | pdf | `tests/pdf-web-e2e/specs/ask-live.spec.mjs` | path | FP2 | moved |  |
+| `tests/editor-e2e/specs/assistant-live.spec.mjs` | pdf | `tests/pdf-web-e2e/specs/assistant-live.spec.mjs` | path | FP2 | moved |  |
+| `tests/editor-e2e/specs/cloud-live.spec.mjs` | pdf | `tests/pdf-web-e2e/specs/cloud-live.spec.mjs` | path | FP2 | moved |  |
+| `tests/editor-e2e/specs/cloud.spec.mjs` | pdf | `tests/pdf-web-e2e/specs/cloud.spec.mjs` | path | FP2 | moved |  |
+| `tests/editor-e2e/specs/editor.spec.mjs` | pdf | `tests/pdf-web-e2e/specs/editor.spec.mjs` | path | FP2 | moved |  |
+| `tests/editor-e2e/specs/engine.spec.mjs` | pdf | `tests/pdf-web-e2e/specs/engine.spec.mjs` | path | FP2 | moved |  |
+| `tests/editor-e2e/specs/mcp-live.spec.mjs` | pdf | `tests/pdf-web-e2e/specs/mcp-live.spec.mjs` | path | FP2 | moved |  |
+| `tests/editor-e2e/specs/spaces-live.spec.mjs` | pdf | `tests/pdf-web-e2e/specs/spaces-live.spec.mjs` | path | FP2 | moved |  |
+| `tests/editor-e2e/summarize.mjs` | pdf | `tests/pdf-web-e2e/summarize.mjs` | path | FP2 | moved |  |
 | `tests/events-worker/eslint.config.js` | core | = | — | FC1 | verified | Cirrus platform; behaviour unchanged |
 | `tests/events-worker/package.json` | core | = | — | FC1 | verified | Cirrus platform; behaviour unchanged |
 | `tests/events-worker/src/events-worker.test.ts` | core | = | — | FC1 | verified | Cirrus platform; behaviour unchanged |
@@ -1514,7 +1514,7 @@ Rename rules (applied by script, then reviewed): `pagewell-web-bridge` → `frui
 | `tests/mcp-worker/docs/runbook.md` | core | = | — | FC1 | verified | becomes the multi-app gateway in FC5 |
 | `tests/mcp-worker/eslint.config.js` | core | = | — | FC1 | verified | becomes the multi-app gateway in FC5 |
 | `tests/mcp-worker/package.json` | core | = | — | FC1 | verified | becomes the multi-app gateway in FC5 |
-| `tests/mcp-worker/src/engine-tools.test.ts` | pdf | `tests/pdf-runner-worker/src/engine-tools.test.ts` | path | FP3 | planned | checks the PdfCraft catalog against the runner's list; core's catalog comes from the registry |
+| `tests/mcp-worker/src/engine-tools.test.ts` | pdf | `apps/pdf-web/scripts/tool-catalog.test.mjs` | path | FP3 | moved | the served catalog equals the runner allowlist (PW-108), as a node test beside the build |
 | `tests/mcp-worker/src/harness.ts` | core | = | — | FC1 | verified | becomes the multi-app gateway in FC5 |
 | `tests/mcp-worker/src/mcp.test.ts` | core | = | — | FC1 | verified | becomes the multi-app gateway in FC5 |
 | `tests/mcp-worker/src/oauth.test.ts` | core | = | — | FC1 | verified | becomes the multi-app gateway in FC5 |
@@ -1686,7 +1686,7 @@ Rename rules (applied by script, then reviewed): `pagewell-web-bridge` → `frui
 | `tooling/e2e/runner-cold-stage.mjs` | pdf | = | — | FP7 | planned | retargeted through core's edge and MCP gateway |
 | `tooling/e2e/sharing-stage.mjs` | core | = | — | FC1 | verified |  |
 | `tooling/e2e/sign-stage.mjs` | pdf | = | — | FP7 | planned | retargeted through core's edge and MCP gateway |
-| `tooling/engine-tools/build-allowlist.mjs` | pdf | = | — | FP3 | planned |  |
+| `tooling/engine-tools/build-allowlist.mjs` | pdf | = | — | FP3 | moved |  |
 | `tooling/eslint/index.js` | both-template | = | — | FC1 | verified | copied to both; brand-check also forbids 'Pagewell' |
 | `tooling/eslint/package.json` | both-template | = | — | FC1 | verified | copied to both; brand-check also forbids 'Pagewell' |
 | `tooling/tsconfig/base.json` | both-template | = | — | FC1 | verified | copied to both; brand-check also forbids 'Pagewell' |

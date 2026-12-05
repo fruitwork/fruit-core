@@ -358,5 +358,14 @@ export const manifest: MigrationManifest = {
       description:
         "Fruit.work generic jobs (FC4) — jobs name their app; the PDF operation CHECK goes",
     },
+    {
+      id: "309_apps_tool_catalogs",
+      context: "apps",
+      path: "309_apps_tool_catalogs/up.sql",
+      checksum:
+        "43202b0219d45d3965a77e8793cc97ee158124bb57d635969513937d608fcd10",
+      description:
+        "Fruit.work app tool catalogs (FC5) — the tools the MCP gateway offers, per app",
+    },
   ],
 };

@@ -1,6 +1,6 @@
 {
   "name": "@fruit/contracts",
-  "version": "0.3.0",
+  "version": "0.4.0",
   "private": true,
   "type": "module",
   "exports": {
@@ -34,7 +34,8 @@
     "./agent": "./src/agent.ts",
     "./spaces": "./src/spaces.ts",
     "./apps": "./src/apps.ts",
-    "./runner": "./src/runner.ts"
+    "./runner": "./src/runner.ts",
+    "./tools": "./src/tools.ts"
   },
   "scripts": {
     "build": "tsc --project tsconfig.build.json",

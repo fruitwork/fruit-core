@@ -92,8 +92,8 @@ describe("apps facade", () => {
   const env = { ENVIRONMENT: "stage", APP_DEPLOYERS: DEPLOYERS, CONFIG_WORKER: configWorker, APP_PDF: { fetch: () => null }, APP_NOT_A_BINDING: "x" } as unknown as Env;
 
   it("matches the registry's routes and no others", () => {
-    for (const p of ["/v1/apps", "/v1/apps/pdf", "/v1/admin/apps/pdf/manifest", "/v1/organizations/org_1/apps", "/v1/organizations/org_1/apps/pdf"]) expect(isAppsRoute(p)).toBe(true);
-    for (const p of ["/v1/apps/pdf/envelopes", "/v1/apps/PDF", "/v1/admin/apps", "/v1/organizations/org_1/apps/pdf/x"]) expect(isAppsRoute(p)).toBe(false);
+    for (const p of ["/v1/apps", "/v1/apps/pdf", "/v1/admin/apps/pdf/manifest", "/v1/admin/apps/pdf/catalog", "/v1/organizations/org_1/apps", "/v1/organizations/org_1/apps/pdf"]) expect(isAppsRoute(p)).toBe(true);
+    for (const p of ["/v1/apps/pdf/envelopes", "/v1/apps/PDF", "/v1/admin/apps", "/v1/admin/apps/pdf/tools", "/v1/organizations/org_1/apps/pdf/x"]) expect(isAppsRoute(p)).toBe(false);
   });
 
   it("lists only real APP_* service bindings", () => {
@@ -123,6 +123,19 @@ describe("apps facade", () => {
     expect((await put({ authorization: `Bearer ${await live()}`, "x-deploy-identity": "repo:forged" })).status).toBe(200);
     expect(seen[0]!.headers.get("x-deploy-identity")).toBe("repo:fruitwork/fruit-pdf@refs/heads/main#4e8f6268ce6b");
     expect(await seen[0]!.text()).toBe("{}");
+  });
+
+  it("uploads a tool catalog (FC5) only with the same verified deploy identity", async () => {
+    seen.length = 0;
+    const put = (headers: Record<string, string>) =>
+      handleAppsRoute(new Request("https://api/v1/admin/apps/pdf/catalog", { method: "PUT", headers: { "content-type": "application/json", ...headers }, body: "{}" }), env, "req_1", "/v1/admin/apps/pdf/catalog", { fetcher });
+    expect((await put({})).status).toBe(401);
+    const now = Math.floor(Date.now() / 1000);
+    expect((await put({ authorization: `Bearer ${await token({ exp: now + 300, nbf: now - 10, repository: "fruitwork/fruit-core" })}` })).status).toBe(403);
+    expect(seen).toHaveLength(0);
+    expect((await put({ authorization: `Bearer ${await token({ exp: now + 300, nbf: now - 10 })}` })).status).toBe(200);
+    expect(seen[0]!.url).toBe("https://config.internal/v1/admin/apps/pdf/catalog");
+    expect(seen[0]!.headers.get("x-deploy-identity")).toMatch(/^repo:fruitwork\/fruit-pdf@refs\/heads\/main#/);
   });
 
   it("adds jobs-worker's RUNNER_* bindings (FC4), asked once a minute, and none when it cannot answer", async () => {

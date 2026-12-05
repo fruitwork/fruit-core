@@ -1,5 +1,5 @@
 // The app registry (FC3) at the edge: GET /v1/apps and /v1/apps/{appId} (public: the launcher, the
-// site and app pages read them), PUT /v1/admin/apps/{appId}/manifest (the app's deploy identity:
+// site and app pages read them), PUT /v1/admin/apps/{appId}/manifest and …/catalog (FC5) (the app's deploy identity:
 // a GitHub Actions OIDC token, see ./github-oidc.ts), GET /v1/organizations/{org}/apps and
 // PATCH /v1/organizations/{org}/apps/{appId} (signed-in org members and admins). Served by
 // config-worker; the edge adds which APP_* bindings it has and which RUNNER_* bindings jobs-worker
@@ -13,7 +13,7 @@ import { verifyDeployIdentity } from "./github-oidc";
 
 const APPS_RE = /^\/v1\/apps$/;
 const APP_RE = /^\/v1\/apps\/[a-z][a-z0-9-]{1,30}$/;
-const APP_MANIFEST_RE = /^\/v1\/admin\/apps\/([a-z][a-z0-9-]{1,30})\/manifest$/;
+const APP_MANIFEST_RE = /^\/v1\/admin\/apps\/([a-z][a-z0-9-]{1,30})\/(?:manifest|catalog)$/;
 const ORG_APPS_RE = /^\/v1\/organizations\/[^/]+\/apps(\/[a-z][a-z0-9-]{1,30})?$/;
 
 export function isAppsRoute(pathname: string): boolean {

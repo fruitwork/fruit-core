@@ -16,12 +16,14 @@ export interface CallRecord {
   requestId: string;
   callKey: string;
   now: Date;
+  /** For tool_call: the app tool it named (FC5). */
+  appTool?: { app: string | null; name: string } | null;
 }
 
 export async function recordCall(executor: SqlExecutor | null, principal: Principal, call: CallRecord): Promise<void> {
   if (!executor) return;
   const doc = call.documentIds.map((d) => fromPublic("doc", d)).find(Boolean) ?? null;
-  const description = `${principal.client === "api-key" ? "An API key" : `Agent "${principal.client}"`} called ${call.tool}${call.ok ? "" : ` (${call.code ?? "failed"})`}`;
+  const description = `${principal.client === "api-key" ? "An API key" : `Agent "${principal.client}"`} called ${call.appTool ? `${call.tool} (${call.appTool.app ? `${call.appTool.app}:` : ""}${call.appTool.name})` : call.tool}${call.ok ? "" : ` (${call.code ?? "failed"})`}`;
   try {
     await createEventsRepository(executor).appendEventWithAudit({
       event: {
@@ -36,7 +38,17 @@ export async function recordCall(executor: SqlExecutor | null, principal: Princi
         subjectKind: doc ? "document" : "organization",
         subjectId: doc ?? principal.orgId,
         requestId: call.requestId,
-        payload: { tool: call.tool, client: principal.client, via: principal.via, ok: call.ok, code: call.code, documentIds: call.documentIds },
+        payload: {
+          tool: call.tool,
+          // The design's actor label (FC5): which agent acted, beside the principal it acted as.
+          actor: `agent:${principal.client}`,
+          client: principal.client,
+          via: principal.via,
+          ok: call.ok,
+          code: call.code,
+          documentIds: call.documentIds,
+          ...(call.appTool ? { appTool: call.appTool } : {}),
+        },
       },
       audit: { id: randomUuid(), category: "mcp", description },
     });

@@ -129,14 +129,31 @@ check("the owner approves", (await call(owner.token, "POST", approvalPath(ask.st
 const shared = await tool(key.secret, "doc_share", { ...shareArgs, confirmation: ask.structuredContent.error.confirmation });
 check("doc_share goes ahead with the confirmation", shared?.structuredContent?.shared === true);
 check("the confirmation is single-use", (await tool(key.secret, "doc_share", { documentId: invoice.id, email: `pw-mcp-rahul-${run}@example.com`, role: "viewer", confirmation: ask.structuredContent.error.confirmation }))?.structuredContent?.error?.code === "confirmation_invalid");
-// FC1: app tools (pdf_run, sign_request) left core for fruit-pdf. Until the registry feeds
-// the catalog (FC3/FC5) and jobs-worker returns (FC4), the generic tools answer plainly.
-const searched = await tool(key.secret, "tool_search", { query: "extract pages" });
-check("tool_search finds no app tools yet", Array.isArray(searched?.structuredContent?.tools) && searched.structuredContent.tools.length === 0, JSON.stringify(searched?.structuredContent ?? {}).slice(0, 200));
-const called = await tool(key.secret, "tool_call", { name: "pdf_extract", arguments: {} });
-check("tool_call refuses a tool no app provides", Boolean(called?.structuredContent?.error?.code), JSON.stringify(called?.structuredContent ?? {}).slice(0, 200));
-const status = await tool(key.secret, "job_status", { jobId: "job_00000000000000000000000000000000" });
-check("job_status says jobs are unavailable", status?.structuredContent?.error?.code === "unavailable", JSON.stringify(status?.structuredContent ?? {}).slice(0, 200));
+// FC5: tool_search over the drive's tools and the registry's app catalogs (the sample app's,
+// registered by apps-stage.mjs); tool_call runs an app tool as a job in the app's runner.
+const everything = (await tool(key.secret, "tool_search", {}))?.structuredContent;
+const byKey = new Map((everything?.tools ?? []).map((t) => [`${t.app}:${t.name}`, t]));
+check("tool_search lists the drive's tools (core)", JSON.stringify(byKey.get("drive:drive_search")?.executors) === JSON.stringify(["core"]), JSON.stringify(everything ?? {}).slice(0, 200));
+check("tool_search lists the sample app's tools, each with its app and executors", JSON.stringify(byKey.get("sample:sample_stamp")?.executors) === JSON.stringify(["cloud"]) && byKey.get("sample:sample_byte_count")?.readOnly === true, JSON.stringify([...byKey.keys()]).slice(0, 300));
+const stampSearch = (await tool(key.secret, "tool_search", { query: "stamp line" }))?.structuredContent?.tools ?? [];
+check("a query finds the tool with its input schema", stampSearch[0]?.app === "sample" && stampSearch[0]?.name === "sample_stamp" && stampSearch[0]?.inputSchema?.required?.[0] === "text", JSON.stringify(stampSearch[0] ?? {}).slice(0, 200));
+const counted = (await tool(key.secret, "tool_call", { documentId: invoice.id, name: "sample_byte_count" }))?.structuredContent;
+check("tool_call runs a read-only app tool and returns its result", counted?.app === "sample" && counted?.job?.status === "succeeded" && counted?.result?.bytes > 0 && /^[0-9a-f]{64}$/.test(counted?.result?.sha256 ?? ""), JSON.stringify(counted ?? {}).slice(0, 300));
+const stamped = (await tool(key.secret, "tool_call", { documentId: invoice.id, app: "sample", name: "sample_stamp", arguments: { text: `mcp-stage ${run}` } }))?.structuredContent;
+check("tool_call runs a writing app tool: a new version", stamped?.job?.status === "succeeded" && stamped?.job?.result?.documents?.[0]?.version === 2, JSON.stringify(stamped ?? {}).slice(0, 300));
+check("the new version is the stamped one", (await tool(key.secret, "doc_get", { documentId: invoice.id }))?.structuredContent?.document?.currentVersion === 2);
+check("job_status reads the job", (await tool(key.secret, "job_status", { jobId: stamped?.job?.id }))?.structuredContent?.job?.status === "succeeded");
+const badArgs = (await tool(key.secret, "tool_call", { documentId: invoice.id, name: "sample_stamp", arguments: { text: "" } }))?.structuredContent;
+check("the runner's refusal comes back as the job's error", badArgs?.job?.status === "failed" && badArgs?.job?.error?.code === "invalid_arguments", JSON.stringify(badArgs ?? {}).slice(0, 300));
+check("tool_call refuses a tool no app provides", (await tool(key.secret, "tool_call", { documentId: invoice.id, name: "pdf_extract" }))?.structuredContent?.error?.code === "invalid_arguments");
+check("tool_call sends drive tools back to be called directly", (await tool(key.secret, "tool_call", { documentId: invoice.id, name: "doc_get" }))?.structuredContent?.error?.code === "invalid_arguments");
+check("another org's key cannot run a tool on this document", (await tool(otherKey.secret, "tool_call", { documentId: invoice.id, name: "sample_byte_count" }))?.structuredContent?.error?.code === "not_found");
+// An org admin turns the app off: its tools leave tool_search (the registry is read per call; the catalog is cached a minute, choices are not).
+check("the owner turns the sample app off", (await call(owner.token, "PATCH", `${A}/apps/sample`, { json: { enabled: false } })).status === 200);
+const offList = (await tool(key.secret, "tool_search", {}))?.structuredContent?.tools ?? [];
+check("its tools are gone from tool_search", !offList.some((t) => t.app === "sample") && offList.some((t) => t.app === "drive"));
+check("and tool_call refuses them", (await tool(key.secret, "tool_call", { documentId: invoice.id, name: "sample_byte_count" }))?.structuredContent?.error?.code === "invalid_arguments");
+check("the owner turns it back on", (await call(owner.token, "PATCH", `${A}/apps/sample`, { json: { enabled: true } })).status === 200);
 const theirs = await tool(otherKey.secret, "doc_get", { documentId: invoice.id });
 check("another org's key gets not_found", theirs?.structuredContent?.error?.code === "not_found");
 check("another org's key finds nothing", (await tool(otherKey.secret, "drive_search", { query: "acme" }))?.structuredContent?.documents?.length === 0);

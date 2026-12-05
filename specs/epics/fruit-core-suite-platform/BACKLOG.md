@@ -27,3 +27,5 @@ Deferred work carried from Pagewell's GAPS/BACKLOG at `d0dcc906`, with Pagewell'
 | Fruit | Registration audit | `app.registered` / `app.refused` are logs only (no org to scope an audit row); a platform audit stream would hold them (FC3). |
 | Fruit | Jobs on non-PDF types | the drive stores PDFs only, so the stage stub runner returns PDF bytes and `invalid_output` covers anything else. Prove a non-PDF job end to end once the drive takes other types (FC4). |
 | Fruit | Job cost and credits | jobs record `pages` and runner time but nothing is charged; the manifest's `prices` meet credits in FC8. |
+| Fruit | Check the published catalog against the uploaded one | `tools.catalog` names where an app publishes its catalog, but core stores what the deploy identity uploads (a Worker cannot fetch same-account workers.dev). A scheduled check from CI could compare the two and flag drift. |
+| Fruit | Validate tool_call arguments against the catalog's inputSchema in core | Today the runner checks its own arguments (a bad call ends the job with the runner's code). FC7 validates before a session relay; the cloud path could share that check and answer before a job is made. |

@@ -44,8 +44,9 @@
    "dest": "pdf",
    "newPath": ".github/workflows/pdf-runner.yml",
    "renames": [],
-   "milestone": "FP1",
-   "status": "planned"
+   "milestone": "FP3",
+   "status": "moved",
+   "note": "returns with the runner image (FP3)"
   },
   {
    "path": ".github/workflows/prod-smoke.yml",
@@ -1648,7 +1649,7 @@
     "path"
    ],
    "milestone": "FP2",
-   "status": "planned"
+   "status": "moved"
   },
   {
    "path": "apps/editor-web/component.yaml",
@@ -1658,7 +1659,7 @@
     "path"
    ],
    "milestone": "FP2",
-   "status": "planned"
+   "status": "moved"
   },
   {
    "path": "apps/editor-web/docs/overview.md",
@@ -1668,7 +1669,7 @@
     "path"
    ],
    "milestone": "FP2",
-   "status": "planned"
+   "status": "moved"
   },
   {
    "path": "apps/editor-web/docs/runbook.md",
@@ -1678,7 +1679,7 @@
     "path"
    ],
    "milestone": "FP2",
-   "status": "planned"
+   "status": "moved"
   },
   {
    "path": "apps/editor-web/editor-artifact.pin.json",
@@ -1688,7 +1689,7 @@
     "path"
    ],
    "milestone": "FP2",
-   "status": "planned"
+   "status": "moved"
   },
   {
    "path": "apps/editor-web/package.json",
@@ -1698,7 +1699,7 @@
     "path"
    ],
    "milestone": "FP2",
-   "status": "planned"
+   "status": "moved"
   },
   {
    "path": "apps/editor-web/public/ask.js",
@@ -1708,7 +1709,7 @@
     "path"
    ],
    "milestone": "FP2",
-   "status": "planned"
+   "status": "moved"
   },
   {
    "path": "apps/editor-web/public/assistant.js",
@@ -1718,7 +1719,7 @@
     "path"
    ],
    "milestone": "FP2",
-   "status": "planned"
+   "status": "moved"
   },
   {
    "path": "apps/editor-web/public/cloud.js",
@@ -1728,7 +1729,7 @@
     "path"
    ],
    "milestone": "FP2",
-   "status": "planned"
+   "status": "moved"
   },
   {
    "path": "apps/editor-web/public/editor.css",
@@ -1738,7 +1739,7 @@
     "path"
    ],
    "milestone": "FP2",
-   "status": "planned"
+   "status": "moved"
   },
   {
    "path": "apps/editor-web/public/editor.html",
@@ -1748,7 +1749,7 @@
     "path"
    ],
    "milestone": "FP2",
-   "status": "planned"
+   "status": "moved"
   },
   {
    "path": "apps/editor-web/public/editor.js",
@@ -1758,7 +1759,7 @@
     "path"
    ],
    "milestone": "FP2",
-   "status": "planned"
+   "status": "moved"
   },
   {
    "path": "apps/editor-web/public/favicon.svg",
@@ -1768,7 +1769,7 @@
     "path"
    ],
    "milestone": "FP2",
-   "status": "planned"
+   "status": "moved"
   },
   {
    "path": "apps/editor-web/public/review.js",
@@ -1778,7 +1779,7 @@
     "path"
    ],
    "milestone": "FP2",
-   "status": "planned"
+   "status": "moved"
   },
   {
    "path": "apps/editor-web/public/signing.js",
@@ -1788,7 +1789,7 @@
     "path"
    ],
    "milestone": "FP2",
-   "status": "planned"
+   "status": "moved"
   },
   {
    "path": "apps/editor-web/public/space.js",
@@ -1798,7 +1799,7 @@
     "path"
    ],
    "milestone": "FP2",
-   "status": "planned"
+   "status": "moved"
   },
   {
    "path": "apps/editor-web/scripts/editor-artifact.mjs",
@@ -1808,7 +1809,7 @@
     "path"
    ],
    "milestone": "FP2",
-   "status": "planned"
+   "status": "moved"
   },
   {
    "path": "apps/editor-web/scripts/fixture.mjs",
@@ -1818,7 +1819,7 @@
     "path"
    ],
    "milestone": "FP2",
-   "status": "planned"
+   "status": "moved"
   },
   {
    "path": "apps/editor-web/scripts/fixture.test.mjs",
@@ -1828,7 +1829,7 @@
     "path"
    ],
    "milestone": "FP2",
-   "status": "planned"
+   "status": "moved"
   },
   {
    "path": "apps/editor-web/src/worker.ts",
@@ -1838,7 +1839,7 @@
     "path"
    ],
    "milestone": "FP2",
-   "status": "planned"
+   "status": "moved"
   },
   {
    "path": "apps/editor-web/tsconfig.json",
@@ -1848,7 +1849,7 @@
     "path"
    ],
    "milestone": "FP2",
-   "status": "planned"
+   "status": "moved"
   },
   {
    "path": "apps/editor-web/wrangler.jsonc",
@@ -1858,7 +1859,7 @@
     "path"
    ],
    "milestone": "FP2",
-   "status": "planned"
+   "status": "moved"
   },
   {
    "path": "apps/events-worker/component.yaml",
@@ -4050,7 +4051,7 @@
    ],
    "milestone": "FP3",
    "note": "split: PdfRunner Container host and ops catalog",
-   "status": "planned"
+   "status": "moved"
   },
   {
    "path": "apps/pdf-jobs-worker/scripts/push-runner-image.mjs",
@@ -4061,7 +4062,7 @@
    ],
    "milestone": "FP3",
    "note": "split: PdfRunner Container host and ops catalog",
-   "status": "planned"
+   "status": "moved"
   },
   {
    "path": "apps/pdf-jobs-worker/src/audit.ts",
@@ -4137,8 +4138,8 @@
     "path"
    ],
    "milestone": "FP3",
-   "note": "split: PdfRunner Container host and ops catalog",
-   "status": "planned"
+   "note": "absorbed: core's generic execute (FC4) runs every app's jobs; no file in fruit-pdf (FP3 departure)",
+   "status": "moved"
   },
   {
    "path": "apps/pdf-jobs-worker/src/http.ts",
@@ -4193,7 +4194,7 @@
    ],
    "milestone": "FP3",
    "note": "split: PdfRunner Container host and ops catalog",
-   "status": "planned"
+   "status": "moved"
   },
   {
    "path": "apps/pdf-jobs-worker/src/public.ts",
@@ -7063,72 +7064,72 @@
    "dest": "pdf",
    "newPath": "containers/pdf-runner/Dockerfile",
    "renames": [],
-   "milestone": "FP2",
-   "note": "image recipe unchanged",
-   "status": "planned"
+   "milestone": "FP3",
+   "note": "image recipe unchanged; lands with pdf-runner-worker (FP3)",
+   "status": "moved"
   },
   {
    "path": "containers/pdf-runner/engine-tools.json",
    "dest": "pdf",
    "newPath": "containers/pdf-runner/engine-tools.json",
    "renames": [],
-   "milestone": "FP2",
-   "note": "image recipe unchanged",
-   "status": "planned"
+   "milestone": "FP3",
+   "note": "image recipe unchanged; lands with pdf-runner-worker (FP3)",
+   "status": "moved"
   },
   {
    "path": "containers/pdf-runner/operations.mjs",
    "dest": "pdf",
    "newPath": "containers/pdf-runner/operations.mjs",
    "renames": [],
-   "milestone": "FP2",
-   "note": "image recipe unchanged",
-   "status": "planned"
+   "milestone": "FP3",
+   "note": "image recipe unchanged; lands with pdf-runner-worker (FP3)",
+   "status": "moved"
   },
   {
    "path": "containers/pdf-runner/package.json",
    "dest": "pdf",
    "newPath": "containers/pdf-runner/package.json",
    "renames": [],
-   "milestone": "FP2",
-   "note": "image recipe unchanged",
-   "status": "planned"
+   "milestone": "FP3",
+   "note": "image recipe unchanged; lands with pdf-runner-worker (FP3)",
+   "status": "moved"
   },
   {
    "path": "containers/pdf-runner/server.mjs",
    "dest": "pdf",
    "newPath": "containers/pdf-runner/server.mjs",
    "renames": [],
-   "milestone": "FP2",
-   "note": "image recipe unchanged",
-   "status": "planned"
+   "milestone": "FP3",
+   "note": "image recipe unchanged; lands with pdf-runner-worker (FP3)",
+   "status": "moved"
   },
   {
    "path": "containers/pdf-runner/test/fixtures.mjs",
    "dest": "pdf",
    "newPath": "containers/pdf-runner/test/fixtures.mjs",
    "renames": [],
-   "milestone": "FP2",
-   "note": "image recipe unchanged",
-   "status": "planned"
+   "milestone": "FP3",
+   "note": "image recipe unchanged; lands with pdf-runner-worker (FP3)",
+   "status": "moved"
   },
   {
    "path": "containers/pdf-runner/test/operations.test.mjs",
    "dest": "pdf",
    "newPath": "containers/pdf-runner/test/operations.test.mjs",
    "renames": [],
-   "milestone": "FP2",
-   "note": "image recipe unchanged",
-   "status": "planned"
+   "milestone": "FP3",
+   "note": "image recipe unchanged; lands with pdf-runner-worker (FP3)",
+   "status": "moved"
   },
   {
    "path": "containers/pdf-runner/test/run-tests.mjs",
    "dest": "pdf",
    "newPath": "containers/pdf-runner/test/run-tests.mjs",
    "renames": [],
-   "milestone": "FP2",
-   "note": "image recipe unchanged",
-   "status": "planned"
+   "milestone": "FP3",
+   "note": "image recipe unchanged; lands with pdf-runner-worker (FP3)",
+   "status": "moved"
   },
   {
    "path": "crates/pagewell-web-bridge/Cargo.toml",
@@ -12928,7 +12929,7 @@
     "path"
    ],
    "milestone": "FP2",
-   "status": "planned"
+   "status": "moved"
   },
   {
    "path": "tests/editor-e2e/package.json",
@@ -12938,7 +12939,7 @@
     "path"
    ],
    "milestone": "FP2",
-   "status": "planned"
+   "status": "moved"
   },
   {
    "path": "tests/editor-e2e/playwright.config.mjs",
@@ -12948,7 +12949,7 @@
     "path"
    ],
    "milestone": "FP2",
-   "status": "planned"
+   "status": "moved"
   },
   {
    "path": "tests/editor-e2e/specs/ask-live.spec.mjs",
@@ -12958,7 +12959,7 @@
     "path"
    ],
    "milestone": "FP2",
-   "status": "planned"
+   "status": "moved"
   },
   {
    "path": "tests/editor-e2e/specs/assistant-live.spec.mjs",
@@ -12968,7 +12969,7 @@
     "path"
    ],
    "milestone": "FP2",
-   "status": "planned"
+   "status": "moved"
   },
   {
    "path": "tests/editor-e2e/specs/cloud-live.spec.mjs",
@@ -12978,7 +12979,7 @@
     "path"
    ],
    "milestone": "FP2",
-   "status": "planned"
+   "status": "moved"
   },
   {
    "path": "tests/editor-e2e/specs/cloud.spec.mjs",
@@ -12988,7 +12989,7 @@
     "path"
    ],
    "milestone": "FP2",
-   "status": "planned"
+   "status": "moved"
   },
   {
    "path": "tests/editor-e2e/specs/editor.spec.mjs",
@@ -12998,7 +12999,7 @@
     "path"
    ],
    "milestone": "FP2",
-   "status": "planned"
+   "status": "moved"
   },
   {
    "path": "tests/editor-e2e/specs/engine.spec.mjs",
@@ -13008,7 +13009,7 @@
     "path"
    ],
    "milestone": "FP2",
-   "status": "planned"
+   "status": "moved"
   },
   {
    "path": "tests/editor-e2e/specs/mcp-live.spec.mjs",
@@ -13018,7 +13019,7 @@
     "path"
    ],
    "milestone": "FP2",
-   "status": "planned"
+   "status": "moved"
   },
   {
    "path": "tests/editor-e2e/specs/spaces-live.spec.mjs",
@@ -13028,7 +13029,7 @@
     "path"
    ],
    "milestone": "FP2",
-   "status": "planned"
+   "status": "moved"
   },
   {
    "path": "tests/editor-e2e/summarize.mjs",
@@ -13038,7 +13039,7 @@
     "path"
    ],
    "milestone": "FP2",
-   "status": "planned"
+   "status": "moved"
   },
   {
    "path": "tests/events-worker/eslint.config.js",
@@ -13574,13 +13575,13 @@
   {
    "path": "tests/mcp-worker/src/engine-tools.test.ts",
    "dest": "pdf",
-   "newPath": "tests/pdf-runner-worker/src/engine-tools.test.ts",
+   "newPath": "apps/pdf-web/scripts/tool-catalog.test.mjs",
    "renames": [
     "path"
    ],
    "milestone": "FP3",
-   "note": "checks the PdfCraft catalog against the runner's list; core's catalog comes from the registry",
-   "status": "planned"
+   "note": "the served catalog equals the runner allowlist (PW-108), as a node test beside the build",
+   "status": "moved"
   },
   {
    "path": "tests/mcp-worker/src/harness.ts",
@@ -15101,7 +15102,7 @@
    "newPath": "tooling/engine-tools/build-allowlist.mjs",
    "renames": [],
    "milestone": "FP3",
-   "status": "planned"
+   "status": "moved"
   },
   {
    "path": "tooling/eslint/index.js",

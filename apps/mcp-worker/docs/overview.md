@@ -9,16 +9,29 @@ comment on, share, sign and transform an organization's documents.
   OAuth access token issued to an MCP client for one person in one org (PW-36). Anything else is
   `401` with a `WWW-Authenticate` header.
 - **What it may do** is exactly what that principal may do in the console: every tool calls the
-  worker that owns the data (files, review, sign, pdf-jobs) with the principal's actor headers.
+  worker that owns the data (files, review, jobs, ai) with the principal's actor headers.
   Another org's ids, missing ones and ones the principal cannot see are the same `not_found`.
-- **Tools** (compact): `drive_search`, `drive_list`, `doc_get` (with text), `doc_ask` (answers with citations, PW-77), `doc_versions`,
-  `doc_share`, `comment_list`, `comment_add`, `sign_request` (people only), `pdf_run` (the
-  heavy-job operations: extract, merge, split, rotate, move, fill, redact by term, OCR, …) and `job_status`.
-- **Confirmations.** `doc_share`, `sign_request` and `pdf_run` with `redact` first answer
-  `confirmation_required` with a token; the same call repeated with `confirmation` goes ahead.
-  Single use, five minutes, bound to the principal, tool and arguments; only its hash is stored.
+- **Tools** (compact, FC5): the drive's `drive_search`, `drive_list`, `doc_get` (with text),
+  `doc_ask` (answers with citations, PW-77), `doc_versions`, `doc_share`, `comment_list`,
+  `comment_add` and `job_status`, plus `tool_search` and `tool_call` over the apps' tools.
+- **App tools** (`catalogs.ts`, FC5). Each app uploads its tool catalog to the registry
+  (`PUT /v1/admin/apps/{id}/catalog`, its deploy identity; `@fruit/contracts/tools`). The gateway
+  offers an app's tools when the app is available, turned on in the principal's org, declares
+  `tools`, and its catalog is stored; `cloud` is offered only when jobs-worker binds the app's
+  runner (`RUNNER_<ID>`, from its `/health`) and the manifest declares the `tool` operation.
+  `tool_search` returns the drive's tools (`app: "drive"`, `executors: ["core"]`) and the apps'
+  (`app`, `executors`), searched by every word (a name match counts most). `tool_call {documentId,
+  name, app?, arguments, output?}` (Pagewell's `tool`/`args` still accepted) runs a cloud tool as
+  the app's `tool` job (`options {tool, args}`; read-only → `files`, else `version` or
+  `document`), waits up to 20 s, and returns a read-only tool's `result.json`. Session-only tools
+  answer `session_required` until the live-session relay (FC7). The registry and catalogs are
+  cached a minute per isolate; org choices are read on every call.
+- **Confirmations.** `doc_share` first answers `confirmation_required` with a token and an approval
+  link; the same call repeated with `confirmation` goes ahead once a person approved.
+  Single use, bound to the principal, tool and arguments; only its hash is stored.
 - **Audit and metering.** Every `tools/call` writes `agent.tool_called` (category `mcp`: tool,
-  client, outcome, document ids; never argument text) and one `mcp_calls` usage record.
+  `actor: agent:<client>`, client, outcome, document ids and, for `tool_call`, the app tool's
+  app and name; never argument text) and one `mcp_calls` usage record.
 - **OAuth 2.1** (`oauth.ts`): metadata at `/.well-known/oauth-protected-resource` and
   `/.well-known/oauth-authorization-server`, dynamic registration of public clients, code with
   PKCE S256 approved on the console's `/mcp/authorize` page for one org, one-hour access tokens,
