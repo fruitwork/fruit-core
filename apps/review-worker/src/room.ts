@@ -297,7 +297,7 @@ export class DocRoom implements DurableObject {
         if (this.pending.delete(callId)) resolve({ ok: false, status: 504, code: "session_timeout", message: `The tab did not answer within ${Math.round(wait / 1000)} s` });
       }, wait);
     });
-    this.send(target.ws, { type: "session.call", callId, app, tool, args });
+    this.send(target.ws, { type: "session.call", callId, app, tool, args, timeoutMs: wait });
     return answer;
   }
 

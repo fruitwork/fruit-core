@@ -396,6 +396,8 @@ describe("live sessions in the DocRoom (FC7)", () => {
     expect(r.status).toBe(200);
     expect((await body(r)).data).toEqual({ app: "sample", tool: "sample_stamp", result: { stamped: { text: "hi" } } });
     expect(older.socket.sent.some((e) => e.type === "session.call")).toBe(false);
+    // The tab is told how long the relay waits (default 30 s).
+    expect(newer.socket.sent.find((e) => e.type === "session.call")?.timeoutMs).toBe(30_000);
     // Only the older tab offers sample_byte_count.
     answerNext(w, doc.id, older, () => ({ ok: true, result: { bytes: 3 } }));
     expect((await body(await relay(w, doc.id, ALICE, { tool: "sample_byte_count", readOnly: true }))).data.result).toEqual({ bytes: 3 });

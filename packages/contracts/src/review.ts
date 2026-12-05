@@ -84,7 +84,8 @@ export type RoomEvent =
   | { type: "job"; jobId: string; status: string }
   // FC7, to one connection only: its live session is registered, or an agent's tool call for it.
   | { type: "session.registered"; app: string; tools: number }
-  | { type: "session.call"; callId: string; app: string; tool: string; args: Record<string, unknown> };
+  // timeoutMs: how long the relay waits for the answer (a tab asking the person first drops its card then).
+  | { type: "session.call"; callId: string; app: string; tool: string; args: Record<string, unknown>; timeoutMs: number };
 
 /** Messages a client sends to the DocRoom. */
 export type RoomCommand =

@@ -1,4 +1,5 @@
 import { APP_TOOL_OPERATION, searchToolEntries, validateToolArgs, type ToolEntry } from "@fruit/contracts/tools";
+import { SESSION_CALL_MAX_TIMEOUT_MS, SESSION_CALL_TIMEOUT_MS } from "@fruit/contracts/review";
 import type { Principal } from "./auth.js";
 import { PlatformError, type Platform } from "./platform.js";
 
@@ -328,6 +329,8 @@ export const TOOLS: Tool[] = [
             tool: tool.name,
             args: toolArgs,
             readOnly: tool.readOnly,
+            // A writing tool may ask the person first (a confirm card in the tab): give it the most time.
+            timeoutMs: tool.readOnly ? SESSION_CALL_TIMEOUT_MS : SESSION_CALL_MAX_TIMEOUT_MS,
           });
           return { app: tool.app, tool: tool.name, executor: "session", result: clipResult(relayed.result) };
         } catch (e) {
