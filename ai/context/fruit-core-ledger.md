@@ -41,7 +41,8 @@ FC0 `mls_15FQMHZF` · FC1 `mls_4H4KX8BP` · FC2 `mls_8N44PY8T` · FC3 `mls_BE45W
 | FC-7 | FC5 | #13, #14 | done; task not minted (W7) |
 | FC-8 | FC6 | #15 (app tokens) | part 1 merged; the cookie waits on W8; task not minted (W7) |
 | FC-9 | FC7 | #16, #17, #18 (live-session relay) | ✅ done; task not minted (W7) |
-| FC-10 | FC8 | #19 (credits: ledger, jobs, reads), #20 (Usage page), #21 (stage fix), this PR (AI in credits) | in progress; Polar top-ups wait (WAITING); task not minted (W7) |
+| FC-10 | FC8 | #19 (credits: ledger, jobs, reads), #20 (Usage page), #21 (stage fix), #22 (AI in credits) | in progress; Polar top-ups wait (WAITING); task not minted (W7) |
+| FC-11 | FC9 | this PR (suite site: apps from the registry, credits pricing, local-copy and credits help) | in progress; done once live on stage and prod; task not minted (W7) |
 
 ## Skill revisions run under (orun skills list, 2026-12-04)
 

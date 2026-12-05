@@ -1,0 +1,18 @@
+apiVersion: orun.io/v1
+kind: TaskContract
+metadata:
+  name: FC-11
+  title: "FC9: suite site and docs"
+spec:
+  goal: "fruit.work's public site presents the suite: a landing for apps around one drive, an Apps page and a page per app rendered from the registry's public listing (so a newly registered app has its page without a site deploy), MCP docs with Add to Claude, a help page for working on a local copy, a credits help page, and pricing with each plan's monthly credits read from billing's plan catalog; app pages are in the sitemap and carry Open Graph tags; no ArtCraft, PdfCraft or Pagewell mark shows."
+  affects:
+    - "apps/site/**"
+    - "specs/epics/fruit-core-suite-platform/**"
+    - "tasks/**"
+    - "ai/context/fruit-core-ledger.md"
+    - "WAITING.md"
+  doneWhen:
+    - "pages live on stage and prod (smoke: landing, pricing with credits, /apps/ rendered from the registry)"
+    - "sitemap lists the app pages; every page has canonical and Open Graph tags"
+    - "site build and worker tests pass, including escaping of manifest fields"
+  gates: []

@@ -2,7 +2,7 @@ apiVersion: sourceplane.io/v1
 kind: Component
 metadata:
   name: site
-  description: Fruit.work's public site (Workers + Static Assets) — landing, pricing, help docs, the MCP page and a comparison
+  description: Fruit.work's public site (Workers + Static Assets) — suite landing, app pages from the registry, pricing with credits, help docs, the MCP page and a comparison
 spec:
   type: cloudflare-workers-assets-turbo
   lifecycle: experimental
@@ -28,10 +28,13 @@ spec:
           - profile: deploy
             when:
               triggerRef: github-push-main
-  # The pricing page reads the free-tier quotas from the contracts at build time.
+  # The pricing page reads the free-tier quotas from the contracts at build time, and the plans'
+  # credits and AI's price from billing's plan catalog and ai-worker (FC9).
   change:
     inputs:
       - apps/site/**
+      - apps/billing-worker/src/plan-catalog.ts
+      - apps/ai-worker/src/credits.ts
       - packages/contracts/src/files.ts
       - packages/contracts/src/ai.ts
       - packages/contracts/src/agent.ts
@@ -60,7 +63,7 @@ spec:
 
     # The landing page names this environment's editor, and the health route answers. Bodies are
     # buffered and matched with here-strings; the first fetch retries a fresh workers.dev 404.
-    smokeCommand: "page=$(curl -sfL --retry 6 --retry-all-errors --retry-delay 5 \"${DEPLOYED_URL}/\") && grep -q '<title>Fruit.work' <<< \"${page}\" && grep -q 'fruit-pdf-web-' <<< \"${page}\" && health=$(curl -sf \"${DEPLOYED_URL}/health\") && grep -q '\"ok\":true' <<< \"${health}\" && pricing=$(curl -sfL \"${DEPLOYED_URL}/pricing/\") && grep -q 'questions a day' <<< \"${pricing}\""
+    smokeCommand: "page=$(curl -sfL --retry 6 --retry-all-errors --retry-delay 5 \"${DEPLOYED_URL}/\") && grep -q '<title>Fruit.work' <<< \"${page}\" && grep -q 'fruit-pdf-web-' <<< \"${page}\" && health=$(curl -sf \"${DEPLOYED_URL}/health\") && grep -q '\"ok\":true' <<< \"${health}\" && pricing=$(curl -sfL \"${DEPLOYED_URL}/pricing/\") && grep -q 'questions a day' <<< \"${pricing}\" && grep -q 'credits a month' <<< \"${pricing}\" && apps=$(curl -sfL \"${DEPLOYED_URL}/apps/\") && grep -q '<h1>Apps</h1>' <<< \"${apps}\" && ! grep -qE 'apps -->|could not be loaded' <<< \"${apps}\""
   labels:
     team: platform
     layer: delivery
