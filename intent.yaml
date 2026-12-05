@@ -128,7 +128,11 @@ environments:
         namespacePrefix: dev-
         owner: sourceplane
         repo: fruit-core
-        CONSOLE_CUSTOM_DOMAIN: ""
+        # cloudflare-domain: dev attaches no hostnames.
+        SITE_DOMAIN: ""
+        CONSOLE_DOMAIN: ""
+        API_DOMAIN: ""
+        PDF_DOMAIN: ""
     policies:
       requireApproval: "false"
     env:
@@ -152,7 +156,11 @@ environments:
         namespacePrefix: stg-
         owner: sourceplane
         repo: fruit-core
-        CONSOLE_CUSTOM_DOMAIN: stage.fruit.work
+        # cloudflare-domain: the stage hostnames (design.md, Hostnames).
+        SITE_DOMAIN: stage.fruit.work
+        CONSOLE_DOMAIN: stage-app.fruit.work
+        API_DOMAIN: stage-api.fruit.work
+        PDF_DOMAIN: stage-pdf.fruit.work
     policies:
       requireApproval: "false"
     env:
@@ -179,7 +187,11 @@ environments:
         namespacePrefix: prod-
         owner: sourceplane
         repo: fruit-core
-        CONSOLE_CUSTOM_DOMAIN: prod.fruit.work
+        # cloudflare-domain: the prod hostnames (design.md, Hostnames).
+        SITE_DOMAIN: fruit.work
+        CONSOLE_DOMAIN: app.fruit.work
+        API_DOMAIN: api.fruit.work
+        PDF_DOMAIN: pdf.fruit.work
     policies:
       requireApproval: "false"
     env:

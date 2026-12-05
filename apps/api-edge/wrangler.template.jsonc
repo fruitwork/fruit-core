@@ -18,6 +18,7 @@
   "vars": {
     "ENVIRONMENT": "local",
     "CONSOLE_CUSTOM_DOMAIN": "",
+    "PDF_CUSTOM_DOMAIN": "",
     // M0 / Solo profile (fruit-core ships single-user). Set "false" to restore the
     // full multi-tenant baseline. See specs/profiles/solo-m0.md.
     "SOLO_MODE": "false"
@@ -35,6 +36,7 @@
       "vars": {
         "ENVIRONMENT": "dev",
         "CONSOLE_CUSTOM_DOMAIN": "",
+        "PDF_CUSTOM_DOMAIN": "",
         "SOLO_MODE": "false"
       },
       "durable_objects": {
@@ -52,7 +54,8 @@
         // FC3: repositories that may register each app's manifest (a GitHub Actions OIDC token for
         // the repo's main, audience fruit-core-stage). "sample" is the stage suite's fixture.
         "APP_DEPLOYERS": "{\"pdf\":[\"fruitwork/fruit-pdf\"],\"sample\":[\"fruitwork/fruit-core\"]}",
-        "CONSOLE_CUSTOM_DOMAIN": "stage.fruit.work",
+        "CONSOLE_CUSTOM_DOMAIN": "stage-app.fruit.work",
+        "PDF_CUSTOM_DOMAIN": "stage-pdf.fruit.work",
         "SOLO_MODE": "false"
       },
       "d1_databases": [
@@ -143,7 +146,8 @@
       "vars": {
         "ENVIRONMENT": "prod",
         "APP_DEPLOYERS": "{\"pdf\":[\"fruitwork/fruit-pdf\"]}",
-        "CONSOLE_CUSTOM_DOMAIN": "prod.fruit.work",
+        "CONSOLE_CUSTOM_DOMAIN": "app.fruit.work",
+        "PDF_CUSTOM_DOMAIN": "pdf.fruit.work",
         "SOLO_MODE": "false"
       },
       "d1_databases": [

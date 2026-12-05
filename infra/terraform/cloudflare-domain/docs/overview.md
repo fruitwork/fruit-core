@@ -1,12 +1,14 @@
 # cloudflare-domain
 
-Manages the Cloudflare zone and attaches custom domains to environment-specific Worker services (web-console-next)
+Attaches the fruit.work hostnames (site, console, API, Fruit PDF) to each environment's Workers as Cloudflare custom domains.
 
-Terraform-managed infrastructure for fruit-core, per environment (`stage`, `prod`; `dev` is verify-only and provisions nothing).
+Terraform-managed infrastructure for fruit-core, per environment (`stage`, `prod`; `dev` is verify-only and attaches nothing).
 
 ## Depends on
 
-- **web-console-next** — Next.js 15 + opennextjs/cloudflare delivery of the fruit-core web console (per-environment, Workers + Static Assets)
+- **web-console-next** — the console
+- **site** — the public site
+- **api-edge** — the API edge and MCP
 
 ## Depended on by
 

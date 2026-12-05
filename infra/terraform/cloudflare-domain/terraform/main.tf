@@ -41,7 +41,7 @@ variable "owner" {
 
 variable "repo" {
   type    = string
-  default = "cirrus"
+  default = "fruit-core"
 }
 
 variable "namespace" {
@@ -84,42 +84,64 @@ variable "terraformVersion" {
   default = "1.15.3"
 }
 
-# --- Domain variables (from intent.yaml env and component parameters) ---
+# --- Domain variables (component parameters and intent.yaml parameterDefaults) ---
 
 variable "baseDomain" {
   type        = string
   default     = "fruit.work"
-  description = "Root domain to manage (from BASE_DOMAIN env or component parameter)"
+  description = "The zone the hostnames live in. It already exists on the connected Cloudflare account."
 }
 
 variable "zoneMode" {
   type        = string
   default     = "existing"
-  description = "Zone management mode: 'existing' adopts zone, 'managed' creates it"
+  description = "Zone management mode: 'existing' adopts the zone, 'managed' creates it."
   validation {
     condition     = contains(["existing", "managed"], var.zoneMode)
     error_message = "zoneMode must be 'existing' or 'managed'."
   }
 }
 
-variable "workerNamePrefix" {
-  type        = string
-  default     = "fruit-core-web-console-next"
-  description = "Worker name prefix for the new console; full Worker service name is {prefix}-{environment}"
-}
-
-variable "CONSOLE_CUSTOM_DOMAIN" {
+# One hostname per surface, set per environment in intent.yaml
+# (environments.<env>.parameterDefaults.terraform.*). Never given a default in
+# component.yaml: that would shadow the per-environment value. An empty
+# hostname attaches nothing, so dev (which never applies) leaves them all empty.
+# All are single-level subdomains of the zone, so free Universal SSL covers them.
+variable "SITE_DOMAIN" {
   type        = string
   default     = ""
-  description = "Custom domain for the console (from CONSOLE_CUSTOM_DOMAIN env var via TF_VAR)"
+  description = "The marketing site (fruit.work / stage.fruit.work)."
+}
+
+variable "CONSOLE_DOMAIN" {
+  type        = string
+  default     = ""
+  description = "The console (app.fruit.work / stage-app.fruit.work)."
+}
+
+variable "API_DOMAIN" {
+  type        = string
+  default     = ""
+  description = "The API edge and MCP (api.fruit.work / stage-api.fruit.work)."
+}
+
+variable "PDF_DOMAIN" {
+  type        = string
+  default     = ""
+  description = "Fruit PDF's web app, deployed from fruitwork/fruit-pdf (pdf.fruit.work / stage-pdf.fruit.work)."
 }
 
 # --- Locals ---
 
 locals {
-  console_custom_domain = var.CONSOLE_CUSTOM_DOMAIN
-  worker_name           = "${var.workerNamePrefix}-${var.environment}"
-  has_custom_domain     = local.console_custom_domain != ""
+  # hostname => the Worker that serves it in this environment.
+  wanted = {
+    (var.SITE_DOMAIN)    = "fruit-core-site-${var.environment}"
+    (var.CONSOLE_DOMAIN) = "fruit-core-web-console-next-${var.environment}"
+    (var.API_DOMAIN)     = "fruit-core-api-edge-${var.environment}"
+    (var.PDF_DOMAIN)     = "fruit-pdf-web-${var.environment}"
+  }
+  domains = { for host, service in local.wanted : host => service if host != "" }
 }
 
 # --- Zone lookup (existing mode) ---
@@ -140,66 +162,26 @@ resource "cloudflare_zone" "managed" {
 
 locals {
   zone_id     = var.zoneMode == "existing" ? data.cloudflare_zone.existing[0].id : cloudflare_zone.managed[0].id
-  zone_name   = var.baseDomain
   zone_status = var.zoneMode == "existing" ? data.cloudflare_zone.existing[0].status : cloudflare_zone.managed[0].status
 }
 
-# --- Worker custom domain attachment ---
+# --- Workers Custom Domains ---
 #
-# Phase 1 of 2 — state entry dropped here; v5 re-import lands in Task 0085b.
-#
-# Background: in the cloudflare TF provider v4.x line this resource is named
-# `cloudflare_workers_domain` (description: "Creates a Worker Custom Domain.").
-# It is renamed to `cloudflare_workers_custom_domain` in v5. The v5 provider
-# does not implement cross-resource-type `MoveState` for this rename, so a
-# single-PR migration is impossible (proven by failed PR-CI runs 26642692516
-# and 26642904336 — see ai/proposals/task-0085-spec-update.md).
-#
-# The v5 upgrade guide's sanctioned pattern (same shape `tf-migrate` produces
-# for `cloudflare_zone_settings_override`) is a two-phase migration gated on
-# a real v4 apply between the phases:
-#
-#   - Phase 1 (THIS PR, Task 0085a): stay on `cloudflare ~> 4.52`, drop the
-#     v4-typed state entry via `removed { lifecycle { destroy = false } }`.
-#     The live Cloudflare custom-domain resource is NOT touched — only the
-#     Terraform state file in S3 is mutated. Expected plan diff:
-#       Plan: 0 to add, 0 to change, 1 to forget.
-#     After post-merge apply, `stage.cirrus.app` and `prod.cirrus.app`
-#     continue to serve from their existing Workers (immutable IDs
-#     052eaece5e989d5a7280b6c206e562c42950e3a6 and
-#     31e5f2ed1b1e4a5700e8ae0678846a0d753840e1) but are no longer tracked.
-#
-#   - Phase 2 (Task 0085b, separate PR after 0085a's apply lands on both
-#     envs): bump `required_providers.cloudflare.version` to `~> 5.0`,
-#     replace the fenced block below with a v5
-#     `resource "cloudflare_workers_custom_domain" "console"`, and use an
-#     `import {}` block keyed by env to re-adopt the live resources by their
-#     known immutable IDs.
+# A custom domain makes Cloudflare create and own the proxied DNS record and
+# the certificate for the hostname, and send its traffic to the Worker. It
+# fails if a DNS record of another kind already holds the hostname: delete
+# that record first. The state is this workspace's own and started empty, so
+# nothing is imported.
 
-removed {
-  from = cloudflare_workers_domain.console
-  lifecycle {
-    destroy = false
-  }
+resource "cloudflare_workers_domain" "this" {
+  for_each = local.domains
+
+  account_id  = var.cloudflare_account_id
+  zone_id     = local.zone_id
+  hostname    = each.key
+  service     = each.value
+  environment = "production"
 }
-
-# REMOVED IN 0085a, REPLACED IN 0085b
-# The original v4 resource block is fenced (not deleted) so the diff is
-# obviously a state-only drop and the v5 replacement in 0085b is easy to
-# diff against the v4 shape. Do not uncomment this block — uncommenting it
-# under the ~> 4.52 pin would re-create the state entry on the next apply
-# and undo Phase 1. Phase 2 replaces it with the v5 resource type, not by
-# reviving this block.
-#
-# resource "cloudflare_workers_domain" "console" {
-#   count = local.has_custom_domain ? 1 : 0
-#
-#   account_id  = var.cloudflare_account_id
-#   zone_id     = local.zone_id
-#   hostname    = local.console_custom_domain
-#   service     = local.worker_name
-#   environment = "production"
-# }
 
 # --- Outputs (non-secret) ---
 
@@ -210,7 +192,7 @@ output "zone_id" {
 
 output "zone_name" {
   description = "Cloudflare zone name"
-  value       = local.zone_name
+  value       = var.baseDomain
 }
 
 output "zone_status" {
@@ -218,17 +200,7 @@ output "zone_status" {
   value       = local.zone_status
 }
 
-output "console_custom_domain" {
-  description = "Console custom domain hostname"
-  value       = local.console_custom_domain
-}
-
-output "worker_name" {
-  description = "Worker service name bound to the custom domain"
-  value       = local.worker_name
-}
-
-output "worker_custom_domain_id" {
-  description = "Cloudflare Workers custom domain attachment ID (placeholder during 0085a — the resource is intentionally untracked between Phase 1 state drop and Phase 2 v5 re-import; downstream consumers should not read this value during the 0085a → 0085b window)."
-  value       = local.has_custom_domain ? "pending_v5_reimport_task_0085b" : "not_configured"
+output "custom_domains" {
+  description = "hostname => Worker service attached in this environment"
+  value       = local.domains
 }

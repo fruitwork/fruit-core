@@ -152,8 +152,8 @@ stands in:
 
 | where | what it is |
 |---|---|
-| `intent.yaml` | `BASE_DOMAIN`, and `CONSOLE_CUSTOM_DOMAIN` per environment (`stage.`/`prod.` + the domain) — what `infra/terraform/cloudflare-domain` attaches once it is wired |
-| `apps/api-edge/wrangler.template.jsonc` | `CONSOLE_CUSTOM_DOMAIN` — the console origin CORS allows beside the workers.dev one |
+| `intent.yaml` | `BASE_DOMAIN`, and `SITE_DOMAIN`, `CONSOLE_DOMAIN`, `API_DOMAIN`, `PDF_DOMAIN` per environment (stage: `stage.`, `stage-app.`, `stage-api.`, `stage-pdf.`; prod: the apex, `app.`, `api.`, `pdf.`) — what `infra/terraform/cloudflare-domain` attaches |
+| `apps/api-edge/wrangler.template.jsonc` | `CONSOLE_CUSTOM_DOMAIN`, `PDF_CUSTOM_DOMAIN` — the console and Fruit PDF origins CORS allows beside the workers.dev ones |
 | `apps/identity-worker/wrangler.template.jsonc` | `OAUTH_ALLOWED_CONSOLE_ORIGINS` — the custom console origin, listed beside the workers.dev one, so sign-in works meanwhile |
 | `apps/notifications-worker/wrangler.template.jsonc` | `EMAIL_FROM_ADDRESS` (`no-reply@mail.<domain>`) — mail from the placeholder does not deliver until a real, verified domain replaces it |
 | `apps/billing-worker/wrangler.template.jsonc` | `POLAR_SUCCESS_URL` — where a checkout returns |
