@@ -14,6 +14,7 @@ import { runJob, type ExecuteDeps, type Outcome } from "@jobs-worker/execute";
 import { driveFor } from "@jobs-worker/drive";
 import { jobLimits } from "@jobs-worker/limits";
 import { runnerFor } from "@jobs-worker/runner";
+import { jobCredits } from "@jobs-worker/credits";
 import { toPublic } from "@jobs-worker/ids";
 import type { Env as JobsEnv } from "@jobs-worker/env";
 import stubRunner from "@stub-runner/index";
@@ -85,6 +86,7 @@ export function jobsWorld(limits: Record<string, number | null> = {}, opts: { ru
       runner: (job) => runnerFor(env, job.appId),
       drive: (job) => driveFor(env, toPublic("org", job.orgId), { subjectId: job.createdBy, subjectType: "user", email: job.actorEmail }, "req_job"),
       limits: (job) => jobLimits(env, toPublic("org", job.orgId), "req_job"),
+      credits: jobCredits(ex, env, "req_job"),
       requestId: "req_job",
       now: () => files.now,
     };

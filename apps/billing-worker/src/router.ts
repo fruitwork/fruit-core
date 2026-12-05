@@ -37,6 +37,10 @@ const ALLOWED_INTERNAL_CALLERS: ReadonlySet<string> = new Set([
   // Fruit.work's drive reads its quota entitlements (PW-10).
   "files-worker",
   "pdf-jobs-worker",
+  // Generic jobs (FC4) read their per-plan limits and the credits grant (FC8); the credits
+  // read routes in metering-worker read the grant too.
+  "jobs-worker",
+  "metering-worker",
   // Fruit.work chat with documents reads its daily ask quota (PW8).
   "ai-worker",
   "membership-worker",

@@ -20,6 +20,7 @@ export * from "./files.js";
 export * from "./sharing.js";
 export * from "./jobs.js";
 export * from "./review.js";
+export * from "./credits.js";
 export * from "./apps.js";
 export * from "./runner.js";
 export * from "./tools.js";

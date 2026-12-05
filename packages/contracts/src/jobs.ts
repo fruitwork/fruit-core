@@ -64,6 +64,8 @@ export const JOBS_ERROR_CODES = {
   JOBS_BUSY: "jobs_busy",
   /** The app's runner is not bound in this environment, or could not be reached. 503. */
   RUNNER_UNAVAILABLE: "runner_unavailable",
+  /** The job's price is more than the org's credits (FC8). 402. */
+  INSUFFICIENT_CREDITS: "insufficient_credits",
 } as const;
 
 /** Per-plan job limits (billing entitlements), with the free tier when a plan sets none. */

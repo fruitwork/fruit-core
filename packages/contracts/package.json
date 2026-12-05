@@ -1,6 +1,6 @@
 {
   "name": "@fruit/contracts",
-  "version": "0.5.0",
+  "version": "0.6.0",
   "private": true,
   "type": "module",
   "exports": {
@@ -29,6 +29,7 @@
     "./jobs": "./src/jobs.ts",
     "./engine-tools": "./src/engine-tools.ts",
     "./review": "./src/review.ts",
+    "./credits": "./src/credits.ts",
     "./mcp": "./src/mcp.ts",
     "./ai": "./src/ai.ts",
     "./agent": "./src/agent.ts",
@@ -158,6 +159,10 @@
       "./review": {
         "types": "./dist/review.d.ts",
         "import": "./dist/review.js"
+      },
+      "./credits": {
+        "types": "./dist/credits.d.ts",
+        "import": "./dist/credits.js"
       },
       "./mcp": {
         "types": "./dist/mcp.d.ts",

@@ -80,6 +80,7 @@ export const PLAN_CATALOG: PlanDefinition[] = [
     entitlements: [
       { entitlementKey: "limit.projects", valueType: "quantity", enabled: true, limitValue: 3 },
       { entitlementKey: "limit.environments", valueType: "quantity", enabled: true, limitValue: 3 },
+      { entitlementKey: "credits.monthly_grant", valueType: "quantity", enabled: true, limitValue: 500 },
       { entitlementKey: "limit.members", valueType: "quantity", enabled: true, limitValue: 5 },
       { entitlementKey: "feature.custom_domains", valueType: "boolean", enabled: false, limitValue: null },
       { entitlementKey: "feature.multi_org", valueType: "boolean", enabled: false, limitValue: null },
@@ -97,6 +98,7 @@ export const PLAN_CATALOG: PlanDefinition[] = [
     entitlements: [
       { entitlementKey: "limit.projects", valueType: "quantity", enabled: true, limitValue: 25 },
       { entitlementKey: "limit.environments", valueType: "quantity", enabled: true, limitValue: 3 },
+      { entitlementKey: "credits.monthly_grant", valueType: "quantity", enabled: true, limitValue: 5000 },
       { entitlementKey: "limit.members", valueType: "quantity", enabled: true, limitValue: 20 },
       { entitlementKey: "feature.custom_domains", valueType: "boolean", enabled: true, limitValue: null },
       { entitlementKey: "feature.multi_org", valueType: "boolean", enabled: false, limitValue: null },
@@ -114,6 +116,7 @@ export const PLAN_CATALOG: PlanDefinition[] = [
     entitlements: [
       { entitlementKey: "limit.projects", valueType: "quantity", enabled: true, limitValue: 100 },
       { entitlementKey: "limit.environments", valueType: "quantity", enabled: true, limitValue: 5 },
+      { entitlementKey: "credits.monthly_grant", valueType: "quantity", enabled: true, limitValue: 25000 },
       { entitlementKey: "limit.members", valueType: "quantity", enabled: true, limitValue: 50 },
       { entitlementKey: "feature.custom_domains", valueType: "boolean", enabled: true, limitValue: null },
       { entitlementKey: "feature.multi_org", valueType: "boolean", enabled: true, limitValue: null },
@@ -131,6 +134,7 @@ export const PLAN_CATALOG: PlanDefinition[] = [
     entitlements: [
       { entitlementKey: "limit.projects", valueType: "quantity", enabled: true, limitValue: null },
       { entitlementKey: "limit.environments", valueType: "quantity", enabled: true, limitValue: null },
+      { entitlementKey: "credits.monthly_grant", valueType: "quantity", enabled: true, limitValue: null },
       { entitlementKey: "limit.members", valueType: "quantity", enabled: true, limitValue: null },
       { entitlementKey: "feature.custom_domains", valueType: "boolean", enabled: true, limitValue: null },
       { entitlementKey: "feature.multi_org", valueType: "boolean", enabled: true, limitValue: null },

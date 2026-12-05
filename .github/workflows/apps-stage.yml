@@ -34,6 +34,8 @@ jobs:
         run: node tooling/e2e/apps-stage.mjs --api https://fruit-core-api-edge-stage.fruitwork.workers.dev
       - name: tooling/e2e/jobs-stage.mjs
         run: node tooling/e2e/jobs-stage.mjs --api https://fruit-core-api-edge-stage.fruitwork.workers.dev
+      - name: tooling/e2e/credits-stage.mjs
+        run: node tooling/e2e/credits-stage.mjs --api https://fruit-core-api-edge-stage.fruitwork.workers.dev
       # FC5: the MCP gateway over the registry's catalogs (the sample's tools run in its runner).
       - name: tooling/e2e/mcp-stage.mjs
         run: node tooling/e2e/mcp-stage.mjs --api https://fruit-core-api-edge-stage.fruitwork.workers.dev

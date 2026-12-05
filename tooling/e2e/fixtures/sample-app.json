@@ -95,5 +95,10 @@
         ]
       }
     ]
+  },
+  "prices": {
+    "job": 2,
+    "inputPage": 1,
+    "copies": 3
   }
 }

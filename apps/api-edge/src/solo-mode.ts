@@ -16,7 +16,7 @@
 
 import type { Env } from "./env";
 import { isProjectRoute } from "./project-facade";
-import { isMeteringRoute } from "./metering-facade";
+import { isCreditsRoute, isMeteringRoute } from "./metering-facade";
 import { isWebhooksRoute } from "./webhooks-facade";
 import { isIntegrationsRoute, isIntegrationsIngressRoute } from "./integrations-facade";
 
@@ -42,7 +42,7 @@ const ORG_API_KEYS_RE = /^\/v1\/organizations\/[^/]+\/api-keys(?:\/[^/]+)?$/;
  *
  * Suppressed (404 at the edge when SOLO_MODE is on):
  *   - projects & environments        — entire bounded context
- *   - metering / quotas              — entire bounded context
+ *   - metering / quotas              — entire bounded context (but credits, FC8)
  *   - outbound webhooks              — entire bounded context
  *   - integrations + install ingress — entire bounded context
  *   - org members & invitations      — collaboration surface
@@ -75,7 +75,7 @@ const ORG_API_KEYS_RE = /^\/v1\/organizations\/[^/]+\/api-keys(?:\/[^/]+)?$/;
 export function isSoloSuppressed(pathname: string, _method: string): boolean {
   // Whole bounded contexts the B2C user never sees.
   if (isProjectRoute(pathname)) return true;
-  if (isMeteringRoute(pathname)) return true;
+  if (isMeteringRoute(pathname) && !isCreditsRoute(pathname)) return true;
   if (isWebhooksRoute(pathname)) return true;
   if (isIntegrationsRoute(pathname) || isIntegrationsIngressRoute(pathname)) return true;
 
