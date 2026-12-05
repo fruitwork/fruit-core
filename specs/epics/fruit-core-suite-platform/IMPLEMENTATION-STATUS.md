@@ -107,7 +107,7 @@ Part 1: the ledger and jobs. Settings → Usage, Pagewell's AI daily quotas and 
 - **billing-worker's internal allow-list lacked `jobs-worker`** (it had FC1's `pdf-jobs-worker`), so jobs' per-plan limits always fell back to the free tier. `jobs-worker` and `metering-worker` are added.
 - **No `credits.*` audit events yet**; the ledger is the record. They come with the Usage page.
 - **Contracts 0.6.0**: `@fruit/contracts/credits` (prices, costs, grant period, the public shapes) and the `insufficient_credits` job error. Tag on W1.
-- **Stage proof.** `tooling/e2e/credits-stage.mjs` (in `apps-stage.yml` after `jobs-stage`): a new org opens with its grant; echo costs 3, copies 6, fail nothing (its hold comes back); usage adds up by app and member; another org's member gets 404.
+- **Stage proof.** `tooling/e2e/credits-stage.mjs` (in `apps-stage.yml` after `jobs-stage`): a new org opens with its grant; echo costs 3, copies 6, fail nothing (its hold comes back); usage adds up by app and member; another org's member gets 404. The first post-merge run stopped at copies: it ran on echo's version 2, which stores no page count (BACKLOG), so it cost 5. The follow-up runs copies on a fresh upload; from the session, credits-stage 22, mcp-stage 62, conformance 6, app-tokens 39, session 14 passed on stage after #19.
 
 ### FC7 — live-session relay (FC-9)
 

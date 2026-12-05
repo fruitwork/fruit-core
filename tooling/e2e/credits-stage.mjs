@@ -123,14 +123,17 @@ const afterEcho = await credits();
 check("…and costs 3 (2 a job, 1 a page)", afterEcho.balance === start.balance - 3 && afterEcho.reserved === 0, `${start.balance} → ${afterEcho.balance}`);
 check("…held, then settled, in the ledger", afterEcho.recent.slice(0, 2).map((e) => e.kind).join() === "settle,reserve" && afterEcho.recent[1].amount === -3, JSON.stringify(afterEcho.recent.slice(0, 2)));
 
-const copies = await runJob(cara, A, { operation: "copies", documentIds: [doc.id] });
+// A fresh upload: echo's version 2 of `doc` has no stored page count, so it would cost 1 less.
+const fresh = await upload(cara, A, `Credits copies ${run}.pdf`);
+const copies = await runJob(cara, A, { operation: "copies", documentIds: [fresh.id] });
 check("copies succeeds", copies.job?.status === "succeeded", JSON.stringify(copies.job?.error ?? copies.body ?? null));
-check("…and costs 6 (3 more for copies)", (await credits()).balance === start.balance - 9);
+const afterCopies = await credits();
+check("…and costs 6 (3 more for copies)", afterCopies.balance === start.balance - 9, `${start.balance} → ${afterCopies.balance}; ${JSON.stringify(afterCopies.recent.slice(0, 3))}`);
 
 const fail = await runJob(cara, A, { operation: "fail", documentIds: [doc.id] });
 check("fail ends failed", fail.job?.status === "failed", JSON.stringify(fail.job ?? fail.body ?? null));
 const afterFail = await credits();
-check("…and costs nothing: its hold came back", afterFail.balance === start.balance - 9 && afterFail.recent[0].kind === "release" && afterFail.recent[0].amount === 3, JSON.stringify(afterFail.recent.slice(0, 2)));
+check("…and costs nothing: its hold came back", afterFail.balance === start.balance - 9 && afterFail.recent[0].kind === "release" && afterFail.recent[1]?.kind === "reserve" && afterFail.recent[0].amount === -afterFail.recent[1].amount, JSON.stringify(afterFail.recent.slice(0, 2)));
 
 // ── Usage ───────────────────────────────────────────────────
 const usage = (await read(await call(cara, "GET", `${A}/credits/usage`)))?.data;
