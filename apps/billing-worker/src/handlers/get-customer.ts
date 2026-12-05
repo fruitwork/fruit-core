@@ -1,6 +1,6 @@
 import type { Env } from "../env.js";
 import type { ActorContext } from "../router.js";
-import type { GetBillingCustomerResponse } from "@saas/contracts/billing";
+import type { GetBillingCustomerResponse } from "@fruit/contracts/billing";
 import { createSqlExecutor } from "@saas/db/d1";
 import { createBillingRepository } from "@saas/db/billing";
 import { errorResponse, successResponse } from "../http.js";

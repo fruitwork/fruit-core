@@ -9,10 +9,10 @@ import type {
   MembershipFact,
   OrganizationRole,
   ProjectRole,
-} from "@saas/contracts/policy";
+} from "@fruit/contracts/policy";
 
-export { POLICY_VERSION } from "@saas/contracts/policy";
-import { POLICY_VERSION } from "@saas/contracts/policy";
+export { POLICY_VERSION } from "@fruit/contracts/policy";
+import { POLICY_VERSION } from "@fruit/contracts/policy";
 import { decideFiles, FILES_RESOURCE_ACTIONS, floorRole, type FilesAccessFacts } from "./files.js";
 
 export * from "./files.js";

@@ -9,8 +9,8 @@
     "declarationMap": false,
     "baseUrl": ".",
     "paths": {
-      "@saas/contracts": ["../../packages/contracts/src/index.ts"],
-      "@saas/contracts/*": ["../../packages/contracts/src/*.ts"],
+      "@fruit/contracts": ["../../packages/contracts/src/index.ts"],
+      "@fruit/contracts/*": ["../../packages/contracts/src/*.ts"],
       "@api-edge/*": ["../../apps/api-edge/src/*.ts"]
     }
   },

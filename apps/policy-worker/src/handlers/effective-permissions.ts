@@ -1,4 +1,4 @@
-import type { EffectivePermissionsRequest } from "@saas/contracts/policy";
+import type { EffectivePermissionsRequest } from "@fruit/contracts/policy";
 import { listEffectivePermissions } from "@saas/policy-engine";
 import { successResponse, errorResponse, validationError } from "../http.js";
 

@@ -2,7 +2,7 @@ import type { Env } from "./env.js";
 import { errorResponse, withEdgeTimings } from "./http.js";
 import { enforceRateLimit, mergeRateLimitHeaders } from "./rate-limit.js";
 import { resolveActor } from "./resolve-actor.js";
-import { createTimings } from "@saas/contracts/timing";
+import { createTimings } from "@fruit/contracts/timing";
 
 const ORG_AUDIT_RE = /^\/v1\/organizations\/[^/]+\/audit$/;
 

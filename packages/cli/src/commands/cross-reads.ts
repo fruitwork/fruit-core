@@ -23,7 +23,7 @@ import type { CommandContext, CommandResult } from "../router.js";
 import { formatOutput } from "../output/index.js";
 import { UsageError } from "../errors.js";
 import { resolveOrgId } from "./helpers.js";
-import type { ListAuditEntriesQuery } from "@saas/sdk";
+import type { ListAuditEntriesQuery } from "@fruit/sdk";
 
 interface PublicAuditEntryShape {
   id: string;

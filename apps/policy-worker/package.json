@@ -18,7 +18,7 @@
     "wrangler": "^4.14.4"
   },
   "dependencies": {
-    "@saas/contracts": "workspace:*",
+    "@fruit/contracts": "workspace:*",
     "@saas/policy-engine": "workspace:*"
   }
 }

@@ -18,7 +18,7 @@ import {
   type UpdateFolderRequest,
   type UploadPartResponse,
   type UploadResponse,
-} from "@saas/contracts/files";
+} from "@fruit/contracts/files";
 import {
   LINK_PASSWORD_HEADER,
   type AccessListResponse,
@@ -33,7 +33,7 @@ import {
   type PublicLink,
   type SharedWithMeResponse,
   type ShareResourceKind,
-} from "@saas/contracts/sharing";
+} from "@fruit/contracts/sharing";
 
 import type { RequestOptions, Transport } from "./transport.js";
 

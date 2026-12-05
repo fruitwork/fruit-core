@@ -24,7 +24,7 @@ import { PreconditionInsight } from "@/components/precondition/insight";
 import { useSession } from "@/lib/session";
 import { useApiQuery, qk } from "@/lib/query";
 import { useToast } from "@/components/ui/toast";
-import { ORGANIZATION_ROLES } from "@saas/contracts/membership";
+import { ORGANIZATION_ROLES } from "@fruit/contracts/membership";
 import { wrap, type ApiErrorBody } from "@/lib/api";
 
 const schema = z.object({

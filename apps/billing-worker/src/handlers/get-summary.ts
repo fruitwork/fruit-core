@@ -1,13 +1,13 @@
 import type { Env } from "../env.js";
 import type { ActorContext } from "../router.js";
-import type { GetBillingSummaryResponse } from "@saas/contracts/billing";
+import type { GetBillingSummaryResponse } from "@fruit/contracts/billing";
 import type { BillingRepository } from "@saas/db/billing";
 import { createSqlExecutor } from "@saas/db/d1";
 import { createBillingRepository } from "@saas/db/billing";
 import { errorResponse, successResponse, withTimings } from "../http.js";
 import { authorizeBillingRead } from "../policy.js";
 import { resolveBillingOrgHex } from "../billing-scope.js";
-import { createTimings } from "@saas/contracts/timing";
+import { createTimings } from "@fruit/contracts/timing";
 import {
   mapBillingCustomerToPublic,
   mapEntitlementToPublic,

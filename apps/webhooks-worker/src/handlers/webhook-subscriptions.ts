@@ -10,7 +10,7 @@ import { toPublicWebhookSubscription } from "../mappers.js";
 import { parsePageParams, encodeCursor } from "../pagination.js";
 import { parseWebhookEndpointPublicId, parseProjectPublicId } from "../ids.js";
 import type { Uuid } from "@saas/db/ids";
-import type { PolicyResource } from "@saas/contracts/policy";
+import type { PolicyResource } from "@fruit/contracts/policy";
 import type { UpdateWebhookSubscriptionInput } from "@saas/db/webhooks";
 
 function randomHex(bytes: number): string {

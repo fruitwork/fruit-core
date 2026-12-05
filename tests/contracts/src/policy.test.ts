@@ -3,8 +3,8 @@ import type {
   AuthorizationContextResponse,
   MembershipFact,
   PolicySubject,
-} from "@saas/contracts/policy";
-import { ORGANIZATION_ACTIONS } from "@saas/contracts/policy";
+} from "@fruit/contracts/policy";
+import { ORGANIZATION_ACTIONS } from "@fruit/contracts/policy";
 
 describe("contracts: authorization-context types", () => {
   it("AuthorizationContextRequest accepts subject and orgId", () => {

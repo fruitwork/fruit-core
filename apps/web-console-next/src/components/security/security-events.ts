@@ -21,7 +21,7 @@
  * the safe `PublicSecurityEvent` fields are rendered.
  */
 
-import type { PublicSecurityEvent } from "@saas/contracts/security-events";
+import type { PublicSecurityEvent } from "@fruit/contracts/security-events";
 
 /** Badge variants available in `components/ui/badge.tsx`. */
 export type SecurityBadgeVariant =

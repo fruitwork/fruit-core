@@ -1,5 +1,5 @@
 {
-  "name": "@saas/contracts-tests",
+  "name": "@fruit/contracts-tests",
   "version": "0.0.0",
   "private": true,
   "type": "module",
@@ -18,7 +18,7 @@
     "typescript": "^5.8.3"
   },
   "dependencies": {
-    "@saas/contracts": "workspace:*",
+    "@fruit/contracts": "workspace:*",
     "@saas/testing": "workspace:*"
   },
   "jest": {
@@ -26,8 +26,8 @@
     "extensionsToTreatAsEsm": [".ts"],
     "moduleNameMapper": {
       "^(\\.{1,2}/.*)\\.js$": "$1",
-      "^@saas/contracts$": "<rootDir>/../../packages/contracts/src/index.ts",
-      "^@saas/contracts/(.*)$": "<rootDir>/../../packages/contracts/src/$1.ts",
+      "^@fruit/contracts$": "<rootDir>/../../packages/contracts/src/index.ts",
+      "^@fruit/contracts/(.*)$": "<rootDir>/../../packages/contracts/src/$1.ts",
       "^@saas/testing$": "<rootDir>/../../packages/testing/src/index.ts",
       "^@saas/testing/(.*)$": "<rootDir>/../../packages/testing/src/$1.ts",
       "^@saas/shared$": "<rootDir>/../../packages/shared/src/index.ts",

@@ -2,7 +2,7 @@
 //
 // The api-edge error envelope is:
 //   { error: { code: string, message: string, details: object, requestId?: string } }
-// where `code` is one of `ERROR_CODES` from `@saas/contracts/errors`. Unknown
+// where `code` is one of `ERROR_CODES` from `@fruit/contracts/errors`. Unknown
 // codes (forward compatibility) fall back to the generic `FruitWorkError`
 // base class with the raw envelope preserved.
 //
@@ -10,7 +10,7 @@
 // Reset}-<scope>` headers Task 0097 (B3 second half) emits. Header decoding is
 // defensive: missing headers yield `null`, never throw.
 
-import { ERROR_CODES, type ErrorCode } from "@saas/contracts/errors";
+import { ERROR_CODES, type ErrorCode } from "@fruit/contracts/errors";
 
 /** Raw error envelope as it comes off the wire. */
 export interface ErrorEnvelope {

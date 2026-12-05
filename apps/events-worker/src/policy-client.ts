@@ -1,4 +1,4 @@
-import type { AuthorizationRequest, AuthorizationResponse, PolicySubject, MembershipFact, PolicyResource } from "@saas/contracts/policy";
+import type { AuthorizationRequest, AuthorizationResponse, PolicySubject, MembershipFact, PolicyResource } from "@fruit/contracts/policy";
 
 export interface AuthorizeResult {
   allow: boolean;

@@ -4,7 +4,7 @@ import * as React from "react";
 import Link from "next/link";
 import { useParams } from "next/navigation";
 import { Bot, Unplug } from "lucide-react";
-import type { McpConnection } from "@saas/contracts/mcp";
+import type { McpConnection } from "@fruit/contracts/mcp";
 import { OrgScope } from "@/components/shell/org-scope";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";

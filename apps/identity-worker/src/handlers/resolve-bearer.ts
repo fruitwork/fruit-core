@@ -3,7 +3,7 @@ import { createSqlExecutor } from "@saas/db/d1";
 import { createIdentityRepository } from "@saas/db/identity";
 import { createAuthService } from "../services/auth.js";
 import { successResponse, errorResponse, extractBearerToken, withTimings } from "../http.js";
-import { createTimings } from "@saas/contracts/timing";
+import { createTimings } from "@fruit/contracts/timing";
 
 export async function handleResolveBearer(request: Request, env: Env, requestId: string): Promise<Response> {
   const token = extractBearerToken(request);

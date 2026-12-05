@@ -28,7 +28,7 @@ import { useSession } from "@/lib/session";
 import { useApiQuery, qk, usePrefetch } from "@/lib/query";
 import { useToast } from "@/components/ui/toast";
 import { wrap, type ApiErrorBody } from "@/lib/api";
-import type { PublicProject } from "@saas/contracts/projects";
+import type { PublicProject } from "@fruit/contracts/projects";
 
 const schema = z.object({
   name: z.string().min(2).max(64),

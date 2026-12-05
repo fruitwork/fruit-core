@@ -1,6 +1,6 @@
 // Review requests from the console (PW-80): the form → the API's CreateReviewRequest, checked the
 // way review-worker checks it, so the person sees what is wrong before anything is sent.
-import type { CreateReviewRequest } from "@saas/contracts/review";
+import type { CreateReviewRequest } from "@fruit/contracts/review";
 
 const EMAIL = /^[^\s@]{1,200}@[^\s@]{1,200}\.[^\s@]{1,63}$/;
 export const MAX_REVIEWERS = 20;

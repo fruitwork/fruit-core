@@ -7,7 +7,7 @@
 
 import { replayOrExecute } from "@api-edge/idempotency";
 import { __resetRateLimitMemoryForTest } from "@api-edge/rate-limit";
-import { parseServerTimingDuration } from "@saas/contracts/timing";
+import { parseServerTimingDuration } from "@fruit/contracts/timing";
 import type { Env } from "@api-edge/env";
 
 function createFakeKv(): { binding: KVNamespace; store: Map<string, string> } {

@@ -4,11 +4,11 @@
 
 import type { Env } from "../env.js";
 import type { ActorContext } from "../router.js";
-import type { PolicyResource } from "@saas/contracts/policy";
+import type { PolicyResource } from "@fruit/contracts/policy";
 import {
   INTEGRATION_POLICY_ACTIONS,
   type ListRepositoriesResponse,
-} from "@saas/contracts/integrations";
+} from "@fruit/contracts/integrations";
 import { createIntegrationsRepository } from "@saas/db/integrations";
 import { createSqlExecutor } from "@saas/db/d1";
 import type { Uuid } from "@saas/db/ids";

@@ -8,7 +8,7 @@ import type {
   ProfileResponse,
   SessionResponse,
   UpdateProfileRequest,
-} from "@saas/contracts/auth";
+} from "@fruit/contracts/auth";
 
 import type { RequestOptions, Transport } from "./transport.js";
 

@@ -4,7 +4,7 @@ import * as path from "node:path";
 
 import { afterEach, beforeEach, describe, expect, it } from "vitest";
 
-import { FruitWork } from "@saas/sdk";
+import { FruitWork } from "@fruit/sdk";
 
 import { loginFlow } from "../auth/login.js";
 import { logoutFlow } from "../auth/logout.js";

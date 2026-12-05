@@ -17,7 +17,7 @@ import type {
   ListPlansRequest,
   ListPlansResponse,
   ReconcileResponse,
-} from "@saas/contracts/billing";
+} from "@fruit/contracts/billing";
 
 import type { RequestOptions, Transport } from "./transport.js";
 

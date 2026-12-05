@@ -3,7 +3,7 @@ import type { MembershipRepository, CreateRoleAssignmentInput, RoleAssignment } 
 import { createMembershipRepository } from "@saas/db/membership";
 import { createSqlExecutor } from "@saas/db/d1";
 import { asUuid, isUuid } from "@saas/db/ids";
-import { isServicePrincipalSubjectId } from "@saas/contracts/service-principal";
+import { isServicePrincipalSubjectId } from "@fruit/contracts/service-principal";
 import { errorResponse, successResponse, validationError } from "../http.js";
 
 const VALID_SCOPE_KINDS = new Set(["organization", "project"]);

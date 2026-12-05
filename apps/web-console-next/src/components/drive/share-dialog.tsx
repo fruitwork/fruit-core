@@ -2,7 +2,7 @@
 
 import * as React from "react";
 import { Link2, Trash2, UserPlus, X } from "lucide-react";
-import type { DriveRole, LinkRole, PublicGrant, ShareResourceKind } from "@saas/contracts/sharing";
+import type { DriveRole, LinkRole, PublicGrant, ShareResourceKind } from "@fruit/contracts/sharing";
 import { Button } from "@/components/ui/button";
 import { Checkbox } from "@/components/ui/checkbox";
 import { CopyButton } from "@/components/ui/copy-button";

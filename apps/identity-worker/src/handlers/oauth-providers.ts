@@ -1,5 +1,5 @@
 import type { Env } from "../env.js";
-import type { OAuthProvidersResponse } from "@saas/contracts/auth";
+import type { OAuthProvidersResponse } from "@fruit/contracts/auth";
 import { successResponse } from "../http.js";
 import { listEnabledProviderInfos } from "../oauth/providers.js";
 

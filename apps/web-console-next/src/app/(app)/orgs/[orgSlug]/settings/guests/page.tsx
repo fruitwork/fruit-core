@@ -3,7 +3,7 @@
 import * as React from "react";
 import { useParams } from "next/navigation";
 import { UserRoundPlus } from "lucide-react";
-import type { PublicGuest } from "@saas/contracts/sharing";
+import type { PublicGuest } from "@fruit/contracts/sharing";
 import { OrgScope } from "@/components/shell/org-scope";
 import { Button } from "@/components/ui/button";
 import { Card, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";

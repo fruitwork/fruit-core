@@ -1,8 +1,8 @@
-// Console-side glue for `@saas/sdk` (Task 0104).
+// Console-side glue for `@fruit/sdk` (Task 0104).
 //
 // The hand-rolled fetch/decode/envelope client that used to live here was
 // deleted; all wire I/O now goes through the typed `FruitWork` resource
-// clients in `@saas/sdk`. This file keeps only what is intrinsically a
+// clients in `@fruit/sdk`. This file keeps only what is intrinsically a
 // console concern:
 //
 //   - `ApiTarget` / `apiTargets` / `deployEnv` / `isLocked` — the multi-target
@@ -18,7 +18,7 @@
 //     unchanged. NO route strings, NO header building, NO JSON decoding
 //     happens here — that all comes from the SDK.
 
-import { FruitWork, FruitWorkError, type ClientOptions } from "@saas/sdk";
+import { FruitWork, FruitWorkError, type ClientOptions } from "@fruit/sdk";
 import { DEPLOY_ENVIRONMENTS, apiEdgeWorkersDevUrl, appConfig, type AppConfig } from "./app-config";
 
 export type ApiClient = FruitWork;

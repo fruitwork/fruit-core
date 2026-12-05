@@ -14,7 +14,7 @@ import {
   EMPTY_VIOLATIONS,
   DEFAULT_USAGE_FORM,
 } from "@web-console-next/components/usage/usage";
-import type { PublicUsageRollup, PublicQuotaViolation } from "@saas/contracts/metering";
+import type { PublicUsageRollup, PublicQuotaViolation } from "@fruit/contracts/metering";
 
 const rollup = (over: Partial<PublicUsageRollup>): PublicUsageRollup => ({
   id: "rol_1",

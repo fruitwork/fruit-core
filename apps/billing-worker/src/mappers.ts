@@ -4,7 +4,7 @@ import type {
   PublicInvoice,
   PublicPlan,
   PublicSubscription,
-} from "@saas/contracts/billing";
+} from "@fruit/contracts/billing";
 import type {
   BillingCustomer,
   Entitlement,

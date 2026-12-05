@@ -1,5 +1,5 @@
-import { FILES_ENTITLEMENTS, FILES_FREE_TIER, type FilesQuota } from "@saas/contracts/files";
-import type { CheckBillingEntitlementResponse } from "@saas/contracts/billing";
+import { FILES_ENTITLEMENTS, FILES_FREE_TIER, type FilesQuota } from "@fruit/contracts/files";
+import type { CheckBillingEntitlementResponse } from "@fruit/contracts/billing";
 import type { Env } from "./env.js";
 
 // Limits come from the org's billing entitlements (quantity, null = unlimited).

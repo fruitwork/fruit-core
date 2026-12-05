@@ -3,7 +3,7 @@
  * guests page. Dependency-free so they are unit-testable (tests/web-console-next/src/sharing.test.ts).
  */
 
-import type { DriveRole, LinkRole, PublicGrant, PublicLink } from "@saas/contracts/sharing";
+import type { DriveRole, LinkRole, PublicGrant, PublicLink } from "@fruit/contracts/sharing";
 
 export const DRIVE_ROLES: readonly DriveRole[] = ["viewer", "commenter", "editor"];
 export const LINK_ROLES: readonly LinkRole[] = ["viewer", "commenter"];

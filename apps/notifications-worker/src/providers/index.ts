@@ -1,4 +1,4 @@
-import type { NotificationProvider } from "@saas/contracts/notifications";
+import type { NotificationProvider } from "@fruit/contracts/notifications";
 import type { Env } from "../env.js";
 import { createLocalDebugProvider } from "./local-debug.js";
 import { createCloudflareEmailProvider } from "./cloudflare-email.js";

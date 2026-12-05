@@ -5,7 +5,7 @@
 import type {
   IntegrationConnectionStatus,
   PublicConnection,
-} from "@saas/contracts/integrations";
+} from "@fruit/contracts/integrations";
 
 export interface ConnectionStatusMeta {
   label: string;

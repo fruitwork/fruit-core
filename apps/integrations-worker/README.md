@@ -12,7 +12,7 @@ Exchange it for a short-lived, repo-scoped installation token whenever you
 need to call GitHub — post a check run, read a file, set a deploy status:
 
 ```ts
-import { FruitWork } from "@saas/sdk";
+import { FruitWork } from "@fruit/sdk";
 import { Octokit } from "@octokit/rest";
 
 const FruitWork = new FruitWork({

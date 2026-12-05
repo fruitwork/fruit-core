@@ -3,10 +3,10 @@
  *
  * Dependency-free so display-name validation/normalization can be unit-tested.
  * React wiring lives in `app/(app)/account/page.tsx`; wire I/O goes through
- * `@saas/sdk` (`auth.getProfile` / `updateProfile` / `logout`).
+ * `@fruit/sdk` (`auth.getProfile` / `updateProfile` / `logout`).
  */
 
-import type { UpdateProfileRequest } from "@saas/contracts/auth";
+import type { UpdateProfileRequest } from "@fruit/contracts/auth";
 
 export const DISPLAY_NAME_MAX = 80;
 

@@ -8,7 +8,7 @@
 import { handleCreateInvitation } from "@membership-worker/handlers/create-invitation";
 import type { CreateInvitationInput, RoleAssignment } from "@saas/db/membership";
 import type { Env } from "@membership-worker/env";
-import type { EnqueueNotificationRequest } from "@saas/contracts/notifications";
+import type { EnqueueNotificationRequest } from "@fruit/contracts/notifications";
 
 type NotificationsClientContext = {
   internalActor: string;

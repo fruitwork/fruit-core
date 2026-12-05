@@ -2,7 +2,7 @@ import type { Env } from "../env.js";
 import type {
   CheckBillingEntitlementRequest,
   CheckBillingEntitlementResponse,
-} from "@saas/contracts/billing";
+} from "@fruit/contracts/billing";
 import type { BillingRepository, EntitlementDecisionRepository } from "@saas/db/billing";
 import { createSqlExecutor } from "@saas/db/d1";
 import { createBillingRepository } from "@saas/db/billing";

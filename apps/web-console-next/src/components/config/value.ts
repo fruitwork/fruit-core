@@ -1,4 +1,4 @@
-import type { ConfigScope } from "@saas/sdk";
+import type { ConfigScope } from "@fruit/sdk";
 
 /**
  * Pure helpers for the config surface (settings / flags / secrets).

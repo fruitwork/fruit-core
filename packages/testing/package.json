@@ -19,7 +19,7 @@
     "typescript": "^5.8.3"
   },
   "dependencies": {
-    "@saas/contracts": "workspace:*",
+    "@fruit/contracts": "workspace:*",
     "@saas/db": "workspace:*"
   }
 }

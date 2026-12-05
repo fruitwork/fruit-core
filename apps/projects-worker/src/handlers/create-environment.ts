@@ -1,6 +1,6 @@
 import type { Env } from "../env.js";
 import type { ActorContext } from "../router.js";
-import type { PublicEnvironment } from "@saas/contracts/projects";
+import type { PublicEnvironment } from "@fruit/contracts/projects";
 import type { ProjectsRepository, Environment, ProjectsResult } from "@saas/db/projects";
 import type { EventsRepository } from "@saas/db/events";
 import type { Uuid } from "@saas/db/ids";

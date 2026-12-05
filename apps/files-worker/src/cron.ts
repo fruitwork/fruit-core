@@ -1,4 +1,4 @@
-import { TRASH_RETENTION_DAYS } from "@saas/contracts/files";
+import { TRASH_RETENTION_DAYS } from "@fruit/contracts/files";
 import { createSqlExecutor } from "@saas/db/d1";
 import { createFilesRepository } from "@saas/db/files";
 import type { Uuid } from "@saas/db/ids";

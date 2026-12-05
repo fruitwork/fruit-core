@@ -1,6 +1,6 @@
 // `fruit-core whoami` — read token + cached context, validate via SDK.
 
-import { FruitWork } from "@saas/sdk";
+import { FruitWork } from "@fruit/sdk";
 
 import type { OutputMode } from "../output/index.js";
 import { formatOutput } from "../output/index.js";

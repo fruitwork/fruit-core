@@ -2,7 +2,7 @@
 import { createFakeRepository } from "./helpers/fake-repository";
 import crypto from "node:crypto";
 import type { Env } from "../../../apps/identity-worker/src/env";
-import type { PublicSecurityEvent } from "@saas/contracts/security-events";
+import type { PublicSecurityEvent } from "@fruit/contracts/security-events";
 
 if (!globalThis.crypto?.subtle) {
   Object.defineProperty(globalThis, "crypto", { value: crypto.webcrypto });

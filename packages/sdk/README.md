@@ -1,4 +1,4 @@
-# `@saas/sdk`
+# `@fruit/sdk`
 
 fruit-core TypeScript SDK — typed, dependency-free, runtime-agnostic client
 for the fruit-core control plane API.
@@ -12,7 +12,7 @@ workspace dependency:
 // package.json of a consumer (e.g. apps/web-console, packages/cli)
 {
   "dependencies": {
-    "@saas/sdk": "workspace:*"
+    "@fruit/sdk": "workspace:*"
   }
 }
 ```
@@ -22,7 +22,7 @@ Then `pnpm install` from the repo root.
 ## Getting started
 
 ```ts
-import { FruitWork } from "@saas/sdk";
+import { FruitWork } from "@fruit/sdk";
 
 const client = new FruitWork({
   baseUrl: "https://api.fruit.work",
@@ -62,7 +62,7 @@ import {
   RateLimitError,
   ValidationError,
   FruitWork,
-} from "@saas/sdk";
+} from "@fruit/sdk";
 
 try {
   await client.organizations.create({ name: "" });
@@ -144,7 +144,7 @@ client.projects.archive(orgId, projectId)
 ```
 
 All request / response types are re-exported from this package; consumers do
-not need to import `@saas/contracts` directly.
+not need to import `@fruit/contracts` directly.
 
 ## Telemetry
 
@@ -155,14 +155,14 @@ non-breaking follow-up.
 ## Testing
 
 ```bash
-pnpm --filter @saas/sdk typecheck
-pnpm --filter @saas/sdk lint
-pnpm --filter @saas/sdk test
+pnpm --filter @fruit/sdk typecheck
+pnpm --filter @fruit/sdk lint
+pnpm --filter @fruit/sdk test
 ```
 
 ## Constraints (carried from the PR)
 
-- Zero runtime dependencies (other than the `@saas/contracts` workspace type
+- Zero runtime dependencies (other than the `@fruit/contracts` workspace type
   re-exports).
 - No lint-disable directives, ts-ignore / ts-expect-error escape hatches, or
   unsafe casts (Track A/B hazard ban).

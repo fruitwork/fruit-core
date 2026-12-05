@@ -7,7 +7,7 @@ import {
 import { resolveProvider } from "@notifications-worker/providers/index";
 import { renderEmailTemplate } from "@notifications-worker/templates/index";
 import type { Env } from "@notifications-worker/env";
-import type { ProviderSendContext } from "@saas/contracts/notifications";
+import type { ProviderSendContext } from "@fruit/contracts/notifications";
 
 interface FakeSender extends CloudflareEmailSender {
   sent: CloudflareEmailMessage[];

@@ -2,9 +2,9 @@
 
 Read first on every resume, then `WAITING.md` (repo root; the owner's Mac also keeps notes outside the repo), `orun task epic show fruit-core-suite-platform`, `specs/epics/fruit-core-suite-platform/IMPLEMENTATION-STATUS.md`, `MOVE-MAP.md`, and `gh pr list --state all`. The paired app's ledger is fruitwork/fruit-pdf `ai/context/fruit-pdf-ledger.md`.
 
-## Status (2026-12-04)
+## Status (2026-12-05)
 
-FC0 done (FC-1 #3, FC-2 #4). FC1 in review: FC-3 imports Pagewell's platform (three-way merge onto v29; PDF parts out or stubbed; see `specs/epics/fruit-core-suite-platform/import/RECONCILE.md`). Stage for FC1 waits on W5 (brokered `CLOUDFLARE_R2_TOKEN`). Session 2026-12-04 (cloud): orun CLI not yet signed in; the Orunbase MCP connector in this session sees both workspaces as owner (read-only tools).
+FC0 done. FC1 merged (#6 R2 bucket, #7 import); stage verification running. FC2 in review (FC-4: `@fruit/contracts`, `@fruit/sdk`, `@fruit/app-sdk`, `crates/fruit-host`, `release-contracts.yml`). Cloud sessions: the proxy replaces the orun CLI's login for api.orunbase.com, so Orunbase writes (task create, secrets) go to the owner (WAITING W7).
 
 ## Inputs actually used
 
@@ -34,7 +34,8 @@ FC0 `mls_15FQMHZF` · FC1 `mls_4H4KX8BP` · FC2 `mls_8N44PY8T` · FC3 `mls_BE45W
 |---|---|---|---|
 | FC-1 | FC0 | #3 (91f6f96) | done on merge |
 | FC-2 | FC0 | #4 (c1473a7) | done on merge |
-| FC-3 | FC1 | (this PR) | in review |
+| FC-3 | FC1 | #6 (ad3b2b4), #7 (c89d6ee) | merged; stage verification pending; task not minted (W7) |
+| FC-4 | FC2 | (this PR) | in review; task not minted (W7) |
 
 ## Skill revisions run under (orun skills list, 2026-12-04)
 

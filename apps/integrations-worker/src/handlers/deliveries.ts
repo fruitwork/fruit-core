@@ -5,12 +5,12 @@
 
 import type { Env } from "../env.js";
 import type { ActorContext } from "../router.js";
-import type { PolicyResource } from "@saas/contracts/policy";
+import type { PolicyResource } from "@fruit/contracts/policy";
 import {
   INTEGRATION_POLICY_ACTIONS,
   type ListInboundDeliveriesResponse,
   type ReplayInboundDeliveryResponse,
-} from "@saas/contracts/integrations";
+} from "@fruit/contracts/integrations";
 import { createIntegrationsRepository } from "@saas/db/integrations";
 import { createEventsRepository } from "@saas/db/events";
 import { createSqlExecutor } from "@saas/db/d1";

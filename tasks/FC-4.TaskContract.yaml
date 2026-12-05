@@ -1,0 +1,26 @@
+apiVersion: orun.io/v1
+kind: TaskContract
+metadata:
+  name: FC-4
+  title: "FC2: contracts release pipeline"
+spec:
+  goal: "Apps consume core only through released artefacts: @fruit/contracts, @fruit/sdk and @fruit/app-sdk as tarballs pinned by URL and integrity, and the fruit-host crate by tag, all published by a contracts-v* tag."
+  affects:
+    - "packages/contracts/**"
+    - "packages/sdk/**"
+    - "packages/app-sdk/**"
+    - "crates/fruit-host/**"
+    - "tooling/release/**"
+    - ".github/workflows/release-contracts.yml"
+    - "apps/**"
+    - "tests/**"
+    - "tooling/**"
+    - "pnpm-lock.yaml"
+    - "specs/epics/fruit-core-suite-platform/**"
+    - "tasks/**"
+    - "ai/context/fruit-core-ledger.md"
+    - "WAITING.md"
+  doneWhen:
+    - "the contracts-v0.1.0 release carries three tarballs and SHA256SUMS; the tag builds and tests the crate"
+    - "a throwaway consumer job installs all three by URL and integrity and type-checks against them"
+  gates: []

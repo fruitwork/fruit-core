@@ -1,5 +1,5 @@
 // The console's Spaces pages (PW10): a space's visitor address and what visitors did, in words.
-import type { PublicSpaceView, PublicSpaceViewTime } from "@saas/contracts/spaces";
+import type { PublicSpaceView, PublicSpaceViewTime } from "@fruit/contracts/spaces";
 
 /** The page a visitor opens: the editor's /space/<token>. */
 export function spaceUrl(editorOrigin: string, token: string): string {

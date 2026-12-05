@@ -1,5 +1,5 @@
 import type { Env } from "../env.js";
-import type { LoginStartResponse } from "@saas/contracts/auth";
+import type { LoginStartResponse } from "@fruit/contracts/auth";
 import type { IdentityRepository } from "@saas/db/identity";
 import { createSqlExecutor } from "@saas/db/d1";
 import { createIdentityRepository } from "@saas/db/identity";

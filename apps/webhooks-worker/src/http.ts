@@ -1,5 +1,5 @@
-import type { ErrorCode } from "@saas/contracts/errors";
-import { shouldEmitTimingLog, type Timings } from "@saas/contracts/timing";
+import type { ErrorCode } from "@fruit/contracts/errors";
+import { shouldEmitTimingLog, type Timings } from "@fruit/contracts/timing";
 
 /** Attach a `Server-Timing` header (when phases exist) and emit a structured
  *  timing log line. PERF14b: the header is always set; the log line is sampled

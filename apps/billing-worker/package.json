@@ -20,7 +20,7 @@
   },
   "dependencies": {
     "@polar-sh/sdk": "^0.48.1",
-    "@saas/contracts": "workspace:*",
+    "@fruit/contracts": "workspace:*",
     "@saas/db": "workspace:*"
   }
 }

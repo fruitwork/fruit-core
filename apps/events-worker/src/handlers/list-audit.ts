@@ -1,6 +1,6 @@
 import type { Env } from "../env.js";
 import type { ActorContext } from "../router.js";
-import type { PublicAuditEntry } from "@saas/contracts/events";
+import type { PublicAuditEntry } from "@fruit/contracts/events";
 import type { StoredAuditEntry, EventsRepository } from "@saas/db/events";
 import { createEventsRepository } from "@saas/db/events";
 import { createSqlExecutor } from "@saas/db/d1";
@@ -9,7 +9,7 @@ import { authorizeViaPolicy } from "../policy-client.js";
 import { errorResponse, validationError, withTimings } from "../http.js";
 import { parsePageParams, parseAuditFilters, encodeCursor } from "../pagination.js";
 import { toPublicId, toPublicScopeId } from "../ids.js";
-import { createTimings } from "@saas/contracts/timing";
+import { createTimings } from "@fruit/contracts/timing";
 
 const CATEGORY_RE = /^[a-z0-9_.\-]{1,64}$/;
 

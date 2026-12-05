@@ -1,7 +1,7 @@
 import type {
   EnqueueNotificationRequest,
   EnqueueNotificationResponse,
-} from "@saas/contracts/notifications";
+} from "@fruit/contracts/notifications";
 
 /**
  * Best-effort internal client for `notifications-worker`.

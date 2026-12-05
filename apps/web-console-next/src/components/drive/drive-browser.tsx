@@ -19,7 +19,7 @@ import { MessageSquareText,
   Upload,
   Activity,
 } from "lucide-react";
-import type { FolderListingResponse, PublicDocument, PublicFolder, PublicVersion } from "@saas/contracts/files";
+import type { FolderListingResponse, PublicDocument, PublicFolder, PublicVersion } from "@fruit/contracts/files";
 import { Button } from "@/components/ui/button";
 import { Card, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Skeleton } from "@/components/ui/skeleton";

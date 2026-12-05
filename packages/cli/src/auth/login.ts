@@ -13,7 +13,7 @@
 //   When the CLI later gains a device-flow endpoint, switching is a
 //   one-line dispatch in this file.
 
-import { FruitWork } from "@saas/sdk";
+import { FruitWork } from "@fruit/sdk";
 
 import type { OutputMode } from "../output/index.js";
 import { formatOutput } from "../output/index.js";

@@ -1,7 +1,7 @@
 import type { Env } from "../env.js";
 import type { ActorContext } from "../router.js";
-import type { RecordUsageRequest, RecordUsageResponse, PublicUsageRecord } from "@saas/contracts/metering";
-import type { PolicyResource } from "@saas/contracts/policy";
+import type { RecordUsageRequest, RecordUsageResponse, PublicUsageRecord } from "@fruit/contracts/metering";
+import type { PolicyResource } from "@fruit/contracts/policy";
 import type { UsageRecord } from "@saas/db/metering";
 import { createSqlExecutor } from "@saas/db/d1";
 import { createMeteringRepository } from "@saas/db/metering";

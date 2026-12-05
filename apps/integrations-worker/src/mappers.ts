@@ -3,7 +3,7 @@ import type {
   PublicConnection,
   PublicInboundDelivery,
   IntegrationProviderId,
-} from "@saas/contracts/integrations";
+} from "@fruit/contracts/integrations";
 import { connectionPublicId, inboundDeliveryPublicId, orgPublicId } from "./ids.js";
 
 function isoOrNull(d: Date | null): string | null {

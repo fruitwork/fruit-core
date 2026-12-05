@@ -5,7 +5,7 @@ import type { EventsRepository } from "@saas/db/events";
 import { createSqlExecutor } from "@saas/db/d1";
 import { createMembershipRepository } from "@saas/db/membership";
 import { createEventsRepository } from "@saas/db/events";
-import { ORGANIZATION_ROLES } from "@saas/contracts/membership";
+import { ORGANIZATION_ROLES } from "@fruit/contracts/membership";
 import { authorizeViaPolicy } from "../policy-client.js";
 import { successResponse, errorResponse, validationError } from "../http.js";
 import { parseOrgPublicId, parseMemberPublicId, memberPublicId } from "../ids.js";

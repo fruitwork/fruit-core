@@ -16,7 +16,7 @@
 import type {
   NotificationCategory,
   NotificationCategoryPreferences,
-} from "@saas/sdk";
+} from "@fruit/sdk";
 import type { CommandContext, CommandResult } from "../router.js";
 import { formatOutput } from "../output/index.js";
 import { UsageError } from "../errors.js";

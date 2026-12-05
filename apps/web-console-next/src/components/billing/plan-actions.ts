@@ -1,4 +1,4 @@
-import type { PublicPlan } from "@saas/contracts/billing";
+import type { PublicPlan } from "@fruit/contracts/billing";
 
 /**
  * Pure (no-React) helpers for the billing actions UI, kept separate so the

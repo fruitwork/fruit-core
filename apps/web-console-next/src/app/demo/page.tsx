@@ -174,7 +174,7 @@ export default function DemoPage() {
               <Card className="max-w-md">
                 <CardHeader>
                   <CardTitle className="text-base">Create project</CardTitle>
-                  <CardDescription>Validated by Zod, shape mirrors @saas/contracts.</CardDescription>
+                  <CardDescription>Validated by Zod, shape mirrors @fruit/contracts.</CardDescription>
                 </CardHeader>
                 <CardContent>
                   <ZodForm

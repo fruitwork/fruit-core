@@ -13,10 +13,10 @@
     "declarationMap": false,
     "baseUrl": ".",
     "paths": {
-      "@saas/contracts": [
+      "@fruit/contracts": [
         "../../packages/contracts/src/index.ts"
       ],
-      "@saas/contracts/*": [
+      "@fruit/contracts/*": [
         "../../packages/contracts/src/*.ts"
       ],
       "@saas/shared": [

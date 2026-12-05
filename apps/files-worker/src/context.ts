@@ -1,6 +1,6 @@
 import type { FilesRepository, SharingRepository } from "@saas/db/files";
 import type { Uuid } from "@saas/db/ids";
-import { PAGE_COUNT_HEADER } from "@saas/contracts/files";
+import { PAGE_COUNT_HEADER } from "@fruit/contracts/files";
 import type { Access } from "./access.js";
 import type { Auditor } from "./audit.js";
 import type { Actor } from "./auth.js";

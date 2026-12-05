@@ -2,8 +2,8 @@
   "extends": "../../tooling/tsconfig/base.json",
   "compilerOptions": {
     "paths": {
-      "@saas/contracts": ["../../packages/contracts/src/index.ts"],
-      "@saas/contracts/*": ["../../packages/contracts/src/*.ts"],
+      "@fruit/contracts": ["../../packages/contracts/src/index.ts"],
+      "@fruit/contracts/*": ["../../packages/contracts/src/*.ts"],
       "@saas/testing": ["../../packages/testing/src/index.ts"],
       "@saas/testing/*": ["../../packages/testing/src/*.ts"],
       "@saas/shared": ["../../packages/shared/src/index.ts"],

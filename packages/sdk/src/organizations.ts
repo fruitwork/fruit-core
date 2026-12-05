@@ -3,7 +3,7 @@ import type {
   CreateOrganizationResponse,
   GetOrganizationResponse,
   ListOrganizationsResponse,
-} from "@saas/contracts/membership";
+} from "@fruit/contracts/membership";
 
 import type { Transport, RequestOptions } from "./transport.js";
 

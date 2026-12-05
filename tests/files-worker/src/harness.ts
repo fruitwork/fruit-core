@@ -8,7 +8,7 @@ import { readFileSync, readdirSync, existsSync } from "node:fs";
 import { resolve, dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { authorize, listEffectivePermissions } from "@saas/policy-engine";
-import type { AuthorizationRequest, EffectivePermissionsRequest, MembershipFact } from "@saas/contracts/policy";
+import type { AuthorizationRequest, EffectivePermissionsRequest, MembershipFact } from "@fruit/contracts/policy";
 import { D1ApiAdapter } from "@saas/db/runner";
 import { route } from "@files-worker/router";
 import { sweep } from "@files-worker/cron";

@@ -1,5 +1,5 @@
 import type { WebhookEndpoint, WebhookSubscription, WebhookDeliveryAttempt } from "@saas/db/webhooks";
-import type { PublicWebhookEndpoint, PublicWebhookSubscription, PublicWebhookDeliveryAttempt } from "@saas/contracts/webhooks";
+import type { PublicWebhookEndpoint, PublicWebhookSubscription, PublicWebhookDeliveryAttempt } from "@fruit/contracts/webhooks";
 import {
   orgPublicId,
   webhookEndpointPublicId,

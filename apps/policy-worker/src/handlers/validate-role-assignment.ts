@@ -1,4 +1,4 @@
-import type { RoleAssignmentValidationRequest } from "@saas/contracts/policy";
+import type { RoleAssignmentValidationRequest } from "@fruit/contracts/policy";
 import { validateRoleAssignment } from "@saas/policy-engine";
 import { successResponse, errorResponse, validationError } from "../http.js";
 

@@ -8,7 +8,7 @@
 import { describe, expect, it, vi } from "vitest";
 
 import { FruitWork, AUDIT_ITERATOR_MAX_PAGES } from "../index.js";
-import type { PublicAuditEntry } from "@saas/contracts/events";
+import type { PublicAuditEntry } from "@fruit/contracts/events";
 
 interface PageMeta {
   cursor: string | null;

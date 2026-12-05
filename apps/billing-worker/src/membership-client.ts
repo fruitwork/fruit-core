@@ -1,4 +1,4 @@
-import type { AuthorizationContextResponse, MembershipFact } from "@saas/contracts/policy";
+import type { AuthorizationContextResponse, MembershipFact } from "@fruit/contracts/policy";
 
 export type MembershipContextResult =
   | { ok: true; memberships: MembershipFact[] }

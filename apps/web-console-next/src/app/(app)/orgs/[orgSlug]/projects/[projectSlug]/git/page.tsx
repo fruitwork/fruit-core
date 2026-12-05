@@ -8,8 +8,8 @@ import type {
   PublicConnection,
   PublicRepoLink,
   PublicRepository,
-} from "@saas/contracts/integrations";
-import type { PublicEnvironment } from "@saas/contracts/projects";
+} from "@fruit/contracts/integrations";
+import type { PublicEnvironment } from "@fruit/contracts/projects";
 import { OrgScope } from "@/components/shell/org-scope";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";

@@ -1,4 +1,4 @@
-import type { CheckBillingEntitlementResponse } from "@saas/contracts/billing";
+import type { CheckBillingEntitlementResponse } from "@fruit/contracts/billing";
 
 /**
  * Internal caller identity presented to billing-worker on the

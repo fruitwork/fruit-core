@@ -1,7 +1,7 @@
 import type {
   ListAuditEntriesResponse,
   PublicAuditEntry,
-} from "@saas/contracts/events";
+} from "@fruit/contracts/events";
 
 import type { RequestOptions, Transport } from "./transport.js";
 

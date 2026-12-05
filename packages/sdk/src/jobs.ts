@@ -1,4 +1,4 @@
-import type { CreateJobRequest, JobResponse, ListJobsResponse } from "@saas/contracts/jobs";
+import type { CreateJobRequest, JobResponse, ListJobsResponse } from "@fruit/contracts/jobs";
 
 import type { RequestOptions, Transport } from "./transport.js";
 

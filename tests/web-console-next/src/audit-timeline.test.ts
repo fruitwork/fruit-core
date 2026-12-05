@@ -7,7 +7,7 @@ import {
   groupAuditEntriesByDay,
   presetFromIso,
 } from "@web-console-next/components/audit/audit-log";
-import type { PublicAuditEntry } from "@saas/contracts/events";
+import type { PublicAuditEntry } from "@fruit/contracts/events";
 
 const NOW = new Date("2026-06-11T12:00:00.000Z").getTime();
 

@@ -1,5 +1,5 @@
-import type { PublicDocument } from "@saas/contracts/files";
-import type { PublicAccess } from "@saas/contracts/sharing";
+import type { PublicDocument } from "@fruit/contracts/files";
+import type { PublicAccess } from "@fruit/contracts/sharing";
 import type { Env } from "./env.js";
 
 // The drive, as the person asking (review-worker, PW5). Every read and write goes to files-worker with that

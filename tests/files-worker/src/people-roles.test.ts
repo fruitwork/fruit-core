@@ -1,6 +1,6 @@
 // PW-95: the roles files-worker lists as reading every document are exactly the policy engine's.
 import { listEffectivePermissions } from "@saas/policy-engine";
-import type { EffectivePermissionsRequest, MembershipFact } from "@saas/contracts/policy";
+import type { EffectivePermissionsRequest, MembershipFact } from "@fruit/contracts/policy";
 import { ROLES_READING_ALL } from "@files-worker/handlers/people";
 
 const ORG = "aaaaaaaa-0000-4000-8000-00000000000a";

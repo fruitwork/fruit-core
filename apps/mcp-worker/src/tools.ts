@@ -1,4 +1,4 @@
-import { ENGINE_TOOLS, type EngineTool } from "@saas/contracts/engine-tools";
+import { ENGINE_TOOLS, type EngineTool } from "@fruit/contracts/engine-tools";
 import type { Principal } from "./auth.js";
 import { PlatformError, type Platform } from "./platform.js";
 

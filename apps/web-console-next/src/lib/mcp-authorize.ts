@@ -1,4 +1,4 @@
-import { MCP_AUTHORIZE_KEYS } from "@saas/contracts/mcp";
+import { MCP_AUTHORIZE_KEYS } from "@fruit/contracts/mcp";
 
 // The consent step when an MCP client connects (PW7). /oauth/authorize sends the person to
 // /mcp/authorize?<the client's parameters>; when they are not signed in yet, the page remembers

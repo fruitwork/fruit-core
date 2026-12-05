@@ -9,7 +9,7 @@
 import { handleAcceptInvitation } from "@membership-worker/handlers/accept-invitation";
 import type { Env } from "@membership-worker/env";
 import type { AcceptInvitationInput } from "@saas/db/membership";
-import type { EnqueueNotificationRequest } from "@saas/contracts/notifications";
+import type { EnqueueNotificationRequest } from "@fruit/contracts/notifications";
 
 type NotificationsClientContext = {
   internalActor: string;

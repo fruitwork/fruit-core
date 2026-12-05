@@ -1,9 +1,9 @@
-import { AI_LIMITS, type AskResponse } from "@saas/contracts/ai";
+import { AI_LIMITS, type AskResponse } from "@fruit/contracts/ai";
 import { createAiRepository } from "@saas/db/ai";
 import { createSqlExecutor, type SqlExecutor } from "@saas/db/d1";
 import { createEventsRepository } from "@saas/db/events";
 import { createMeteringRepository } from "@saas/db/metering";
-import { AGENT_ENTITLEMENTS, AGENT_FREE_TIER, type AgentStepResponse } from "@saas/contracts/agent";
+import { AGENT_ENTITLEMENTS, AGENT_FREE_TIER, type AgentStepResponse } from "@fruit/contracts/agent";
 import { agentStep, AgentError, parseMessages } from "./agent.js";
 import { ask, AskError } from "./ask.js";
 import { driveFor, DriveError, type Person } from "./drive.js";

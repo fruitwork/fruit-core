@@ -2,7 +2,7 @@
 
 import * as React from "react";
 import { Bot, ShieldCheck } from "lucide-react";
-import type { McpAuthorizeRequestInfo } from "@saas/contracts/mcp";
+import type { McpAuthorizeRequestInfo } from "@fruit/contracts/mcp";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Label } from "@/components/ui/label";

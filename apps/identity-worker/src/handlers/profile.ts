@@ -4,7 +4,7 @@ import { createSqlExecutor } from "@saas/db/d1";
 import { createIdentityRepository } from "@saas/db/identity";
 import { createAuthService } from "../services/auth.js";
 import { successResponse, errorResponse, extractBearerToken, validationError, withTimings } from "../http.js";
-import { createTimings } from "@saas/contracts/timing";
+import { createTimings } from "@fruit/contracts/timing";
 import { parseSessionToken } from "../ids.js";
 
 const MAX_DISPLAY_NAME_LENGTH = 120;

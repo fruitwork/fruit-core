@@ -1,5 +1,5 @@
-import { SPACE_LIMITS, VISITOR_HEADER, VISITOR_NAME_HEADER, type GuestAskResponse, type GuestSpace, type PublicSpace, type PublicSpaceLink, type PublicSpaceView, type PublicSpaceViewTime } from "@saas/contracts/spaces";
-import { AI_LIMITS } from "@saas/contracts/ai";
+import { SPACE_LIMITS, VISITOR_HEADER, VISITOR_NAME_HEADER, type GuestAskResponse, type GuestSpace, type PublicSpace, type PublicSpaceLink, type PublicSpaceView, type PublicSpaceViewTime } from "@fruit/contracts/spaces";
+import { AI_LIMITS } from "@fruit/contracts/ai";
 import { createAiRepository } from "@saas/db/ai";
 import type { SqlExecutor } from "@saas/db/d1";
 import { createEventsRepository } from "@saas/db/events";

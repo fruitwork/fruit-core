@@ -11,12 +11,12 @@ const nextConfig = {
   async headers() {
     return [{ source: "/:path*", headers: SECURITY_HEADERS }];
   },
-  // `@saas/sdk` is a workspace-source package: its `package.json` exports
+  // `@fruit/sdk` is a workspace-source package: its `package.json` exports
   // point at `./src/index.ts` and the file uses TS NodeNext-style `./*.js`
   // import specifiers that resolve to the sibling `.ts` source. Next's
   // webpack pipeline does not perform that pairing for source-mode workspace
   // deps, so register an extension alias and run the package through SWC.
-  transpilePackages: ["@saas/sdk"],
+  transpilePackages: ["@fruit/sdk"],
   webpack(config) {
     config.resolve = config.resolve || {};
     config.resolve.extensionAlias = {
@@ -30,7 +30,7 @@ const nextConfig = {
   // emitting Pages-compatible assets into `.open-next/assets/**`.
   output: "standalone",
   // Trace from the monorepo root so the standalone build pulls in workspace
-  // dependencies (e.g. @saas/contracts) instead of trying to resolve them
+  // dependencies (e.g. @fruit/contracts) instead of trying to resolve them
   // from the per-app node_modules.
   outputFileTracingRoot: path.join(__dirname, "../.."),
   typescript: {

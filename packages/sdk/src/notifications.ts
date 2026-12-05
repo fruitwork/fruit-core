@@ -8,7 +8,7 @@ import type {
   SuppressRecipientResponse,
   UpdateNotificationPreferencesRequest,
   UpdateNotificationPreferencesResponse,
-} from "@saas/contracts/notifications";
+} from "@fruit/contracts/notifications";
 
 import type { RequestOptions, Transport } from "./transport.js";
 

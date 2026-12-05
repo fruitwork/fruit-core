@@ -1,5 +1,5 @@
 import type { Env } from "../env.js";
-import type { AuthorizationContextRequest, AuthorizationContextResponse } from "@saas/contracts/policy";
+import type { AuthorizationContextRequest, AuthorizationContextResponse } from "@fruit/contracts/policy";
 import type { MembershipRepository } from "@saas/db/membership";
 import { createMembershipRepository } from "@saas/db/membership";
 import { createSqlExecutor } from "@saas/db/d1";

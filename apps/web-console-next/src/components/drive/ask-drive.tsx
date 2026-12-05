@@ -2,7 +2,7 @@
 
 import * as React from "react";
 import { MessageCircleQuestion } from "lucide-react";
-import type { AskResponse } from "@saas/contracts/ai";
+import type { AskResponse } from "@fruit/contracts/ai";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { useSession } from "@/lib/session";

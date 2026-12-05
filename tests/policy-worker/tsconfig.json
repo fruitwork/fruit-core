@@ -9,8 +9,8 @@
     "declarationMap": false,
     "baseUrl": ".",
     "paths": {
-      "@saas/contracts": ["../../packages/contracts/src/index.ts"],
-      "@saas/contracts/*": ["../../packages/contracts/src/*.ts"],
+      "@fruit/contracts": ["../../packages/contracts/src/index.ts"],
+      "@fruit/contracts/*": ["../../packages/contracts/src/*.ts"],
       "@saas/policy-engine": ["../../packages/policy-engine/src/index.ts"],
       "@policy-worker/*": ["../../apps/policy-worker/src/*.ts"]
     }

@@ -1,10 +1,10 @@
-// `@saas/sdk` — FruitWork TypeScript SDK.
+// `@fruit/sdk` — FruitWork TypeScript SDK.
 //
 // Stable public surface:
 //   - `FruitWork`              → the client class
 //   - Per-resource clients reachable via `client.<resource>`
 //   - typed error hierarchy from `./errors`
-//   - request/response types re-exported from `@saas/contracts`
+//   - request/response types re-exported from `@fruit/contracts`
 //
 // The transport (`Transport`, `generateRequestId`) is exported for advanced
 // callers (custom retry middleware, alt resource fan-out) but the typical
@@ -157,7 +157,7 @@ export {
   type RateLimitWindow,
 } from "./errors.js";
 
-// Re-export contract types so consumers don't import `@saas/contracts` directly.
+// Re-export contract types so consumers don't import `@fruit/contracts` directly.
 export type {
   PublicOrganization,
   CreateOrganizationRequest,
@@ -178,9 +178,9 @@ export type {
   RemoveMemberResponse,
   AcceptInvitationRequest,
   AcceptInvitationResponse,
-} from "@saas/contracts/membership";
+} from "@fruit/contracts/membership";
 
-export { ORGANIZATION_ROLES } from "@saas/contracts/membership";
+export { ORGANIZATION_ROLES } from "@fruit/contracts/membership";
 
 export type {
   PublicProject,
@@ -195,7 +195,7 @@ export type {
   GetEnvironmentResponse,
   ListEnvironmentsResponse,
   ArchiveEnvironmentResponse,
-} from "@saas/contracts/projects";
+} from "@fruit/contracts/projects";
 
 export type {
   PublicApiKey,
@@ -203,7 +203,7 @@ export type {
   PublicApiKeyCreateResult,
   PublicApiKeyRevokeResult,
   CreateApiKeyRequest,
-} from "@saas/contracts/api-keys";
+} from "@fruit/contracts/api-keys";
 
 export type {
   PublicWebhookEndpoint,
@@ -232,7 +232,7 @@ export type {
   GetWebhookDeliveryAttemptResponse,
   ReplayWebhookDeliveryRequest,
   ReplayWebhookDeliveryResponse,
-} from "@saas/contracts/webhooks";
+} from "@fruit/contracts/webhooks";
 
 export type {
   RecordUsageRequest,
@@ -248,7 +248,7 @@ export type {
   ListQuotaViolationsRequest,
   PublicQuotaViolation,
   ListQuotaViolationsResponse,
-} from "@saas/contracts/metering";
+} from "@fruit/contracts/metering";
 
 export type {
   PublicPlan,
@@ -271,18 +271,18 @@ export type {
   GetEntitlementsRequest,
   GetEntitlementsResponse,
   GetBillingSummaryResponse,
-} from "@saas/contracts/billing";
+} from "@fruit/contracts/billing";
 
 export type {
   PublicAuditEntry,
   ListAuditEntriesResponse,
   EventActorType,
-} from "@saas/contracts/events";
+} from "@fruit/contracts/events";
 
 export type {
   PublicSecurityEvent,
   SecurityEventListResponse,
-} from "@saas/contracts/security-events";
+} from "@fruit/contracts/security-events";
 
 export type {
   PublicSetting,
@@ -305,7 +305,7 @@ export type {
   RotateSecretRequest,
   RotateSecretMetadataResponse,
   RevokeSecretMetadataResponse,
-} from "@saas/contracts/config";
+} from "@fruit/contracts/config";
 
 export type {
   NotificationChannel,
@@ -328,9 +328,9 @@ export type {
   NotificationSuppression,
   SuppressRecipientRequest,
   SuppressRecipientResponse,
-} from "@saas/contracts/notifications";
+} from "@fruit/contracts/notifications";
 
-export { ERROR_CODES, type ErrorCode } from "@saas/contracts/errors";
+export { ERROR_CODES, type ErrorCode } from "@fruit/contracts/errors";
 
 export type {
   LoginStartRequest,
@@ -342,4 +342,4 @@ export type {
   ProfileResponse,
   UpdateProfileRequest,
   AuthUser,
-} from "@saas/contracts/auth";
+} from "@fruit/contracts/auth";

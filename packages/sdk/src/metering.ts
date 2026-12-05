@@ -9,7 +9,7 @@ import type {
   ListQuotaViolationsResponse,
   RecordUsageRequest,
   RecordUsageResponse,
-} from "@saas/contracts/metering";
+} from "@fruit/contracts/metering";
 
 import type { RequestOptions, Transport } from "./transport.js";
 

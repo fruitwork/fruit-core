@@ -1,4 +1,4 @@
-import { AI_LIMITS, type AskResponse, type Citation } from "@saas/contracts/ai";
+import { AI_LIMITS, type AskResponse, type Citation } from "@fruit/contracts/ai";
 import { createAiRepository, type AiRepository, type StoredChunk } from "@saas/db/ai";
 import type { Drive, DriveDoc } from "./drive.js";
 import { fromPublic, toPublic } from "./ids.js";

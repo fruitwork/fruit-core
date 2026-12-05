@@ -1,4 +1,4 @@
-import type { AuthorizationRequest, AuthorizationResponse, PolicySubject } from "@saas/contracts/policy";
+import type { AuthorizationRequest, AuthorizationResponse, PolicySubject } from "@fruit/contracts/policy";
 import type { RoleAssignment } from "@saas/db/membership";
 import type { ActorContext } from "./router.js";
 import { mapRoleAssignmentsToFacts } from "./membership-facts.js";

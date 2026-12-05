@@ -9,7 +9,7 @@ import { authorizeViaPolicy } from "../policy-client.js";
 import { errorResponse, validationError, withTimings } from "../http.js";
 import { toPublicProject } from "./create-project.js";
 import { parsePageParams, encodeCursor } from "../pagination.js";
-import { createTimings } from "@saas/contracts/timing";
+import { createTimings } from "@fruit/contracts/timing";
 
 export interface HandleListProjectsDeps {
   projectsRepo?: ProjectsRepository;

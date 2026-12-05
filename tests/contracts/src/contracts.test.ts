@@ -3,7 +3,7 @@ import {
   ERROR_CODES,
   type ErrorResponse,
   type TenantContext,
-} from "@saas/contracts";
+} from "@fruit/contracts";
 import { makeTenantContext, makeHealthResponse } from "@saas/testing/fixtures";
 
 describe("contracts: health types", () => {

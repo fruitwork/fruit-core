@@ -1,5 +1,5 @@
 import type { Env } from "../env.js";
-import { POLICY_VERSION } from "@saas/contracts/policy";
+import { POLICY_VERSION } from "@fruit/contracts/policy";
 
 export function handleHealth(env: Env, requestId: string): Response {
   return Response.json(

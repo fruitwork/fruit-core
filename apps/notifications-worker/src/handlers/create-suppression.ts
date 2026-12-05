@@ -3,8 +3,8 @@ import type { InternalActor } from "../router.js";
 import type {
   SuppressRecipientRequest,
   SuppressRecipientResponse,
-} from "@saas/contracts/notifications";
-import { NOTIFICATION_EVENT_TYPES } from "@saas/contracts/notifications";
+} from "@fruit/contracts/notifications";
+import { NOTIFICATION_EVENT_TYPES } from "@fruit/contracts/notifications";
 import { createSqlExecutor } from "@saas/db/d1";
 import {
   createNotificationsRepository,

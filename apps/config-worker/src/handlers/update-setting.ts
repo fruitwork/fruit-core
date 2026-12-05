@@ -10,7 +10,7 @@ import { authorizeViaPolicy } from "../policy-client.js";
 import { errorResponse, successResponse, validationError } from "../http.js";
 import { toPublicSetting } from "../mappers.js";
 import { scopeMatchesRequested } from "../scope-match.js";
-import type { PolicyResource } from "@saas/contracts/policy";
+import type { PolicyResource } from "@fruit/contracts/policy";
 
 export interface UpdateSettingDeps {
   repo: Pick<ConfigRepository, "getSetting" | "updateSetting">;

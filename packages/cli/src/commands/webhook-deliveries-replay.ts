@@ -30,7 +30,7 @@
 //     `formatCliError` path; the response is never `.toString()`'d.
 
 import type { CommandContext, CommandResult } from "../router.js";
-import type { PublicWebhookDeliveryAttempt } from "@saas/sdk";
+import type { PublicWebhookDeliveryAttempt } from "@fruit/sdk";
 import { UsageError } from "../errors.js";
 import { resolveOrgId } from "./helpers.js";
 import { formatOutput } from "../output/index.js";

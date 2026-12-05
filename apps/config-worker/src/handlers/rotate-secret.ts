@@ -10,7 +10,7 @@ import { authorizeViaPolicy } from "../policy-client.js";
 import { errorResponse, successResponse } from "../http.js";
 import { toPublicSecretMetadata } from "../mappers.js";
 import { scopeMatchesRequested } from "../scope-match.js";
-import type { PolicyResource } from "@saas/contracts/policy";
+import type { PolicyResource } from "@fruit/contracts/policy";
 import type { EncryptionAdapter } from "../encryption.js";
 
 export interface RotateSecretDeps {

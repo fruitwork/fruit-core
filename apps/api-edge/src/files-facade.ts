@@ -11,7 +11,7 @@ import type { Env } from "./env.js";
 import { errorResponse, withEdgeTimings } from "./http.js";
 import { replayOrExecute } from "./idempotency.js";
 import { resolveActor } from "./resolve-actor.js";
-import { createTimings } from "@saas/contracts/timing";
+import { createTimings } from "@fruit/contracts/timing";
 import { startTextJob, uploaded } from "./text-on-upload.js";
 import { recheckRoom, sharingChanged } from "./room-recheck.js";
 

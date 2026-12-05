@@ -1,6 +1,6 @@
 import type { Env } from "../env.js";
 import type { ActorContext } from "../router.js";
-import type { ListPaymentMethodsResponse } from "@saas/contracts/billing";
+import type { ListPaymentMethodsResponse } from "@fruit/contracts/billing";
 import { successResponse } from "../http.js";
 import { authorizeBillingRead } from "../policy.js";
 import { orgPublicId } from "../ids.js";

@@ -1,5 +1,5 @@
-import type { MembershipFact } from "@saas/contracts/policy";
-import type { DriveAction, PublicAccess } from "@saas/contracts/sharing";
+import type { MembershipFact } from "@fruit/contracts/policy";
+import type { DriveAction, PublicAccess } from "@fruit/contracts/sharing";
 import type { Grant, ResourceRef, SharingRepository } from "@saas/db/files";
 import type { Uuid } from "@saas/db/ids";
 import { authorizeOrg, filesPermissions, type Actor, type FilesAction } from "./auth.js";

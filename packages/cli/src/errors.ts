@@ -1,5 +1,5 @@
 // CLI error helpers. Translate `FruitWorkError` subclasses (from
-// `@saas/sdk/errors`) into actionable CLI messages with non-zero exit
+// `@fruit/sdk/errors`) into actionable CLI messages with non-zero exit
 // codes; surface request IDs.
 //
 // Exit-code map (loosely follows Stripe CLI / curl precedent):
@@ -11,7 +11,7 @@
 //   5   — context missing (e.g. `org use` not run, command needs an org)
 //   6   — server-side error surfaced via SDK
 
-import { FruitWorkError, UnauthenticatedError } from "@saas/sdk";
+import { FruitWorkError, UnauthenticatedError } from "@fruit/sdk";
 
 import { formatErrorJson, type OutputMode } from "./output/index.js";
 

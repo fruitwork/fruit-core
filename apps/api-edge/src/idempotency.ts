@@ -1,7 +1,7 @@
 // Edge-side idempotency seam.
 //
 // Two responsibilities, both anchored on the shared parser from
-// `@saas/contracts/idempotency` so the wire contract (Task 0094) and the
+// `@fruit/contracts/idempotency` so the wire contract (Task 0094) and the
 // durable replay store (Task 0095) can never drift:
 //
 //   1. `validateIdempotencyKey(request, requestId)` — the original Task 0094
@@ -83,8 +83,8 @@ import {
   IDEMPOTENCY_KEY_HEADER,
   describeIdempotencyKeyParseError,
   parseIdempotencyKey,
-} from "@saas/contracts/idempotency";
-import { createTimings, appendServerTiming, shouldEmitTimingLog, type Timings } from "@saas/contracts/timing";
+} from "@fruit/contracts/idempotency";
+import { createTimings, appendServerTiming, shouldEmitTimingLog, type Timings } from "@fruit/contracts/timing";
 
 import type { Env } from "./env.js";
 import { errorResponse } from "./http.js";

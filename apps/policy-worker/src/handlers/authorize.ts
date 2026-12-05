@@ -1,4 +1,4 @@
-import type { AuthorizationRequest } from "@saas/contracts/policy";
+import type { AuthorizationRequest } from "@fruit/contracts/policy";
 import { authorize } from "@saas/policy-engine";
 import { successResponse, errorResponse, validationError } from "../http.js";
 

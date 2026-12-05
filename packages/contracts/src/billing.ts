@@ -8,7 +8,7 @@
  * session secrets, or plaintext secret material.
  *
  * Billing consumes normalized metering outputs (rollups). It does not own
- * raw usage facts; usage shapes live in '@saas/contracts/metering'.
+ * raw usage facts; usage shapes live in '@fruit/contracts/metering'.
  */
 
 // ---------------------------------------------------------------------------
