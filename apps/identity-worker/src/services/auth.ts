@@ -225,6 +225,15 @@ export function createAuthService(deps: AuthServiceDeps) {
     };
   }
 
+  /** Is the token's app still on in its organization? Turning an app off stops its open tabs
+   *  at their next request (within the edge's actor cache), not only new tokens (FC10, OWASP). */
+  async function appStillOpen(appId: string, orgId: string): Promise<boolean | null> {
+    const orgUuid = hexToUuid(orgId.slice(4));
+    if (!orgUuid) return false;
+    const open = await repo.isAppOpenInOrg(appId, orgUuid);
+    return open.ok ? open.value : null;
+  }
+
   return {
     async startLogin(email: string): Promise<StartLoginResult | StartLoginError> {
       const emailLower = email.trim().toLowerCase();
@@ -635,6 +644,9 @@ export function createAuthService(deps: AuthServiceDeps) {
       if (session.revokedAt !== null || session.expiresAt.getTime() <= at.getTime() || old.expiresAt.getTime() <= at.getTime()) {
         return { error: "unauthenticated", message: "App token has expired" };
       }
+      const still = await appStillOpen(old.appId, old.orgId);
+      if (still === null) return { error: "internal_error", message: "Failed to read the app registry" };
+      if (!still) return { error: "unauthenticated", message: "This app is turned off in the organization" };
       const token = `${APP_TOKEN_PREFIX}${generateTokenSecret()}`;
       const expiresAt = new Date(Math.min(at.getTime() + APP_TOKEN_TTL_MS, session.expiresAt.getTime()));
       const created = await repo.createAppToken({
@@ -671,6 +683,10 @@ export function createAuthService(deps: AuthServiceDeps) {
         const t = now().getTime();
         if (session.revokedAt !== null || session.expiresAt.getTime() <= t || row.expiresAt.getTime() <= t) {
           return { error: "unauthenticated", message: "App token has expired" };
+        }
+        // Fail closed: a registry that cannot be read does not let an app token through.
+        if ((await appStillOpen(row.appId, row.orgId)) !== true) {
+          return { error: "unauthenticated", message: "This app is turned off in the organization" };
         }
         const publicUser = { id: userPublicId(user.id), email: user.email, displayName: user.displayName };
         return {

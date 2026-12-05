@@ -46,6 +46,8 @@ export interface Person {
   name: string | null;
   canEdit: boolean;
   canBreak: boolean;
+  /** The app whose token asked for the ticket (FC10): its tab may register only as that app. */
+  app?: string | null;
 }
 
 /** The document this room serves, as the drive names it: set by the worker with each ticket. */
@@ -321,6 +323,9 @@ export class DocRoom implements DurableObject {
   private register(ws: WebSocket, who: Attachment, cmd: { app?: unknown; tools?: unknown }) {
     const tools = Array.isArray(cmd.tools) ? cmd.tools : null;
     if (typeof cmd.app !== "string" || !APP_ID.test(cmd.app) || !tools || tools.length > SESSION_MAX_TOOLS || tools.some((t) => typeof t !== "string" || !TOOL_NAME.test(t))) return;
+    // A tab let in on an app token offers tools only as that app (FC10, OWASP); like any other
+    // malformed register, anything else is ignored and the tab is never registered.
+    if (who.app && who.app !== cmd.app) return;
     const session = { app: cmd.app, tools: [...new Set(tools as string[])], at: Date.now() };
     ws.serializeAttachment({ ...who, session });
     this.send(ws, { type: "session.registered", app: session.app, tools: session.tools.length });

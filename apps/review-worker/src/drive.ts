@@ -10,6 +10,8 @@ export interface Actor {
   subjectId: string;
   subjectType: string;
   email: string | null;
+  /** The app whose token made the request (FC10), set by the edge; null for a session or key. */
+  app?: string | null;
 }
 
 export class DriveError extends Error {
