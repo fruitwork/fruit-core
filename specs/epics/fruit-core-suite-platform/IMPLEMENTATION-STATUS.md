@@ -12,7 +12,7 @@ As-built ≠ intent. This file records what actually shipped, and every place th
 | FC5 — MCP gateway | ✅ done 2026-12-05 (FC-7): on stage after #13, `mcp-stage` 62/62 (tool_search lists drive and sample tools with app and executors; tool_call runs both), `mcp-conformance` 6/6, `jobs-stage` 29/29 | #13, #14 |
 | FC6 — domain + one session | in progress (FC-8): `fwa_` app tokens and the console's hand-off to any app (#15, `app-tokens-stage` green); the `.fruit.work` cookie and hostnames wait for the zone (WAITING W8) | #15 |
 | FC7 — live-session relay | ✅ done 2026-12-05 (FC-9): an app's tab registers its tools with the document's DocRoom; `tool_call` relays to it (`target` auto/session/cloud), arguments validated in core, contracts 0.5.0; `apps-stage` green on main (98fca69: session-stage 14, app-tokens-stage 39, mcp-stage 62); fruit-pdf's editor answers since FP5 (fruitwork/fruit-pdf#13) | #16, #17, #18 |
-| FC8 — credits | in progress (FC-10): part 1, the ledger and jobs: monthly grant per plan, jobs hold their price and settle or get it back, 402 beyond the balance, balance and usage routes, contracts 0.6.0. Next: Settings → Usage, AI quotas as credits, Polar top-ups | this PR |
+| FC8 — credits | in progress (FC-10): part 1 (#19), the ledger and jobs: monthly grant per plan, jobs hold their price and settle or get it back, 402 beyond the balance, balance and usage routes, contracts 0.6.0; part 2 (this PR), the console's Usage page shows the balance and a month's spending by app and member. Next: AI quotas as credits, Polar top-ups | #19, this PR |
 | FC9 — site + docs | | |
 | FC10 — prod + close | | |
 
@@ -96,7 +96,7 @@ Cross-org isolation is asserted in each suite (another org's key/session gets `n
 
 ### FC8 — credits (FC-10)
 
-Part 1: the ledger and jobs. Settings → Usage, Pagewell's AI daily quotas and Polar top-ups follow.
+Part 1 (#19): the ledger and jobs. Part 2: the Usage page. Pagewell's AI daily quotas and Polar top-ups follow.
 
 - **The ledger lives in metering's tables** (`metering_credit_accounts`, `_entries`, `_reservations`; migration `311_metering_credits`, context metering) and is keyed by the org's *public* id, as billing's entitlements are. Every change is one atomic D1 batch gated on the reservation (or a one-time close token), and writes an entry with the balance after it, so the ledger always adds up. `@saas/db/credits`; real-SQLite tests cover the grant, refusal beyond the balance, one reservation per job, settle (charged at most what was held, the rest back), release, closing once, housekeeping and usage.
 - **The monthly grant tops up, it does not add.** The first time an org needs credits in a month (UTC) its balance is raised to the plan's grant, entitlement `credits.monthly_grant` (free 500, pro 5 000, business 25 000, enterprise unlimited → 1 000 000); a balance above the grant (purchases) is kept. Billing unreachable or no entitlement row (orgs assigned their plan before this change) → the free grant. The design's `credit_*` names are the metering-prefixed tables.
@@ -105,7 +105,8 @@ Part 1: the ledger and jobs. Settings → Usage, Pagewell's AI daily quotas and 
 - **Beyond the balance: 402 `insufficient_credits`**, with how much the job needs and what the org has; no job is made. Credits that cannot be checked are a 503.
 - **Reads in metering-worker.** `GET /v1/organizations/{org}/credits` (balance, grant and period, reserved, the last 20 entries; opens the account and applies the month's grant first) and `GET …/credits/usage?period=YYYY-MM` (settled work by app, and by member). Any member reads (`organization.metering.read`); who spent what (`byMember`, other people's entries' actor and ref) needs `organization.metering.write`. The edge routes both through the metering facade; Solo mode keeps them (one person's jobs spend credits too). `metering-worker` binds `BILLING_WORKER` for the grant.
 - **billing-worker's internal allow-list lacked `jobs-worker`** (it had FC1's `pdf-jobs-worker`), so jobs' per-plan limits always fell back to the free tier. `jobs-worker` and `metering-worker` are added.
-- **No `credits.*` audit events yet**; the ledger is the record. They come with the Usage page.
+- **No `credits.*` audit events**; the ledger is the record (each entry names its app, member and job) and the Usage page shows it. BACKLOG row.
+- **Usage is in the primary nav, not Settings.** The console already had `/orgs/{org}/usage` (metering summary and quota violations) beside Projects; the Credits card leads it: balance, held, monthly credits, the month's spending by app and (for admins) by member with names from the org's members, and the last 20 ledger changes. `@fruit/sdk` gains `metering.getCredits` and `getCreditUsage`.
 - **Contracts 0.6.0**: `@fruit/contracts/credits` (prices, costs, grant period, the public shapes) and the `insufficient_credits` job error. Tag on W1.
 - **Stage proof.** `tooling/e2e/credits-stage.mjs` (in `apps-stage.yml` after `jobs-stage`): a new org opens with its grant; echo costs 3, copies 6, fail nothing (its hold comes back); usage adds up by app and member; another org's member gets 404.
 

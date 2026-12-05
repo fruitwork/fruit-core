@@ -2,7 +2,7 @@
 
 import * as React from "react";
 import { useParams } from "next/navigation";
-import { Gauge, AlertTriangle, BarChart3 } from "lucide-react";
+import { Gauge, AlertTriangle, BarChart3, Coins } from "lucide-react";
 import { OrgScope } from "@/components/shell/org-scope";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Skeleton } from "@/components/ui/skeleton";
@@ -51,6 +51,18 @@ import {
   type ViolationsState,
 } from "@/components/usage/usage";
 import type { GetUsageSummaryResponse } from "@fruit/contracts/metering";
+import { useApiQuery } from "@/lib/query";
+import { qk } from "@/lib/query-keys";
+import {
+  recentPeriods,
+  periodLabel,
+  entryLabel,
+  entryDetail,
+  signedCredits,
+  formatCredits,
+  memberNamer,
+  shareOfMax,
+} from "@/components/usage/credits";
 
 export default function UsagePage() {
   const params = useParams<{ orgSlug: string }>();
@@ -64,11 +76,146 @@ function Inner({ orgId }: { orgId: string }) {
       <header>
         <h1 className="text-xl font-semibold tracking-tight">Usage &amp; quota</h1>
         <p className="text-sm text-muted-foreground">
-          Metered consumption and quota status for this organization.
+          Credits, metered consumption and quota status for this organization.
         </p>
       </header>
+      <Credits orgId={orgId} />
       <UsageSummary orgId={orgId} />
       <QuotaViolations orgId={orgId} />
+    </div>
+  );
+}
+
+// --- Credits (FC8) ----------------------------------------------------------
+
+function Credits({ orgId }: { orgId: string }) {
+  const { client } = useSession();
+  const periods = React.useMemo(() => recentPeriods(new Date()), []);
+  const [period, setPeriod] = React.useState(periods[0]!);
+  const credits = useApiQuery(["credits", orgId], () => wrap(() => client.metering.getCredits(orgId)));
+  const usage = useApiQuery(["credits-usage", orgId, period], () => wrap(() => client.metering.getCreditUsage(orgId, { period })));
+  const wantsNames = (usage.data?.byMember.length ?? 0) > 0 || (credits.data?.recent ?? []).some((e) => e.actor);
+  const members = useApiQuery(qk.members(orgId), () => wrap(async () => (await client.memberships.listMembers(orgId)).members), { enabled: wantsNames });
+  const nameOf = React.useMemo(() => memberNamer(members.data ?? []), [members.data]);
+
+  return (
+    <Card>
+      <CardHeader>
+        <CardTitle className="text-base flex items-center gap-2">
+          <Coins className="h-4 w-4 text-muted-foreground" /> Credits
+        </CardTitle>
+        <CardDescription>
+          Work an app runs in the cloud costs credits. Each month the balance is topped up to your
+          plan&apos;s monthly credits. Work in your browser or in an open document is free.
+        </CardDescription>
+      </CardHeader>
+      <CardContent className="space-y-5">
+        {credits.loading ? (
+          <Skeleton className="h-16 w-full" />
+        ) : credits.error ? (
+          <ErrorBox error={credits.error} />
+        ) : credits.data ? (
+          <div className="flex flex-wrap gap-6">
+            <Metric label="Balance" value={formatCredits(credits.data.balance)} />
+            <Metric label="Held by running jobs" value={formatCredits(credits.data.reserved)} />
+            <Metric label="Monthly credits" value={formatCredits(credits.data.grant.amount)} />
+          </div>
+        ) : null}
+
+        <div className="space-y-3">
+          <div className="flex items-end justify-between gap-3">
+            <div className="text-sm font-medium">
+              Spent in {periodLabel(period)}
+              {usage.data ? <span className="text-muted-foreground"> · {formatCredits(usage.data.total)} credits</span> : null}
+            </div>
+            <div className="w-44">
+              <Select value={period} onValueChange={setPeriod}>
+                <SelectTrigger aria-label="Month"><SelectValue /></SelectTrigger>
+                <SelectContent>
+                  {periods.map((p) => (
+                    <SelectItem key={p} value={p}>{periodLabel(p)}</SelectItem>
+                  ))}
+                </SelectContent>
+              </Select>
+            </div>
+          </div>
+          {usage.loading ? (
+            <Skeleton className="h-24 w-full" />
+          ) : usage.error ? (
+            <ErrorBox error={usage.error} />
+          ) : usage.data && usage.data.byApp.length > 0 ? (
+            <div className="grid gap-4 md:grid-cols-2">
+              <SpendTable title="By app" rows={usage.data.byApp.map((r) => ({ key: r.appId, name: r.appId, credits: r.credits, jobs: r.jobs }))} />
+              {usage.data.byMember.length > 0 ? (
+                <SpendTable title="By member" rows={usage.data.byMember.map((r) => ({ key: r.actor, name: nameOf(r.actor), credits: r.credits, jobs: r.jobs }))} />
+              ) : null}
+            </div>
+          ) : (
+            <EmptyState icon={Coins} title="Nothing spent" description={`No cloud work was charged in ${periodLabel(period)}.`} />
+          )}
+        </div>
+
+        {credits.data && credits.data.recent.length > 0 ? (
+          <div className="space-y-2">
+            <div className="text-sm font-medium">Recent changes</div>
+            <Table>
+              <TableBody>
+                {credits.data.recent.map((e) => (
+                  <TableRow key={e.id}>
+                    <TableCell className="whitespace-nowrap text-xs text-muted-foreground">{new Date(e.createdAt).toLocaleString()}</TableCell>
+                    <TableCell>
+                      <div className="text-sm">{entryLabel(e.kind)}</div>
+                      <div className="text-xs text-muted-foreground">{entryDetail(e, nameOf)}</div>
+                    </TableCell>
+                    <TableCell className="text-right font-mono text-xs">{signedCredits(e.amount)}</TableCell>
+                    <TableCell className="text-right font-mono text-xs text-muted-foreground">{formatCredits(e.balanceAfter)}</TableCell>
+                  </TableRow>
+                ))}
+              </TableBody>
+            </Table>
+          </div>
+        ) : null}
+      </CardContent>
+    </Card>
+  );
+}
+
+function SpendTable({ title, rows }: { title: string; rows: Array<{ key: string; name: string; credits: number; jobs: number }> }) {
+  const bars = shareOfMax(rows);
+  return (
+    <Table>
+      <TableHeader>
+        <TableRow>
+          <TableHead>{title}</TableHead>
+          <TableHead className="w-1/2">Credits</TableHead>
+          <TableHead className="text-right">Jobs</TableHead>
+        </TableRow>
+      </TableHeader>
+      <TableBody>
+        {rows.map((r, i) => (
+          <TableRow key={r.key}>
+            <TableCell className="text-sm">{r.name}</TableCell>
+            <TableCell>
+              <div className="flex items-center gap-2">
+                <div className="h-2 flex-1 rounded-full bg-muted">
+                  <div className="h-2 rounded-full bg-primary" style={{ width: `${bars[i] ?? 0}%` }} />
+                </div>
+                <span className="w-14 text-right font-mono text-xs">{formatCredits(r.credits)}</span>
+              </div>
+            </TableCell>
+            <TableCell className="text-right font-mono text-xs text-muted-foreground">{r.jobs}</TableCell>
+          </TableRow>
+        ))}
+      </TableBody>
+    </Table>
+  );
+}
+
+function ErrorBox({ error }: { error: { code: string; message: string } }) {
+  return (
+    <div className="rounded-md border border-destructive/40 bg-destructive/5 p-4">
+      <div className="font-medium text-destructive">{error.code}</div>
+      <div className="text-sm text-muted-foreground">{error.message}</div>
     </div>
   );
 }
