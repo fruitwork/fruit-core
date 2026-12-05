@@ -10,6 +10,7 @@ import type {
   RecordUsageRequest,
   RecordUsageResponse,
 } from "@fruit/contracts/metering";
+import type { PublicCredits, PublicCreditUsage } from "@fruit/contracts/credits";
 
 import type { RequestOptions, Transport } from "./transport.js";
 
@@ -134,6 +135,19 @@ export class MeteringClient {
         path: `/v1/organizations/${encodeURIComponent(orgId)}/quotas/violations`,
         query: params,
       },
+      opts,
+    );
+  }
+
+  /** GET /v1/organizations/:orgId/credits — balance, monthly grant, held, recent changes (FC8). */
+  getCredits(orgId: string, opts: RequestOptions = {}): Promise<PublicCredits> {
+    return this.transport.request<PublicCredits>({ method: "GET", path: `/v1/organizations/${encodeURIComponent(orgId)}/credits` }, opts);
+  }
+
+  /** GET /v1/organizations/:orgId/credits/usage — a month's charges by app and member (FC8). */
+  getCreditUsage(orgId: string, query: { period?: string } = {}, opts: RequestOptions = {}): Promise<PublicCreditUsage> {
+    return this.transport.request<PublicCreditUsage>(
+      { method: "GET", path: `/v1/organizations/${encodeURIComponent(orgId)}/credits/usage`, query: buildQueryRecord({ period: query.period }) },
       opts,
     );
   }

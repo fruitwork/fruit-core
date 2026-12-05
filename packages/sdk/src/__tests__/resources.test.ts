@@ -386,6 +386,16 @@ describe("MeteringClient", () => {
     expect(calls[0]!.url).toContain("projectId=proj_1");
   });
 
+  it("getCredits and getCreditUsage read the org's credits (FC8)", async () => {
+    const { fetch, calls } = captureFetch(jsonResponse(envelope({ balance: 1 })));
+    expect(await client(fetch).metering.getCredits("org_1")).toEqual({ balance: 1 });
+    expect(calls[0]!.url).toBe("https://api.test/v1/organizations/org_1/credits");
+    const second = captureFetch(jsonResponse(envelope({ period: "2026-12" })));
+    await client(second.fetch).metering.getCreditUsage("org_1", { period: "2026-12" });
+    expect(second.calls[0]!.url).toBe("https://api.test/v1/organizations/org_1/credits/usage?period=2026-12");
+    expect(second.calls[0]!.init.method).toBe("GET");
+  });
+
   it("checkQuota surfaces ValidationError on 422", async () => {
     const { fetch } = captureFetch(errorResponse("validation_failed", 422));
     await expect(

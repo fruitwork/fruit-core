@@ -41,7 +41,7 @@ FC0 `mls_15FQMHZF` · FC1 `mls_4H4KX8BP` · FC2 `mls_8N44PY8T` · FC3 `mls_BE45W
 | FC-7 | FC5 | #13, #14 | done; task not minted (W7) |
 | FC-8 | FC6 | #15 (app tokens) | part 1 merged; the cookie waits on W8; task not minted (W7) |
 | FC-9 | FC7 | #16, #17, #18 (live-session relay) | ✅ done; task not minted (W7) |
-| FC-10 | FC8 | (this PR: credits, part 1) | in progress; task not minted (W7) |
+| FC-10 | FC8 | #19 (credits: ledger, jobs, reads), this PR (Usage page) | in progress; task not minted (W7) |
 
 ## Skill revisions run under (orun skills list, 2026-12-04)
 
