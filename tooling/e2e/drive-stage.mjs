@@ -14,7 +14,7 @@ const arg = (name, fallback) => {
   return i >= 0 ? process.argv[i + 1] : fallback;
 };
 const API = arg("api", "https://fruit-core-api-edge-stage.fruitwork.workers.dev").replace(/\/$/, "");
-const EDITOR = arg("editor", API.replace("api-edge", "editor-web"));
+const EDITOR = arg("editor", API.replace("fruit-core-api-edge", "fruit-pdf-web"));
 const run = Date.now().toString(36);
 const sha = (b) => createHash("sha256").update(b).digest("hex");
 
