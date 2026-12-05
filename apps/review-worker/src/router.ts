@@ -12,7 +12,7 @@ import { fail, invalid, methodNotAllowed, notFound, ok, readJson, unavailable } 
 import { fromPublic, generateRequestId, newUuid, orderedUuid, toPublic } from "./ids.js";
 import { mentionsIn, notify } from "./notify.js";
 import { publicComment, publicRequest, publicThread } from "./public.js";
-import { roomFor } from "./room.js";
+import { roomFor, type RelayAnswer } from "./room.js";
 
 // Review (PW5), behind api-edge (which authenticates and sets the actor headers), under
 // /v1/organizations/{org}/. What a person may do is what the drive says they may do on the
@@ -295,6 +295,49 @@ async function cancelRequest(ctx: Ctx, requestId: Uuid): Promise<Response> {
   return new Response(null, { status: 204 });
 }
 
+/**
+ * FC7, internal (the MCP gateway; the edge does not forward /internal/): relay a tool call to the
+ * caller's own open tab of the document, or list the caller's live sessions on it. Only a person
+ * (not an API key or a guest link) has sessions; they must still be able to read the document, and
+ * to edit it for a tool that changes it. Same-person only: the room never asks anyone else's tab.
+ */
+async function sessionRelay(ctx: Ctx, request: Request, docUuid: Uuid): Promise<Response> {
+  if (ctx.actor.subjectType !== "user") return fail("conflict", "Only a person has live sessions", 409, ctx.requestId, { session: "no_session" });
+  let body: { app?: unknown; tool?: unknown; args?: unknown; readOnly?: unknown; timeoutMs?: unknown };
+  try {
+    body = (await request.json()) as typeof body;
+  } catch {
+    return invalid(ctx.requestId, { body: ["a JSON object"] });
+  }
+  if (typeof body.app !== "string" || typeof body.tool !== "string" || typeof body.args !== "object" || body.args === null || Array.isArray(body.args)) {
+    return invalid(ctx.requestId, { body: ["app, tool and args (an object)"] });
+  }
+  const access = await accessTo(ctx, docUuid);
+  if (!can(access, "files.read")) return notFound(ctx.requestId);
+  if (body.readOnly !== true && !can(access, "files.write")) return fail("forbidden", "You may not change this document", 403, ctx.requestId);
+  const room = roomFor(ctx.env, ctx.orgId, docUuid);
+  if (!room) return unavailable(ctx.requestId);
+  const res = await room.fetch("https://room/relay", {
+    method: "POST",
+    body: JSON.stringify({ personId: ctx.actor.subjectId, app: body.app, tool: body.tool, args: body.args, timeoutMs: body.timeoutMs }),
+  });
+  const answer = (await res.json()) as RelayAnswer;
+  if (answer.ok) return ok({ app: body.app, tool: body.tool, result: answer.result }, ctx.requestId);
+  // Every relay outcome but success is a 409 naming why (details.session): no_session, session_timeout,
+  // session_closed, or the tab's own code. A 404 stays "no such document" for the caller.
+  return fail("conflict", answer.message, 409, ctx.requestId, { session: answer.code });
+}
+
+async function liveSessions(ctx: Ctx, docUuid: Uuid): Promise<Response> {
+  if (ctx.actor.subjectType !== "user") return ok({ sessions: [] }, ctx.requestId);
+  const access = await accessTo(ctx, docUuid);
+  if (!can(access, "files.read")) return notFound(ctx.requestId);
+  const room = roomFor(ctx.env, ctx.orgId, docUuid);
+  if (!room) return unavailable(ctx.requestId);
+  const res = await room.fetch(`https://room/sessions?personId=${encodeURIComponent(ctx.actor.subjectId)}`);
+  return ok((await res.json()) as { sessions: unknown[] }, ctx.requestId);
+}
+
 async function roomTicket(ctx: Ctx, docUuid: Uuid): Promise<Response> {
   const access = await accessTo(ctx, docUuid);
   if (!can(access, "files.read")) return notFound(ctx.requestId);
@@ -380,6 +423,14 @@ export async function route(request: Request, env: Env, now: Date = new Date()):
     const d = fromPublic("doc", sub[1]);
     if (!d) return notFound(requestId);
     handler = method === "POST" ? (c) => roomTicket(c, d) : null;
+  } else if ((sub = rest.match(/^\/internal\/documents\/([^/]+)\/session\/relay$/))) {
+    const d = fromPublic("doc", sub[1]);
+    if (!d) return notFound(requestId);
+    handler = method === "POST" ? (c) => sessionRelay(c, request, d) : null;
+  } else if ((sub = rest.match(/^\/internal\/documents\/([^/]+)\/sessions$/))) {
+    const d = fromPublic("doc", sub[1]);
+    if (!d) return notFound(requestId);
+    handler = method === "GET" ? (c) => liveSessions(c, d) : null;
   } else return notFound(requestId);
   if (!handler) return methodNotAllowed(requestId);
 

@@ -1,4 +1,12 @@
-import { LEASE_TTL_MS, type RoomEvent } from "@fruit/contracts/review";
+import {
+  LEASE_TTL_MS,
+  SESSION_CALL_MAX_TIMEOUT_MS,
+  SESSION_CALL_TIMEOUT_MS,
+  SESSION_MAX_TOOLS,
+  SESSION_RESULT_MAX_BYTES,
+  type LiveSession,
+  type RoomEvent,
+} from "@fruit/contracts/review";
 import { driveFor, DriveError } from "./drive.js";
 import type { Env } from "./env.js";
 
@@ -24,6 +32,12 @@ import type { Env } from "./env.js";
 // longer read the document is disconnected (4003) and loses the lease; whoever lost edit or break
 // rights keeps watching without them. A drive that cannot answer leaves things as they are until
 // the next round.
+//
+// Live sessions (FC7): an app's tab in the room may register the tools it can run here
+// (`session.register {app, tools}`); the registration lives on its socket and dies with it, never
+// in a table. The review worker relays an agent's tool call (POST /relay, internal) to the newest
+// tab of the same person that registered that app and tool, and waits for its `session.result`.
+// Nobody else's tab is ever asked. The room stays awake while a relayed call waits.
 
 export interface Person {
   id: string;
@@ -42,7 +56,24 @@ export interface Where {
 
 export interface Attachment extends Person {
   conn: string;
+  /** The live session this connection registered (FC7), and when. */
+  session?: LiveSession & { at: number };
 }
+
+/** A relayed call waiting for its tab (in memory: it lives as long as the /relay request). */
+interface Pending {
+  conn: string;
+  resolve: (r: RelayAnswer) => void;
+}
+
+export type RelayAnswer =
+  | { ok: true; result: unknown }
+  | { ok: false; status: number; code: string; message: string };
+
+const APP_ID = /^[a-z][a-z0-9-]{1,30}$/;
+const TOOL_NAME = /^[a-z][a-z0-9_]{0,63}$/;
+/** A client message larger than this is ignored (a session.result may be up to SESSION_RESULT_MAX_BYTES). */
+const COMMAND_MAX_BYTES = 2048;
 
 interface Lease {
   conn: string;
@@ -65,6 +96,8 @@ async function sha256Hex(text: string): Promise<string> {
 }
 
 export class DocRoom implements DurableObject {
+  private readonly pending = new Map<string, Pending>();
+
   constructor(
     private readonly state: DurableObjectState,
     private readonly env: Env,
@@ -142,6 +175,14 @@ export class DocRoom implements DurableObject {
     if (request.method === "POST" && url.pathname === "/broadcast") {
       this.broadcast((await request.json()) as RoomEvent);
       return new Response(null, { status: 204 });
+    }
+    if (request.method === "POST" && url.pathname === "/relay") {
+      const body = (await request.json()) as { personId?: string; app?: string; tool?: string; args?: Record<string, unknown>; timeoutMs?: number };
+      const answer = await this.relay(String(body.personId ?? ""), String(body.app ?? ""), String(body.tool ?? ""), body.args ?? {}, body.timeoutMs);
+      return Response.json(answer);
+    }
+    if (request.method === "GET" && url.pathname === "/sessions") {
+      return Response.json({ sessions: this.sessionsOf(url.searchParams.get("personId") ?? "") });
     }
     if (url.pathname === "/connect") {
       if (request.headers.get("upgrade")?.toLowerCase() !== "websocket") return new Response("expected a WebSocket", { status: 426 });
@@ -231,15 +272,75 @@ export class DocRoom implements DurableObject {
     if (leaseLost || changed) this.broadcast(await this.presence());
   }
 
+  /** The live sessions one person has open here, newest first. */
+  sessionsOf(personId: string): LiveSession[] {
+    return this.sockets()
+      .filter(({ who }) => who.id === personId && who.session)
+      .sort((a, b) => b.who.session!.at - a.who.session!.at)
+      .map(({ who }) => ({ app: who.session!.app, tools: who.session!.tools }));
+  }
+
+  /**
+   * Run a tool in this person's newest tab that registered the app and tool (FC7), and wait for
+   * its answer. No such tab is no_session (the gateway may then fall back to the cloud).
+   */
+  async relay(personId: string, app: string, tool: string, args: Record<string, unknown>, timeoutMs?: number): Promise<RelayAnswer> {
+    const target = this.sockets()
+      .filter(({ who }) => who.id === personId && who.session?.app === app && who.session.tools.includes(tool))
+      .sort((a, b) => b.who.session!.at - a.who.session!.at)[0];
+    if (!personId || !target) return { ok: false, status: 404, code: "no_session", message: `No open ${app} tab of yours has this document with ${tool}` };
+    const wait = Math.min(Math.max(Number(timeoutMs) || SESSION_CALL_TIMEOUT_MS, 1000), SESSION_CALL_MAX_TIMEOUT_MS);
+    const callId = crypto.randomUUID();
+    const answer = new Promise<RelayAnswer>((resolve) => {
+      this.pending.set(callId, { conn: target.who.conn, resolve });
+      setTimeout(() => {
+        if (this.pending.delete(callId)) resolve({ ok: false, status: 504, code: "session_timeout", message: `The tab did not answer within ${Math.round(wait / 1000)} s` });
+      }, wait);
+    });
+    this.send(target.ws, { type: "session.call", callId, app, tool, args, timeoutMs: wait });
+    return answer;
+  }
+
+  /** A tab answers a relayed call; only the connection that was asked can answer it. */
+  private answer(who: Attachment, cmd: { callId?: unknown; ok?: unknown; result?: unknown; error?: unknown }) {
+    if (typeof cmd.callId !== "string") return;
+    const p = this.pending.get(cmd.callId);
+    if (!p || p.conn !== who.conn) return;
+    this.pending.delete(cmd.callId);
+    if (cmd.ok === true) return p.resolve({ ok: true, result: cmd.result ?? null });
+    const e = (cmd.error ?? {}) as { code?: unknown; message?: unknown };
+    p.resolve({
+      ok: false,
+      status: 422,
+      code: typeof e.code === "string" && /^[a-z_]{1,40}$/.test(e.code) ? e.code : "tool_failed",
+      message: typeof e.message === "string" ? e.message.slice(0, 500) : "The tab could not run the tool",
+    });
+  }
+
+  /** A tab offers its session tools (FC7), replacing what it offered before. */
+  private register(ws: WebSocket, who: Attachment, cmd: { app?: unknown; tools?: unknown }) {
+    const tools = Array.isArray(cmd.tools) ? cmd.tools : null;
+    if (typeof cmd.app !== "string" || !APP_ID.test(cmd.app) || !tools || tools.length > SESSION_MAX_TOOLS || tools.some((t) => typeof t !== "string" || !TOOL_NAME.test(t))) return;
+    const session = { app: cmd.app, tools: [...new Set(tools as string[])], at: Date.now() };
+    ws.serializeAttachment({ ...who, session });
+    this.send(ws, { type: "session.registered", app: session.app, tools: session.tools.length });
+  }
+
   async webSocketMessage(ws: WebSocket, message: string | ArrayBuffer): Promise<void> {
     const who = ws.deserializeAttachment() as Attachment | null;
-    if (!who || typeof message !== "string" || message.length > 2048) return;
-    let cmd: { type?: string; version?: number };
+    if (!who || typeof message !== "string") return;
+    // A tool's answer may be large; anything else stays small.
+    const isResult = message.length <= SESSION_RESULT_MAX_BYTES && message.startsWith('{"type":"session.result"');
+    if (!isResult && message.length > Math.max(COMMAND_MAX_BYTES, 64 * SESSION_MAX_TOOLS)) return;
+    let cmd: { type?: string; version?: number } & Record<string, unknown>;
     try {
-      cmd = JSON.parse(message) as { type?: string; version?: number };
+      cmd = JSON.parse(message) as typeof cmd;
     } catch {
       return;
     }
+    if (cmd.type === "session.result") return this.answer(who, cmd as Parameters<DocRoom["answer"]>[1]);
+    if (cmd.type === "session.register") return this.register(ws, who, cmd as Parameters<DocRoom["register"]>[2]);
+    if (message.length > COMMAND_MAX_BYTES) return;
     const now = Date.now();
     const current = await this.lease();
     switch (cmd.type) {
@@ -284,6 +385,13 @@ export class DocRoom implements DurableObject {
 
   async webSocketClose(ws: WebSocket): Promise<void> {
     const who = ws.deserializeAttachment() as Attachment | null;
+    // A tab that leaves cannot answer: its waiting calls end now.
+    for (const [callId, p] of this.pending) {
+      if (who && p.conn === who.conn) {
+        this.pending.delete(callId);
+        p.resolve({ ok: false, status: 410, code: "session_closed", message: "The tab closed before it answered" });
+      }
+    }
     try {
       ws.close(1000, "bye");
     } catch {

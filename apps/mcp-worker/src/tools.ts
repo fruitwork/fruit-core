@@ -1,4 +1,5 @@
-import { APP_TOOL_OPERATION, searchToolEntries, type ToolEntry } from "@fruit/contracts/tools";
+import { APP_TOOL_OPERATION, searchToolEntries, validateToolArgs, type ToolEntry } from "@fruit/contracts/tools";
+import { SESSION_CALL_MAX_TIMEOUT_MS, SESSION_CALL_TIMEOUT_MS } from "@fruit/contracts/review";
 import type { Principal } from "./auth.js";
 import { PlatformError, type Platform } from "./platform.js";
 
@@ -281,7 +282,7 @@ export const TOOLS: Tool[] = [
     name: "tool_call",
     title: "Run an app tool",
     description:
-      "Run one app tool from tool_search on a stored document, with arguments matching its inputSchema (the document is set for you). Name the app when two apps have a tool of that name. A tool that changes the document saves a new version (the old one is kept), or a new document with output \"document\"; a read-only tool returns its result. Waits up to 20 seconds; a longer run returns the job, to poll with job_status.",
+      "Run one app tool from tool_search on a stored document, with arguments matching its inputSchema (the document is set for you). Name the app when two apps have a tool of that name. Where it runs: target \"session\" runs it in the person's own open editor tab for this document (the change appears there, with undo); \"cloud\" runs it as a job; \"auto\" (the default) uses the open tab when there is one and the cloud otherwise. In the cloud, a tool that changes the document saves a new version (the old one is kept), or a new document with output \"document\"; a read-only tool returns its result. Waits up to 20 seconds (30 in a tab); a longer cloud run returns the job, to poll with job_status.",
     inputSchema: object(
       {
         documentId: { type: "string", pattern: "^doc_[0-9a-f]{32}$" },
@@ -289,6 +290,7 @@ export const TOOLS: Tool[] = [
         app: { type: "string", maxLength: 31, description: "The tool's app from tool_search (needed only when the name is in more than one app)." },
         arguments: { type: "object", description: "The tool's arguments, matching its inputSchema." },
         output: { type: "string", enum: ["version", "document"] },
+        target: { type: "string", enum: ["auto", "session", "cloud"], description: "Where to run it (default auto: the person's open tab if any, else the cloud)." },
         // Pagewell's names, still accepted.
         tool: { type: "string", maxLength: 64, description: "Same as name." },
         args: { type: "object", description: "Same as arguments." },
@@ -310,10 +312,39 @@ export const TOOLS: Tool[] = [
       if (typeof toolArgs !== "object" || toolArgs === null || Array.isArray(toolArgs) || JSON.stringify(toolArgs).length > 30_000) throw new ToolInputError("arguments must be an object (at most 30 KB)");
       const output = args.output === undefined ? undefined : oneOf(args, "output", ["version", "document"] as const);
       if (output && tool.readOnly) throw new ToolInputError(`${tool.name} only reads; output does not apply`);
-      // FC5 runs app tools in the cloud (jobs → the app's runner); the live-session relay is FC7.
-      if (!tool.executors.includes("cloud")) {
-        throw new PlatformError(409, "session_required", `${tool.app}'s ${tool.name} runs only in the person's open editor, which this gateway cannot reach yet`);
+      // The arguments must fit the tool's schema before anything runs it (FC7).
+      const problems = validateToolArgs(tool.inputSchema, toolArgs);
+      if (problems.length) throw new ToolInputError(`arguments do not fit ${tool.name}'s inputSchema: ${problems.map((p) => `${p.path} ${p.message}`).join("; ")}`);
+      const target = args.target === undefined ? "auto" : oneOf(args, "target", ["auto", "session", "cloud"] as const);
+      const inSession = tool.executors.includes("session");
+      const inCloud = tool.executors.includes("cloud");
+      if (target === "session" && !inSession) throw new ToolInputError(`${tool.app}'s ${tool.name} does not run in an editor tab; use target "cloud"`);
+      if (target === "cloud" && !inCloud) throw new ToolInputError(`${tool.app}'s ${tool.name} runs only in the person's open editor; use target "session"`);
+      if (output && target !== "cloud" && inSession && !inCloud) throw new ToolInputError("output applies to cloud runs only");
+      // FC7: the person's own open tab (the live-session relay), unless the cloud was asked for.
+      if (inSession && target !== "cloud" && !(target === "auto" && output)) {
+        try {
+          const relayed = await ctx.platform.json<{ result: unknown }>("review", "POST", `/internal/documents/${documentId}/session/relay`, {
+            app: tool.app,
+            tool: tool.name,
+            args: toolArgs,
+            readOnly: tool.readOnly,
+            // A writing tool may ask the person first (a confirm card in the tab): give it the most time.
+            timeoutMs: tool.readOnly ? SESSION_CALL_TIMEOUT_MS : SESSION_CALL_MAX_TIMEOUT_MS,
+          });
+          return { app: tool.app, tool: tool.name, executor: "session", result: clipResult(relayed.result) };
+        } catch (e) {
+          const session = e instanceof PlatformError ? (e.details.session as string | undefined) : undefined;
+          // No tab open: auto falls back to the cloud; anything else (the tab failed, timed out or
+          // closed) is the answer, since the tab may already have changed the document.
+          if (!(session === "no_session" && target === "auto" && inCloud)) {
+            if (session === "no_session") throw new PlatformError(409, "session_required", `Open this document in ${tool.app} first: ${tool.name} runs in your open editor tab`);
+            if (session) throw new PlatformError(409, session, e instanceof Error ? e.message : "The tab could not run the tool");
+            throw e;
+          }
+        }
       }
+      if (!inCloud) throw new PlatformError(409, "session_required", `Open this document in ${tool.app} first: ${tool.name} runs in your open editor tab`);
       const created = await ctx.platform.json<{ job: { id: string } & Record<string, unknown> }>("jobs", "POST", "/jobs", {
         app: tool.app,
         operation: APP_TOOL_OPERATION,
@@ -327,9 +358,9 @@ export const TOOLS: Tool[] = [
         await new Promise((r) => setTimeout(r, TOOL_WAIT_MS));
         job = (await ctx.platform.json<{ job: Record<string, unknown> }>("jobs", "GET", `/jobs/${created.job.id}`)).job;
       }
-      if (job.status !== "succeeded" || !tool.readOnly) return { app: tool.app, tool: tool.name, job };
+      if (job.status !== "succeeded" || !tool.readOnly) return { app: tool.app, tool: tool.name, executor: "cloud", job };
       const result = await ctx.platform.json<unknown>("jobs", "GET", `/jobs/${created.job.id}/files/result.json`);
-      return { app: tool.app, tool: tool.name, job, result: clipResult(result) };
+      return { app: tool.app, tool: tool.name, executor: "cloud", job, result: clipResult(result) };
     },
   },
   {

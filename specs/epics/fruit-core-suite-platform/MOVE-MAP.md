@@ -359,7 +359,7 @@ Rename rules (applied by script, then reviewed): `pagewell-web-bridge` → `frui
 | `apps/mcp-worker/src/record.ts` | core | = | — | FC1 | verified | becomes the multi-app gateway in FC5 |
 | `apps/mcp-worker/src/router.ts` | core | = | — | FC1 | verified | becomes the multi-app gateway in FC5 |
 | `apps/mcp-worker/src/settings.ts` | core | = | — | FC1 | verified | becomes the multi-app gateway in FC5 |
-| `apps/mcp-worker/src/tools.ts` | core | = | — | FC1 | verified | becomes the multi-app gateway in FC5 |
+| `apps/mcp-worker/src/tools.ts` | core | = | — | FC1 | verified | multi-app gateway in FC5; FC7: tool_call target auto/session/cloud, arguments validated in core |
 | `apps/mcp-worker/tsconfig.json` | core | = | — | FC1 | verified | becomes the multi-app gateway in FC5 |
 | `apps/mcp-worker/wiring.fixture.json` | core | = | — | FC1 | verified | becomes the multi-app gateway in FC5 |
 | `apps/mcp-worker/wrangler.template.jsonc` | core | = | — | FC1 | verified | becomes the multi-app gateway in FC5 |
@@ -533,8 +533,8 @@ Rename rules (applied by script, then reviewed): `pagewell-web-bridge` → `frui
 | `apps/review-worker/src/index.ts` | core | = | — | FC1 | verified | + live-session relay in FC7 |
 | `apps/review-worker/src/notify.ts` | core | = | — | FC1 | verified | + live-session relay in FC7 |
 | `apps/review-worker/src/public.ts` | core | = | — | FC1 | verified | + live-session relay in FC7 |
-| `apps/review-worker/src/room.ts` | core | = | — | FC1 | verified | + live-session relay in FC7 |
-| `apps/review-worker/src/router.ts` | core | = | — | FC1 | verified | + live-session relay in FC7 |
+| `apps/review-worker/src/room.ts` | core | = | — | FC1 | verified | FC7: the DocRoom relays tool calls to a registered tab (session.register/call/result) |
+| `apps/review-worker/src/router.ts` | core | = | — | FC1 | verified | FC7: internal session relay and live-sessions routes |
 | `apps/review-worker/tsconfig.json` | core | = | — | FC1 | verified | + live-session relay in FC7 |
 | `apps/review-worker/wiring.fixture.json` | core | = | — | FC1 | verified | + live-session relay in FC7 |
 | `apps/review-worker/wrangler.template.jsonc` | core | = | — | FC1 | verified | + live-session relay in FC7 |
@@ -951,7 +951,7 @@ Rename rules (applied by script, then reviewed): `pagewell-web-bridge` → `frui
 | `packages/contracts/src/notifications.ts` | core | = | — | FC1 | verified | contracts + sdk published as tarballs in FC2 |
 | `packages/contracts/src/policy.ts` | core | = | — | FC1 | verified | contracts + sdk published as tarballs in FC2 |
 | `packages/contracts/src/projects.ts` | core | = | — | FC1 | verified | contracts + sdk published as tarballs in FC2 |
-| `packages/contracts/src/review.ts` | core | = | — | FC1 | verified | contracts + sdk published as tarballs in FC2 |
+| `packages/contracts/src/review.ts` | core | = | — | FC1 | verified | contracts + sdk published as tarballs in FC2; FC7: session.* room events and commands (0.5.0) |
 | `packages/contracts/src/security-events.ts` | core | = | — | FC1 | verified | contracts + sdk published as tarballs in FC2 |
 | `packages/contracts/src/service-principal.ts` | core | = | — | FC1 | verified | contracts + sdk published as tarballs in FC2 |
 | `packages/contracts/src/sharing.ts` | core | = | — | FC1 | verified | contracts + sdk published as tarballs in FC2 |

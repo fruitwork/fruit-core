@@ -470,3 +470,125 @@ describe("app tools through the registry (FC5)", () => {
     expect(jobs.created[0]!.path).toBe(`/v1/organizations/${toPublic("org", ORG_B)}/jobs`);
   });
 });
+
+describe("the live-session relay (FC7)", () => {
+  beforeEach(() => resetCatalogCaches());
+
+  /** Alice opens the document in a tab that registers the sample's tools and answers each call with `reply`. */
+  async function aliceTab(w: McpWorld, doc: string, reply: (call: Json) => Json, tools = ["sample_stamp", "sample_byte_count"]) {
+    const t = await w.review.request("POST", `${A}/documents/${doc}/room/ticket`, { user: ALICE, email: "alice@example.com" });
+    const docUuid = (await import("@review-worker/ids")).fromPublic("doc", doc)!;
+    const tab = (await w.review.connect(ORG_A, docUuid, ((await t.json()) as Json).data.ticket))!;
+    const { room } = w.review.room(ORG_A, docUuid);
+    await room.webSocketMessage(tab.socket as unknown as WebSocket, JSON.stringify({ type: "session.register", app: "sample", tools }));
+    const calls: Json[] = [];
+    const timer = setInterval(() => {
+      for (const e of tab.socket.sent.filter((x) => x.type === "session.call" && !calls.includes(x))) {
+        calls.push(e);
+        void room.webSocketMessage(tab.socket as unknown as WebSocket, JSON.stringify({ type: "session.result", callId: e.callId, ...reply(e) }));
+      }
+    }, 5);
+    return { calls, stop: () => clearInterval(timer), tab, room };
+  }
+  const both = { tools: { catalog: "https://x-{env}.dev/tools.json", executors: ["cloud", "session"] } };
+  const sessionOnly = { tools: { catalog: "https://x-{env}.dev/tools.json", executors: ["session"] }, jobs: undefined, bindings: {} };
+
+  it("target session runs the tool in the person's own open tab, with its arguments, and returns the tab's answer", async () => {
+    const w = setup();
+    const jobs = fakeJobs(["RUNNER_SAMPLE"]);
+    w.env.JOBS_WORKER = jobs.fetcher;
+    await registerSample(w, { manifest: both });
+    const doc = await upload(w, "Draft.pdf", 1);
+    expect((await w.call(OAUTH_ALICE, "tool_search", { app: "sample" })).structuredContent.tools[0].executors).toEqual(["cloud", "session"]);
+    const tab = await aliceTab(w, doc, (c) => ({ ok: true, result: { stamped: c.args, undo: true } }));
+    try {
+      const r = (await w.call(OAUTH_ALICE, "tool_call", { documentId: doc, name: "sample_stamp", arguments: { text: "hi" }, target: "session" })).structuredContent;
+      expect(r).toEqual({ app: "sample", tool: "sample_stamp", executor: "session", result: { stamped: { text: "hi" }, undo: true } });
+      expect(tab.calls).toHaveLength(1);
+      expect(tab.calls[0]).toMatchObject({ app: "sample", tool: "sample_stamp", args: { text: "hi" } });
+      // auto prefers the open tab.
+      const auto = (await w.call(OAUTH_ALICE, "tool_call", { documentId: doc, name: "sample_byte_count" })).structuredContent;
+      expect(auto.executor).toBe("session");
+      expect(jobs.created).toHaveLength(0);
+      // cloud skips it.
+      expect((await w.call(OAUTH_ALICE, "tool_call", { documentId: doc, name: "sample_byte_count", target: "cloud" })).structuredContent.executor).toBe("cloud");
+      expect(jobs.created).toHaveLength(1);
+    } finally {
+      tab.stop();
+    }
+  });
+
+  it("with no tab open, auto runs in the cloud and session says to open the document", async () => {
+    const w = setup();
+    const jobs = fakeJobs(["RUNNER_SAMPLE"]);
+    w.env.JOBS_WORKER = jobs.fetcher;
+    await registerSample(w, { manifest: both });
+    const doc = await upload(w, "Draft.pdf", 1);
+    const auto = (await w.call(OAUTH_ALICE, "tool_call", { documentId: doc, name: "sample_byte_count" })).structuredContent;
+    expect(auto).toMatchObject({ executor: "cloud", result: { bytes: 42 } });
+    const session = (await w.call(OAUTH_ALICE, "tool_call", { documentId: doc, name: "sample_byte_count", target: "session" })).structuredContent;
+    expect(session.error.code).toBe("session_required");
+    // An API key's principal is not a person: no sessions, so auto is the cloud.
+    expect((await w.call(KEY_A, "tool_call", { documentId: doc, name: "sample_byte_count" })).structuredContent.executor).toBe("cloud");
+  });
+
+  it("never reaches someone else's tab", async () => {
+    const w = setup();
+    w.env.JOBS_WORKER = fakeJobs([]).fetcher;
+    await registerSample(w, { manifest: sessionOnly });
+    const doc = await upload(w, "Draft.pdf", 1);
+    const tab = await aliceTab(w, doc, () => ({ ok: true, result: 1 }));
+    try {
+      // The API key's principal (another subject in the same org) finds no session of its own.
+      expect((await w.call(KEY_A, "tool_call", { documentId: doc, name: "sample_byte_count" })).structuredContent.error.code).toBe("session_required");
+      expect(tab.calls).toHaveLength(0);
+    } finally {
+      tab.stop();
+    }
+  });
+
+  it("checks the arguments against the tool's schema before anything runs", async () => {
+    const w = setup();
+    const jobs = fakeJobs(["RUNNER_SAMPLE"]);
+    w.env.JOBS_WORKER = jobs.fetcher;
+    await registerSample(w, { manifest: both });
+    const doc = await upload(w, "Draft.pdf", 1);
+    const tab = await aliceTab(w, doc, () => ({ ok: true, result: 1 }));
+    try {
+      for (const bad of [{}, { text: 7 }]) {
+        const r = (await w.call(OAUTH_ALICE, "tool_call", { documentId: doc, name: "sample_stamp", arguments: bad })).structuredContent;
+        expect(r.error.code).toBe("invalid_arguments");
+      }
+      expect(tab.calls).toHaveLength(0);
+      expect(jobs.created).toHaveLength(0);
+    } finally {
+      tab.stop();
+    }
+  });
+
+  it("a tab's refusal or failure is the answer: auto does not run it again in the cloud", async () => {
+    const w = setup();
+    const jobs = fakeJobs(["RUNNER_SAMPLE"]);
+    w.env.JOBS_WORKER = jobs.fetcher;
+    await registerSample(w, { manifest: both });
+    const doc = await upload(w, "Draft.pdf", 1);
+    const tab = await aliceTab(w, doc, () => ({ ok: false, error: { code: "declined", message: "Alice said no" } }));
+    try {
+      const r = (await w.call(OAUTH_ALICE, "tool_call", { documentId: doc, name: "sample_stamp", arguments: { text: "x" } })).structuredContent;
+      expect(r.error.code).toBe("declined");
+      expect(jobs.created).toHaveLength(0);
+    } finally {
+      tab.stop();
+    }
+  });
+
+  it("target cloud or session must be one the tool has", async () => {
+    const w = setup();
+    w.env.JOBS_WORKER = fakeJobs(["RUNNER_SAMPLE"]).fetcher;
+    await registerSample(w);
+    const doc = await upload(w, "Draft.pdf", 1);
+    const code = async (target: string) => (await w.call(OAUTH_ALICE, "tool_call", { documentId: doc, name: "sample_byte_count", target })).structuredContent.error?.code;
+    expect(await code("session")).toBe("invalid_arguments");
+    expect(await code("anywhere")).toBe("invalid_arguments");
+  });
+});

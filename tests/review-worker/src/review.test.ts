@@ -354,3 +354,120 @@ describe("isolation", () => {
     expect(JSON.stringify(["review_threads", "review_comments", "review_requests"].map((x) => w.files.db.prepare(`SELECT * FROM ${x} ORDER BY 1`).all()))).toBe(before);
   });
 });
+
+// eslint-disable-next-line @typescript-eslint/no-explicit-any
+const body = async (r: Response) => (await r.json()) as any;
+
+describe("live sessions in the DocRoom (FC7)", () => {
+  async function inRoom(w: ReviewWorld, doc: string, user: string, email: string) {
+    const r = await w.request("POST", `${A}/documents/${doc}/room/ticket`, { user, email });
+    const docUuid = (await import("@review-worker/ids")).fromPublic("doc", doc)!;
+    return (await w.connect(ORG_A, docUuid, (await body(r)).data.ticket))!;
+  }
+  const say = (w: ReviewWorld, doc: string, s: { socket: unknown }, msg: unknown) =>
+    import("@review-worker/ids").then(({ fromPublic }) => w.room(ORG_A, fromPublic("doc", doc)!).room.webSocketMessage(s.socket as WebSocket, JSON.stringify(msg)));
+  const relay = (w: ReviewWorld, doc: string, user: string, body: Record<string, unknown>) =>
+    w.request("POST", `${A}/internal/documents/${doc}/session/relay`, { user, email: AE, json: { app: "sample", tool: "sample_stamp", args: { text: "hi" }, readOnly: false, ...body } });
+  /** Answer the next session.call on a socket, once it arrives. */
+  function answerNext(w: ReviewWorld, doc: string, s: { socket: { sent: Array<Record<string, unknown>> } }, reply: (call: Record<string, unknown>) => Record<string, unknown>) {
+    const seen = s.socket.sent.length;
+    const timer = setInterval(() => {
+      const call = s.socket.sent.slice(seen).find((e) => e.type === "session.call");
+      if (!call) return;
+      clearInterval(timer);
+      void say(w, doc, s, { type: "session.result", callId: call.callId, ...reply(call) });
+    }, 5);
+  }
+
+  it("a tab registers its tools; the relay runs a tool in that person's newest tab and returns its answer", async () => {
+    const w = setup();
+    const doc = await upload(w);
+    const older = await inRoom(w, doc.id, ALICE, AE);
+    const newer = await inRoom(w, doc.id, ALICE, AE);
+    await say(w, doc.id, older, { type: "session.register", app: "sample", tools: ["sample_stamp", "sample_byte_count"] });
+    expect(older.socket.last("session.registered")).toEqual({ type: "session.registered", app: "sample", tools: 2 });
+    await new Promise((r) => setTimeout(r, 5));
+    await say(w, doc.id, newer, { type: "session.register", app: "sample", tools: ["sample_stamp"] });
+    const listed = await w.request("GET", `${A}/internal/documents/${doc.id}/sessions`, { user: ALICE, email: AE });
+    expect((await body(listed)).data.sessions).toEqual([{ app: "sample", tools: ["sample_stamp"] }, { app: "sample", tools: ["sample_stamp", "sample_byte_count"] }]);
+
+    answerNext(w, doc.id, newer, (call) => ({ ok: true, result: { stamped: call.args } }));
+    const r = await relay(w, doc.id, ALICE, {});
+    expect(r.status).toBe(200);
+    expect((await body(r)).data).toEqual({ app: "sample", tool: "sample_stamp", result: { stamped: { text: "hi" } } });
+    expect(older.socket.sent.some((e) => e.type === "session.call")).toBe(false);
+    // The tab is told how long the relay waits (default 30 s).
+    expect(newer.socket.sent.find((e) => e.type === "session.call")?.timeoutMs).toBe(30_000);
+    // Only the older tab offers sample_byte_count.
+    answerNext(w, doc.id, older, () => ({ ok: true, result: { bytes: 3 } }));
+    expect((await body(await relay(w, doc.id, ALICE, { tool: "sample_byte_count", readOnly: true }))).data.result).toEqual({ bytes: 3 });
+  });
+
+  it("asks nobody else's tab; with no tab of yours it is no_session", async () => {
+    const w = setup();
+    const doc = await upload(w);
+    w.files.directory.add("usr_eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee", ORG_A, "builder");
+    const theirs = await inRoom(w, doc.id, "usr_eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee", "builder@example.com");
+    await say(w, doc.id, theirs, { type: "session.register", app: "sample", tools: ["sample_stamp"] });
+    const r = await relay(w, doc.id, ALICE, {});
+    expect(r.status).toBe(409);
+    expect((await body(r)).error.details).toEqual({ session: "no_session" });
+    expect(theirs.socket.sent.some((e) => e.type === "session.call")).toBe(false);
+    // Another app or a tool it did not register is no_session too.
+    const mine = await inRoom(w, doc.id, ALICE, AE);
+    await say(w, doc.id, mine, { type: "session.register", app: "sample", tools: ["sample_byte_count"] });
+    expect((await body(await relay(w, doc.id, ALICE, {}))).error.details.session).toBe("no_session");
+    expect((await body(await relay(w, doc.id, ALICE, { app: "pdf", tool: "sample_byte_count", readOnly: true }))).error.details.session).toBe("no_session");
+  });
+
+  it("passes on the tab's failure, ends when the tab closes, and times out", async () => {
+    const w = setup();
+    const doc = await upload(w);
+    const tab = await inRoom(w, doc.id, ALICE, AE);
+    await say(w, doc.id, tab, { type: "session.register", app: "sample", tools: ["sample_stamp"] });
+    answerNext(w, doc.id, tab, () => ({ ok: false, error: { code: "declined", message: "The person said no" } }));
+    const declined = await json(await relay(w, doc.id, ALICE, {}));
+    expect(declined.error).toMatchObject({ code: "conflict", message: "The person said no", details: { session: "declined" } });
+
+    const docUuid = (await import("@review-worker/ids")).fromPublic("doc", doc.id)!;
+    const pending = relay(w, doc.id, ALICE, {});
+    await new Promise((r) => setTimeout(r, 20));
+    await w.room(ORG_A, docUuid).room.webSocketClose(tab.socket as unknown as WebSocket);
+    tab.socket.closed = true;
+    expect((await body(await pending)).error.details.session).toBe("session_closed");
+
+    const slow = await inRoom(w, doc.id, ALICE, AE);
+    await say(w, doc.id, slow, { type: "session.register", app: "sample", tools: ["sample_stamp"] });
+    const t0 = Date.now();
+    expect((await body(await relay(w, doc.id, ALICE, { timeoutMs: 1000 }))).error.details.session).toBe("session_timeout");
+    expect(Date.now() - t0).toBeGreaterThanOrEqual(900);
+    // A late answer is ignored; so is one from a connection that was not asked.
+    await say(w, doc.id, slow, { type: "session.result", callId: "nope", ok: true, result: 1 });
+  });
+
+  it("a viewer may run only read-only tools; strangers and malformed bodies get nothing", async () => {
+    const w = setup();
+    const doc = await upload(w);
+    const vera = await inRoom(w, doc.id, VERA, "vera@example.com");
+    await say(w, doc.id, vera, { type: "session.register", app: "sample", tools: ["sample_stamp", "sample_byte_count"] });
+    const write = await w.request("POST", `${A}/internal/documents/${doc.id}/session/relay`, { user: VERA, json: { app: "sample", tool: "sample_stamp", args: {}, readOnly: false } });
+    expect(write.status).toBe(403);
+    answerNext(w, doc.id, vera, () => ({ ok: true, result: { bytes: 1 } }));
+    const read = await w.request("POST", `${A}/internal/documents/${doc.id}/session/relay`, { user: VERA, json: { app: "sample", tool: "sample_byte_count", args: {}, readOnly: true } });
+    expect(read.status).toBe(200);
+    expect((await w.request("POST", `${A}/internal/documents/${doc.id}/session/relay`, { user: BOB, json: { app: "sample", tool: "x", args: {}, readOnly: true } })).status).toBe(404);
+    expect((await w.request("POST", `${A}/internal/documents/${doc.id}/session/relay`, { user: ALICE, json: { app: "sample", tool: "x", args: [] } })).status).toBe(422);
+    expect((await w.request("GET", `${A}/internal/documents/${doc.id}/sessions`, { user: BOB })).status).toBe(404);
+  });
+
+  it("ignores a malformed registration", async () => {
+    const w = setup();
+    const doc = await upload(w);
+    const tab = await inRoom(w, doc.id, ALICE, AE);
+    for (const bad of [{ app: "Sample", tools: [] }, { app: "sample", tools: ["Bad Name"] }, { app: "sample", tools: "sample_stamp" }, { app: "sample", tools: Array.from({ length: 501 }, (_, i) => `t${i}`) }]) {
+      await say(w, doc.id, tab, { type: "session.register", ...bad });
+    }
+    expect(tab.socket.last("session.registered")).toBeUndefined();
+    expect((await body(await w.request("GET", `${A}/internal/documents/${doc.id}/sessions`, { user: ALICE }))).data.sessions).toEqual([]);
+  });
+});

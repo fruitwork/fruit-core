@@ -141,7 +141,7 @@ check("its nav page is templated", listed.routes.pages[0]?.url === sample.routes
 check("it opens .txt from the drive", listed.fileTypes.some((ft) => ft.opens && ft.extensions.includes("txt")));
 const one = await read(await call(null, "GET", "/v1/apps/sample"));
 check("GET /v1/apps/sample returns its manifest", one?.data?.app?.manifest?.id === "sample");
-check("the sample offers its tools in the cloud", JSON.stringify(listed.executors) === JSON.stringify(["cloud"]), JSON.stringify(listed.executors));
+check("the sample offers its tools in the cloud and in a session (FC7)", JSON.stringify(listed.executors) === JSON.stringify(["cloud", "session"]), JSON.stringify(listed.executors));
 check("an unknown app is 404", (await call(null, "GET", "/v1/apps/no-such-app")).status === 404);
 
 // ── Per-org enablement ──────────────────────────────────────
