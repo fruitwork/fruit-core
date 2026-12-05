@@ -60,7 +60,7 @@ spec:
 
     # The landing page names this environment's editor, and the health route answers. Bodies are
     # buffered and matched with here-strings; the first fetch retries a fresh workers.dev 404.
-    smokeCommand: "page=$(curl -sfL --retry 6 --retry-all-errors --retry-delay 5 \"${DEPLOYED_URL}/\") && grep -q '<title>Fruit.work' <<< \"${page}\" && grep -q 'fruit-core-editor-web-' <<< \"${page}\" && health=$(curl -sf \"${DEPLOYED_URL}/health\") && grep -q '\"ok\":true' <<< \"${health}\" && pricing=$(curl -sfL \"${DEPLOYED_URL}/pricing/\") && grep -q 'questions a day' <<< \"${pricing}\""
+    smokeCommand: "page=$(curl -sfL --retry 6 --retry-all-errors --retry-delay 5 \"${DEPLOYED_URL}/\") && grep -q '<title>Fruit.work' <<< \"${page}\" && grep -q 'fruit-pdf-web-' <<< \"${page}\" && health=$(curl -sf \"${DEPLOYED_URL}/health\") && grep -q '\"ok\":true' <<< \"${health}\" && pricing=$(curl -sfL \"${DEPLOYED_URL}/pricing/\") && grep -q 'questions a day' <<< \"${pricing}\""
   labels:
     team: platform
     layer: delivery

@@ -104,7 +104,7 @@ const session = init.headers.get("mcp-session-id");
 check("a session id comes back", Boolean(session));
 const list = await mcp(key.secret, "tools/list", {}, { "mcp-session-id": session });
 // Named, not counted: a new tool should fail this until the list here says it is meant (PW-117).
-const TOOLS = ["comment_add", "comment_list", "doc_ask", "doc_get", "doc_share", "doc_versions", "drive_list", "drive_search", "job_status", "pdf_run", "sign_request", "tool_call", "tool_search"];
+const TOOLS = ["comment_add", "comment_list", "doc_ask", "doc_get", "doc_share", "doc_versions", "drive_list", "drive_search", "job_status", "tool_call", "tool_search"];
 const listed = (list.body?.result?.tools ?? []).map((t) => t.name).sort();
 check(`tools/list: the ${TOOLS.length} tools`, JSON.stringify(listed) === JSON.stringify(TOOLS), listed.join(" "));
 const found = await tool(key.secret, "drive_search", { query: "acme" });
@@ -129,16 +129,14 @@ check("the owner approves", (await call(owner.token, "POST", approvalPath(ask.st
 const shared = await tool(key.secret, "doc_share", { ...shareArgs, confirmation: ask.structuredContent.error.confirmation });
 check("doc_share goes ahead with the confirmation", shared?.structuredContent?.shared === true);
 check("the confirmation is single-use", (await tool(key.secret, "doc_share", { documentId: invoice.id, email: `pw-mcp-rahul-${run}@example.com`, role: "viewer", confirmation: ask.structuredContent.error.confirmation }))?.structuredContent?.error?.code === "confirmation_invalid");
-check("sign_request is refused for an API key", (await tool(key.secret, "sign_request", { documentId: invoice.id, signers: [{ name: "X", email: "x@example.com" }] }))?.structuredContent?.error?.code === "person_required");
-const job = await tool(key.secret, "pdf_run", { operation: "extract", documentIds: [invoice.id], options: { pages: [2, 3] } });
-check("pdf_run queues the job", job?.structuredContent?.job?.status === "queued", JSON.stringify(job?.structuredContent ?? {}));
-// The pdf-runner runs it (PW-61): follow it with job_status until it ends.
-let jobEnd = job?.structuredContent?.job;
-for (let i = 0; jobEnd?.id && i < 60 && !["succeeded", "failed", "canceled"].includes(jobEnd.status); i++) {
-  await new Promise((r) => setTimeout(r, 3000));
-  jobEnd = (await tool(key.secret, "job_status", { jobId: jobEnd.id }))?.structuredContent?.job ?? jobEnd;
-}
-check("job_status follows pdf_run to succeeded", jobEnd?.status === "succeeded", JSON.stringify(jobEnd ?? {}).slice(0, 300));
+// FC1: app tools (pdf_run, sign_request) left core for fruit-pdf. Until the registry feeds
+// the catalog (FC3/FC5) and jobs-worker returns (FC4), the generic tools answer plainly.
+const searched = await tool(key.secret, "tool_search", { query: "extract pages" });
+check("tool_search finds no app tools yet", Array.isArray(searched?.structuredContent?.tools) && searched.structuredContent.tools.length === 0, JSON.stringify(searched?.structuredContent ?? {}).slice(0, 200));
+const called = await tool(key.secret, "tool_call", { name: "pdf_extract", arguments: {} });
+check("tool_call refuses a tool no app provides", Boolean(called?.structuredContent?.error?.code), JSON.stringify(called?.structuredContent ?? {}).slice(0, 200));
+const status = await tool(key.secret, "job_status", { jobId: "job_00000000000000000000000000000000" });
+check("job_status says jobs are unavailable", status?.structuredContent?.error?.code === "unavailable", JSON.stringify(status?.structuredContent ?? {}).slice(0, 200));
 const theirs = await tool(otherKey.secret, "doc_get", { documentId: invoice.id });
 check("another org's key gets not_found", theirs?.structuredContent?.error?.code === "not_found");
 check("another org's key finds nothing", (await tool(otherKey.secret, "drive_search", { query: "acme" }))?.structuredContent?.documents?.length === 0);
@@ -184,11 +182,8 @@ if (meta.status !== 200) {
   // The replay check comes at the end of this section: since PW-60 a replayed code ends its grant.
   const asPerson = await mcp(tokens.access_token, "initialize", { protocolVersion: "2025-06-18", capabilities: {}, clientInfo: { name: "mcp-stage", version: "1" } });
   check("initialize with the OAuth access token", asPerson.status === 200);
-  // The invoice and, since the runner is live, the pages pdf_run extracted from it ("… (pages 2, 3)").
   const asPersonFound = (await tool(tokens.access_token, "drive_search", { query: "acme" }))?.structuredContent?.documents ?? [];
-  check("drive_search as the person", asPersonFound.some((d) => d.id === invoice.id) && asPersonFound.some((d) => /\(pages 2, 3\)/.test(d.name ?? "")), asPersonFound.map((d) => d.name).join(" | "));
-  const signAsk = await tool(tokens.access_token, "sign_request", { documentId: invoice.id, signers: [{ name: "Ann Example", email: `pw-mcp-ann-${run}@example.com` }] });
-  check("sign_request is open to a person (asks for a confirmation)", signAsk?.structuredContent?.error?.code === "confirmation_required");
+  check("drive_search as the person", asPersonFound.some((d) => d.id === invoice.id), asPersonFound.map((d) => d.name).join(" | "));
   const refreshed = await (await call(null, "POST", "/oauth/token", form({ grant_type: "refresh_token", refresh_token: tokens.refresh_token, client_id: client.client_id }))).json();
   check("refresh rotates both tokens", /^pwo_at_/.test(refreshed.access_token ?? "") && refreshed.refresh_token !== tokens.refresh_token);
   check("the new access token works", (await mcp(refreshed.access_token, "ping")).status === 200);
