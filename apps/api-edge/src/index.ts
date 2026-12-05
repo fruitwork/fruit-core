@@ -15,6 +15,7 @@ import { isAiRoute, handleAiRoute } from "./ai-facade";
 import { isSpacesRoute, handleSpacesRoute } from "./spaces-facade";
 import { isAuditRoute, handleAuditRoute } from "./audit-facade";
 import { isConfigRoute, handleConfigRoute } from "./config-facade";
+import { isAppsRoute, handleAppsRoute } from "./apps-facade";
 import { isWebhooksRoute, handleWebhooksRoute } from "./webhooks-facade";
 import { isMeteringRoute, handleMeteringRoute } from "./metering-facade";
 import { isBillingRoute, handleBillingRoute } from "./billing-facade";
@@ -81,6 +82,9 @@ export default {
       response = await handleAuditRoute(request, env, requestId, url.pathname);
     } else if (isConfigRoute(url.pathname)) {
       response = await handleConfigRoute(request, env, requestId, url.pathname);
+    } else if (isAppsRoute(url.pathname)) {
+      // The app registry (FC3): public reads, deploy-identity registration, per-org enablement.
+      response = await handleAppsRoute(request, env, requestId, url.pathname);
     } else if (isIntegrationsIngressRoute(url.pathname)) {
       // Public install-callback ingress (no session) — authenticated by the
       // signed single-use state verified in integrations-worker.

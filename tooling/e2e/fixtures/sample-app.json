@@ -1,0 +1,17 @@
+{
+  "manifestVersion": 1,
+  "id": "sample",
+  "name": "Sample",
+  "fruit": { "icon": "🍐", "color": "#84cc16" },
+  "fileTypes": [
+    { "mime": "text/plain", "extensions": ["txt"], "opens": true, "preview": "text" }
+  ],
+  "routes": {
+    "editor": "https://fruit-core-site-{env}.fruitwork.workers.dev/sample/edit?doc={docId}&org={orgId}",
+    "pages": [
+      { "id": "about", "title": "About Sample", "url": "https://fruit-core-site-{env}.fruitwork.workers.dev/sample/" }
+    ]
+  },
+  "bindings": {},
+  "permissions": ["files.read"]
+}

@@ -6,6 +6,7 @@
  */
 
 import { SOLO_MODE } from "../../lib/solo-mode";
+import type { AppNavEntry } from "../../lib/apps";
 
 export interface NavLink {
   href: string;
@@ -14,6 +15,8 @@ export interface NavLink {
   icon: string;
   /** When true the link opens a nested sidebar panel (renderer shows a ›). */
   subPanel?: boolean;
+  /** An app's page on its own origin (FC3): the renderer opens it in a new tab. */
+  external?: boolean;
 }
 
 export interface NavSection {
@@ -38,7 +41,7 @@ export interface NavScope {
  * section is relabelled, and project scope never appears. Defaults to the build
  * flag, so callers are unchanged; tests pass it explicitly for both profiles.
  */
-export function buildNavSections(scope: NavScope, soloMode: boolean = SOLO_MODE): NavSection[] {
+export function buildNavSections(scope: NavScope, soloMode: boolean = SOLO_MODE, apps: AppNavEntry[] = []): NavSection[] {
   const sections: NavSection[] = [];
   const orgSlug = scope.orgSlug ?? null;
   const projectSlug = scope.projectSlug ?? null;
@@ -67,6 +70,7 @@ export function buildNavSections(scope: NavScope, soloMode: boolean = SOLO_MODE)
             { href: `${orgBase}/drive`, label: "Drive", icon: "HardDrive" },
             { href: "/shared", label: "Shared with me", icon: "Share2" },
             { href: `${orgBase}/spaces`, label: "Spaces", icon: "Library" },
+            { href: `${orgBase}/apps`, label: "Apps", icon: "LayoutGrid" },
             // Solo: projects & usage/quota are platform plumbing the B2C user
             // never sees; their surfaces collapse to the Settings (Account) panel.
             { href: `${orgBase}/settings`, label: "Settings", icon: "Settings", subPanel: true },
@@ -75,12 +79,25 @@ export function buildNavSections(scope: NavScope, soloMode: boolean = SOLO_MODE)
             { href: `${orgBase}/drive`, label: "Drive", icon: "HardDrive" },
             { href: "/shared", label: "Shared with me", icon: "Share2" },
             { href: `${orgBase}/spaces`, label: "Spaces", icon: "Library" },
+            // The launcher (FC3): every app the registry offers this org.
+            { href: `${orgBase}/apps`, label: "Apps", icon: "LayoutGrid" },
             // Team profile (PW-18): members, roles and invitations live under
             // Settings. The baseline's Projects and Usage are platform plumbing,
             // not Fruit.work surfaces, so they are not in the nav.
             { href: `${orgBase}/settings`, label: "Settings", icon: "Settings", subPanel: true },
           ],
     });
+  }
+
+  // Each app's own pages (FC3), from its manifest's routes.pages: they live on the app's origin.
+  if (orgBase) {
+    for (const app of apps) {
+      sections.push({
+        id: `app-${app.appId}`,
+        label: app.name,
+        links: app.pages.map((p) => ({ href: p.href, label: p.title, icon: "ExternalLink", external: true })),
+      });
+    }
   }
 
   // Project scope is suppressed entirely under Solo (no projects exist).

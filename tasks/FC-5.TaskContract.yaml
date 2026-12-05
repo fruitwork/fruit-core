@@ -1,0 +1,27 @@
+apiVersion: orun.io/v1
+kind: TaskContract
+metadata:
+  name: FC-5
+  title: "FC3: app registry, manifest validation, launcher"
+spec:
+  goal: "Apps register a validated manifest with their deploy identity; core lists them, marks the unbound ones unavailable, lets each org turn them off, and the console shows them in the launcher, the drive's Open with and the nav."
+  affects:
+    - "packages/contracts/**"
+    - "packages/sdk/**"
+    - "packages/app-sdk/**"
+    - "packages/db/**"
+    - "crates/fruit-host/**"
+    - "apps/config-worker/**"
+    - "apps/api-edge/**"
+    - "apps/web-console-next/**"
+    - "tests/**"
+    - "tooling/e2e/**"
+    - ".github/workflows/**"
+    - "specs/epics/fruit-core-suite-platform/**"
+    - "tasks/**"
+    - "ai/context/fruit-core-ledger.md"
+    - "WAITING.md"
+  doneWhen:
+    - "a sample manifest registers on stage and appears in the launcher, the drive's Open with, and the nav"
+    - "an invalid manifest is refused (4xx with the validation errors) and never shown"
+  gates: []

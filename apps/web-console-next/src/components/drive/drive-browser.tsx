@@ -34,6 +34,8 @@ import { useApiQuery, qk } from "@/lib/query";
 import { wrap } from "@/lib/api";
 import { formatBytes, pdfFiles, uploadMode, usagePercent } from "@/lib/drive";
 import { useOpenInEditor } from "./open-in-editor";
+import { useOrgApps } from "@/lib/use-apps";
+import { appEditorHref, openWithApps } from "@/lib/apps";
 import { ShareDialog } from "./share-dialog";
 import { ActivityDialog } from "./activity-dialog";
 import { RequestReviewDialog } from "./request-review";
@@ -55,6 +57,8 @@ export function DriveBrowser({ orgId, orgSlug, folderId }: Props) {
   const { client } = useSession();
   const { toast } = useToast();
   const openInEditor = useOpenInEditor(orgId);
+  // Open with (FC3): registered apps whose manifests open this file type.
+  const { apps } = useOrgApps(orgId);
   const listing = useApiQuery(qk.driveFolder(orgId, folderId), () => wrap(() => client.files.listFolder(orgId, folderId)));
   const quota = useApiQuery(qk.driveQuota(orgId), () => wrap(async () => (await client.files.quota(orgId)).quota));
   const [uploads, setUploads] = React.useState<Array<{ name: string; progress: number; error?: string }>>([]);
@@ -279,6 +283,18 @@ export function DriveBrowser({ orgId, orgSlug, folderId }: Props) {
                         <ExternalLink className="h-4 w-4 mr-2" />
                         Open in editor
                       </DropdownMenuItem>
+                      {openWithApps(apps, item.doc.name).map((app) => (
+                        <DropdownMenuItem
+                          key={app.id}
+                          onSelect={() => {
+                            const href = appEditorHref(app, orgId, item.doc.id);
+                            if (href) window.open(href, "_blank", "noopener,noreferrer");
+                          }}
+                        >
+                          <span aria-hidden className="mr-2 w-4 text-center">{app.fruit.icon}</span>
+                          Open with {app.name}
+                        </DropdownMenuItem>
+                      ))}
                       <DropdownMenuItem onSelect={() => setVersionsOf(item.doc)}>
                         <History className="h-4 w-4 mr-2" />
                         Version history

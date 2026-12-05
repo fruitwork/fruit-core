@@ -31,10 +31,15 @@ import {
   UserRoundPlus,
   Bot,
   Sparkles,
+  LayoutGrid,
+  ExternalLink,
   type LucideIcon,
 } from "lucide-react";
 import { cn } from "@/lib/cn";
-import { orgHomePath } from "@/lib/solo-mode";
+import { orgHomePath, SOLO_MODE } from "@/lib/solo-mode";
+import { useOrgBySlug } from "@/lib/use-org";
+import { useOrgApps } from "@/lib/use-apps";
+import { appNavEntries } from "@/lib/apps";
 import { buildNavSections, isLinkActive } from "./nav-items";
 import { buildSettingsNav, flattenSettingsNav, isSettingsLinkActive } from "./settings-nav";
 import { SidebarAccount } from "./sidebar-account";
@@ -44,6 +49,8 @@ import { HelpLink } from "@/components/ui/help-link";
 
 const ICONS: Record<string, LucideIcon> = {
   Building2,
+  LayoutGrid,
+  ExternalLink,
   FolderKanban,
   HardDrive,
   FileSignature,
@@ -138,7 +145,9 @@ function ProductNav({
   onNavigate?: (() => void) | undefined;
   mobile: boolean;
 }) {
-  const sections = buildNavSections({ orgSlug, projectSlug });
+  const { org } = useOrgBySlug(orgSlug ?? "");
+  const { apps } = useOrgApps(orgSlug ? org?.id : null);
+  const sections = buildNavSections({ orgSlug, projectSlug }, SOLO_MODE, org ? appNavEntries(apps, org.id) : []);
   return (
     <nav className={cn("px-2 pb-4 pt-3", mobile ? "space-y-5" : "space-y-6")}>
       {sections.map((section) => (
@@ -154,6 +163,7 @@ function ProductNav({
                 onClick={onNavigate}
                 mobile={mobile}
                 chevron={!!link.subPanel}
+                external={!!link.external}
               >
                 {link.label}
               </SidebarLink>
@@ -298,6 +308,7 @@ function SidebarLink({
   onClick,
   mobile = false,
   chevron = false,
+  external = false,
   children,
 }: {
   href: string;
@@ -307,11 +318,15 @@ function SidebarLink({
   mobile?: boolean;
   /** Show a trailing › to signal the link opens a nested sidebar panel. */
   chevron?: boolean;
+  /** An app's page on its own origin (FC3): a plain link in a new tab. */
+  external?: boolean;
   children: React.ReactNode;
 }) {
+  const Tag = external ? "a" : Link;
   return (
-    <Link
+    <Tag
       href={href}
+      {...(external ? { target: "_blank", rel: "noopener noreferrer" } : {})}
       {...(onClick ? { onClick } : {})}
       className={cn(
         "flex items-center rounded-md transition-colors",
@@ -324,6 +339,6 @@ function SidebarLink({
       <Icon className={cn("opacity-80", mobile ? "h-5 w-5" : "h-4 w-4")} />
       <span className="min-w-0 flex-1 truncate">{children}</span>
       {chevron && <ChevronRight className={cn("shrink-0 opacity-50", mobile ? "h-4 w-4" : "h-3.5 w-3.5")} />}
-    </Link>
+    </Tag>
   );
 }
