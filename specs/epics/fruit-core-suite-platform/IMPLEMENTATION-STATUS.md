@@ -9,7 +9,7 @@ As-built ≠ intent. This file records what actually shipped, and every place th
 | FC2 — contracts release | merged (FC-4); ✅ once the `contracts-v0.1.0` tag's release run is green (WAITING W1) | #8 |
 | FC3 — registry + launcher | ✅ done 2026-12-05 (FC-5): `apps-stage` green on main (4c5e043) | #11 |
 | FC4 — generic jobs | ✅ done 2026-12-05 (FC-6): `apps-stage` and `jobs-stage` green on main (3cec8e4, [run](https://github.com/fruitwork/fruit-core/actions/runs/47498426124)) | #12 |
-| FC5 — MCP gateway | in review (FC-7) | FC-7 PR |
+| FC5 — MCP gateway | ✅ done 2026-12-05 (FC-7): on stage after #13, `mcp-stage` 62/62 (tool_search lists drive and sample tools with app and executors; tool_call runs both), `mcp-conformance` 6/6, `jobs-stage` 29/29 | #13, this PR |
 | FC6 — domain + one session | | |
 | FC7 — live-session relay | | |
 | FC8 — credits | | |
@@ -104,4 +104,5 @@ Cross-org isolation is asserted in each suite (another org's key/session gets `n
 - **No new confirmations.** App tools keep Pagewell's rule: a writing tool saves a new version and keeps the old one, so it runs without a round-trip; `doc_share` still needs a person's approval.
 - **mcp-worker binds `JOBS_WORKER`** on stage and prod (and depends on jobs-worker), so `job_status` works there too.
 - **The stage proof is the sample app's catalog** (`tooling/e2e/fixtures/sample-tools.json`: `sample_byte_count`, `sample_stamp`), registered by `apps-stage.mjs` and run by the stub runner's new `tool` operation. `mcp-stage.mjs` and `mcp-conformance.mjs` now run in `apps-stage.yml` after `jobs-stage.mjs` on every main deploy. fruit-pdf's 111-tool catalog joins once its runner is deployed (fruit-pdf WAITING W4).
+- **The first post-merge run stopped at `jobs-stage`:** its check named the sample's four FC4 operations, and FC5 added `tool` ([run](https://github.com/fruitwork/fruit-core/actions/runs/47507198652)). Fixed in the follow-up; the three suites were run against stage from the session and passed.
 - **Contracts 0.4.0** (`@fruit/contracts/tools`, the manifest's `tool` rule); the packages, the crate and `CONTRACTS_VERSION` move together; released by `contracts-v0.4.0` after merge (WAITING W1).
