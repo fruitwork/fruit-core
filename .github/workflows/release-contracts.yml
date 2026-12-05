@@ -1,0 +1,134 @@
+# Releases @fruit/contracts, @fruit/sdk, @fruit/app-sdk and the fruit-host crate
+# (FC2). A `contracts-v<semver>` tag builds the three tarballs with `pnpm pack`,
+# writes SHA256SUMS, tests the crate, publishes a GitHub release, then installs
+# all three from the release by URL in a throwaway project, checks their
+# integrity and type-checks a consumer. Apps pin those URLs and integrities, and
+# the crate by this tag; they never point at an unreleased core commit.
+#
+# Pull requests that touch the packages run the same build, pack and consumer
+# check against the local tarballs, so a tag only ever releases what passed.
+name: release-contracts
+
+on:
+  push:
+    tags: ["contracts-v*"]
+  pull_request:
+    paths:
+      - "packages/contracts/**"
+      - "packages/sdk/**"
+      - "packages/app-sdk/**"
+      - "crates/fruit-host/**"
+      - "tooling/release/**"
+      - ".github/workflows/release-contracts.yml"
+
+permissions:
+  contents: read
+
+concurrency:
+  group: release-contracts-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+jobs:
+  build:
+    name: contracts · build and pack
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    outputs:
+      version: ${{ steps.version.outputs.version }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+      - name: pnpm
+        run: corepack enable && corepack prepare pnpm@10.12.1 --activate
+      - name: Version
+        id: version
+        run: |
+          v=$(node -p "require('./packages/contracts/package.json').version")
+          for p in sdk app-sdk; do
+            pv=$(node -p "require('./packages/$p/package.json').version")
+            [ "$pv" = "$v" ] || { echo "::error::packages/$p is $pv, contracts is $v"; exit 1; }
+          done
+          cv=$(grep -m1 '^version' crates/fruit-host/Cargo.toml | cut -d'"' -f2)
+          [ "$cv" = "$v" ] || { echo "::error::crates/fruit-host is $cv, contracts is $v"; exit 1; }
+          if [ "${GITHUB_REF_TYPE}" = tag ]; then
+            [ "${GITHUB_REF_NAME}" = "contracts-v$v" ] || { echo "::error::tag ${GITHUB_REF_NAME} does not match version $v"; exit 1; }
+          fi
+          echo "version=$v" >> "$GITHUB_OUTPUT"
+      - run: pnpm install --frozen-lockfile
+      - name: Build and test
+        run: |
+          pnpm exec turbo run typecheck build --filter=@fruit/contracts --filter=@fruit/sdk --filter=@fruit/app-sdk
+          pnpm --filter @fruit/sdk --filter @fruit/app-sdk test
+      - name: Pack
+        run: |
+          mkdir -p out
+          for p in contracts sdk app-sdk; do (cd packages/$p && pnpm pack --pack-destination ../../out); done
+          (cd out && sha256sum *.tgz > SHA256SUMS && cat SHA256SUMS)
+      - name: fruit-host crate
+        working-directory: crates/fruit-host
+        run: cargo test --locked && cargo package --locked --allow-dirty --no-verify --list
+      - uses: actions/upload-artifact@v4
+        with:
+          name: contracts-${{ steps.version.outputs.version }}
+          path: out/
+          if-no-files-found: error
+
+  consumer-local:
+    name: contracts · consumer (local tarballs)
+    if: github.event_name == 'pull_request'
+    needs: build
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+      - uses: actions/download-artifact@v4
+        with:
+          name: contracts-${{ needs.build.outputs.version }}
+          path: out
+      - run: node tooling/release/consumer-check.mjs --from out --version ${{ needs.build.outputs.version }}
+
+  release:
+    name: contracts · release
+    if: github.event_name == 'push' && github.ref_type == 'tag'
+    needs: build
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          name: contracts-${{ needs.build.outputs.version }}
+          path: out
+      - name: Publish the release
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TAG: ${{ github.ref_name }}
+          V: ${{ needs.build.outputs.version }}
+        run: |
+          cat > notes.md <<NOTES
+          @fruit/contracts, @fruit/sdk and @fruit/app-sdk ${V}, and the fruit-host crate at this tag.
+
+          Pin each tarball by URL and integrity (see SHA256SUMS). The crate: \`fruit-host = { git = "https://github.com/${GITHUB_REPOSITORY}", tag = "${TAG}" }\`.
+          NOTES
+          gh release create "$TAG" out/*.tgz out/SHA256SUMS --repo "$GITHUB_REPOSITORY" --title "$TAG" --notes-file notes.md
+
+  consumer-release:
+    name: contracts · consumer (release URLs)
+    needs: [build, release]
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+      - run: >
+          node tooling/release/consumer-check.mjs
+          --from "https://github.com/${GITHUB_REPOSITORY}/releases/download/${GITHUB_REF_NAME}"
+          --version ${{ needs.build.outputs.version }}

@@ -1,5 +1,5 @@
-import { LINK_MAX_DAYS, LINK_PASSWORD_HEADER, LINK_PASSWORD_MIN, SHARING_ERROR_CODES } from "@saas/contracts/sharing";
-import * as all from "@saas/contracts";
+import { LINK_MAX_DAYS, LINK_PASSWORD_HEADER, LINK_PASSWORD_MIN, SHARING_ERROR_CODES } from "@fruit/contracts/sharing";
+import * as all from "@fruit/contracts";
 
 describe("sharing contract (PW3)", () => {
   it("names a lower-case header for link passwords and one new error code", () => {

@@ -1,4 +1,4 @@
-import { LEASE_TTL_MS, type RoomEvent } from "@saas/contracts/review";
+import { LEASE_TTL_MS, type RoomEvent } from "@fruit/contracts/review";
 import { driveFor, DriveError } from "./drive.js";
 import type { Env } from "./env.js";
 

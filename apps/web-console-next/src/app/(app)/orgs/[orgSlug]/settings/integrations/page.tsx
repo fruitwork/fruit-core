@@ -3,7 +3,7 @@
 import * as React from "react";
 import { useParams, useRouter } from "next/navigation";
 import { Github, GitBranch, Plug } from "lucide-react";
-import type { PublicConnection } from "@saas/contracts/integrations";
+import type { PublicConnection } from "@fruit/contracts/integrations";
 import { OrgScope } from "@/components/shell/org-scope";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";

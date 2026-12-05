@@ -5,7 +5,7 @@ import {
 } from "@membership-worker/handlers/service-principal-bindings";
 import type { CreateRoleAssignmentInput, MembershipRepository, MembershipResult, RoleAssignment } from "@saas/db/membership";
 import type { Env } from "@membership-worker/env";
-import { isServicePrincipalSubjectId, servicePrincipalSubjectId, parseServicePrincipalSubjectId } from "@saas/contracts/service-principal";
+import { isServicePrincipalSubjectId, servicePrincipalSubjectId, parseServicePrincipalSubjectId } from "@fruit/contracts/service-principal";
 
 type BindingDTO = { id: string; orgId: string; subjectId: string; subjectType: string; role: string; scopeKind: string; scopeRef: string | null; createdAt: string; revokedAt: string | null };
 type SuccessEnvelope<T> = { data: T; meta: { requestId: string; cursor: string | null } };

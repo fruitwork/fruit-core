@@ -7,7 +7,7 @@ import {
   EMPTY_DELIVERY_HISTORY,
   type DeliveryHistoryState,
 } from "@web-console-next/components/webhooks/delivery-history";
-import type { PublicWebhookDeliveryAttempt } from "@saas/contracts";
+import type { PublicWebhookDeliveryAttempt } from "@fruit/contracts";
 
 function attempt(
   over: Partial<PublicWebhookDeliveryAttempt> = {},

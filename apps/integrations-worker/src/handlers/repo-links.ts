@@ -4,7 +4,7 @@
 
 import type { Env } from "../env.js";
 import type { ActorContext } from "../router.js";
-import type { PolicyResource } from "@saas/contracts/policy";
+import type { PolicyResource } from "@fruit/contracts/policy";
 import {
   INTEGRATION_ENTITLEMENTS,
   INTEGRATION_POLICY_ACTIONS,
@@ -15,7 +15,7 @@ import {
   type ListRepoLinksResponse,
   type PublicRepoLink,
   type UpdateRepoLinkResponse,
-} from "@saas/contracts/integrations";
+} from "@fruit/contracts/integrations";
 import {
   createIntegrationsRepository,
   type RepoLink,

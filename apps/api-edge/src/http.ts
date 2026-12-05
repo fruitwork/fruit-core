@@ -1,6 +1,6 @@
-import type { ErrorCode } from "@saas/contracts/errors";
-import type { Timings } from "@saas/contracts/timing";
-import { appendServerTiming, shouldEmitTimingLog } from "@saas/contracts/timing";
+import type { ErrorCode } from "@fruit/contracts/errors";
+import type { Timings } from "@fruit/contracts/timing";
+import { appendServerTiming, shouldEmitTimingLog } from "@fruit/contracts/timing";
 
 const REQUEST_ID_RE = /^[\w-]{1,128}$/;
 

@@ -10,7 +10,7 @@
     "lint": "eslint src"
   },
   "devDependencies": {
-    "@saas/contracts": "workspace:*",
+    "@fruit/contracts": "workspace:*",
     "@saas/eslint-config": "workspace:*",
     "@saas/tsconfig": "workspace:*",
     "@types/jest": "^29.5.14",
@@ -38,9 +38,9 @@
     ],
     "moduleNameMapper": {
       "^(\\.{1,2}/.*)\\.js$": "$1",
-      "^@saas/contracts$": "<rootDir>/../../packages/contracts/src/index.ts",
-      "^@saas/contracts/(.*)$": "<rootDir>/../../packages/contracts/src/$1.ts",
-      "^@saas/sdk$": "<rootDir>/../../packages/sdk/src/index.ts",
+      "^@fruit/contracts$": "<rootDir>/../../packages/contracts/src/index.ts",
+      "^@fruit/contracts/(.*)$": "<rootDir>/../../packages/contracts/src/$1.ts",
+      "^@fruit/sdk$": "<rootDir>/../../packages/sdk/src/index.ts",
       "^@/(.*)$": "<rootDir>/../../apps/web-console-next/src/$1",
       "^@web-console-next/(.*)$": "<rootDir>/../../apps/web-console-next/src/$1"
     },

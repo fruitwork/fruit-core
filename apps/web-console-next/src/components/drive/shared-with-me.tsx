@@ -3,8 +3,8 @@
 import * as React from "react";
 import Link from "next/link";
 import { ChevronRight, FileText, Folder, Users } from "lucide-react";
-import type { SharedItem } from "@saas/contracts/sharing";
-import type { PublicDocument } from "@saas/contracts/files";
+import type { SharedItem } from "@fruit/contracts/sharing";
+import type { PublicDocument } from "@fruit/contracts/files";
 import { Card, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { EmptyState } from "@/components/ui/empty-state";
 import { Skeleton } from "@/components/ui/skeleton";

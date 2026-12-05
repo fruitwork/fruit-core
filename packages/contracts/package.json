@@ -1,6 +1,6 @@
 {
-  "name": "@saas/contracts",
-  "version": "0.0.0",
+  "name": "@fruit/contracts",
+  "version": "0.1.0",
   "private": true,
   "type": "module",
   "exports": {
@@ -43,5 +43,136 @@
     "@saas/eslint-config": "workspace:*",
     "@saas/tsconfig": "workspace:*",
     "typescript": "^5.8.3"
+  },
+  "license": "Apache-2.0",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/fruitwork/fruit-core.git",
+    "directory": "packages/contracts"
+  },
+  "files": [
+    "dist",
+    "README.md"
+  ],
+  "publishConfig": {
+    "exports": {
+      ".": {
+        "types": "./dist/index.d.ts",
+        "import": "./dist/index.js"
+      },
+      "./health": {
+        "types": "./dist/health.d.ts",
+        "import": "./dist/health.js"
+      },
+      "./timing": {
+        "types": "./dist/timing.d.ts",
+        "import": "./dist/timing.js"
+      },
+      "./errors": {
+        "types": "./dist/errors.d.ts",
+        "import": "./dist/errors.js"
+      },
+      "./tenancy": {
+        "types": "./dist/tenancy.d.ts",
+        "import": "./dist/tenancy.js"
+      },
+      "./auth": {
+        "types": "./dist/auth.d.ts",
+        "import": "./dist/auth.js"
+      },
+      "./membership": {
+        "types": "./dist/membership.d.ts",
+        "import": "./dist/membership.js"
+      },
+      "./policy": {
+        "types": "./dist/policy.d.ts",
+        "import": "./dist/policy.js"
+      },
+      "./projects": {
+        "types": "./dist/projects.d.ts",
+        "import": "./dist/projects.js"
+      },
+      "./events": {
+        "types": "./dist/events.d.ts",
+        "import": "./dist/events.js"
+      },
+      "./security-events": {
+        "types": "./dist/security-events.d.ts",
+        "import": "./dist/security-events.js"
+      },
+      "./api-keys": {
+        "types": "./dist/api-keys.d.ts",
+        "import": "./dist/api-keys.js"
+      },
+      "./service-principal": {
+        "types": "./dist/service-principal.d.ts",
+        "import": "./dist/service-principal.js"
+      },
+      "./config": {
+        "types": "./dist/config.d.ts",
+        "import": "./dist/config.js"
+      },
+      "./webhooks": {
+        "types": "./dist/webhooks.d.ts",
+        "import": "./dist/webhooks.js"
+      },
+      "./metering": {
+        "types": "./dist/metering.d.ts",
+        "import": "./dist/metering.js"
+      },
+      "./billing": {
+        "types": "./dist/billing.d.ts",
+        "import": "./dist/billing.js"
+      },
+      "./notifications": {
+        "types": "./dist/notifications.d.ts",
+        "import": "./dist/notifications.js"
+      },
+      "./integrations": {
+        "types": "./dist/integrations.d.ts",
+        "import": "./dist/integrations.js"
+      },
+      "./idempotency": {
+        "types": "./dist/idempotency.d.ts",
+        "import": "./dist/idempotency.js"
+      },
+      "./files": {
+        "types": "./dist/files.d.ts",
+        "import": "./dist/files.js"
+      },
+      "./sharing": {
+        "types": "./dist/sharing.d.ts",
+        "import": "./dist/sharing.js"
+      },
+      "./jobs": {
+        "types": "./dist/jobs.d.ts",
+        "import": "./dist/jobs.js"
+      },
+      "./engine-tools": {
+        "types": "./dist/engine-tools.d.ts",
+        "import": "./dist/engine-tools.js"
+      },
+      "./review": {
+        "types": "./dist/review.d.ts",
+        "import": "./dist/review.js"
+      },
+      "./mcp": {
+        "types": "./dist/mcp.d.ts",
+        "import": "./dist/mcp.js"
+      },
+      "./ai": {
+        "types": "./dist/ai.d.ts",
+        "import": "./dist/ai.js"
+      },
+      "./agent": {
+        "types": "./dist/agent.d.ts",
+        "import": "./dist/agent.js"
+      },
+      "./spaces": {
+        "types": "./dist/spaces.d.ts",
+        "import": "./dist/spaces.js"
+      }
+    },
+    "types": "./dist/index.d.ts"
   }
 }

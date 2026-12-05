@@ -1,6 +1,6 @@
 import type { Env } from "../env.js";
 import type { ActorContext } from "../router.js";
-import type { ReconcileResponse } from "@saas/contracts/billing";
+import type { ReconcileResponse } from "@fruit/contracts/billing";
 import type { EventsRepository } from "@saas/db/events";
 import { createSqlExecutor } from "@saas/db/d1";
 import { createBillingRepository } from "@saas/db/billing";

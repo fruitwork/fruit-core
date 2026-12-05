@@ -7,7 +7,7 @@ import {
   EMPTY_SECURITY_EVENTS,
   type SecurityEventsState,
 } from "@web-console-next/components/security/security-events";
-import type { PublicSecurityEvent } from "@saas/contracts/security-events";
+import type { PublicSecurityEvent } from "@fruit/contracts/security-events";
 
 function event(
   over: Partial<PublicSecurityEvent> = {},

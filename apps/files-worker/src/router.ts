@@ -1,4 +1,4 @@
-import type { DriveAction } from "@saas/contracts/sharing";
+import type { DriveAction } from "@fruit/contracts/sharing";
 import { createSqlExecutor } from "@saas/db/d1";
 import * as mention from "./handlers/people.js";
 import { createEventsRepository } from "@saas/db/events";

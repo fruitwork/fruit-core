@@ -1,4 +1,4 @@
-import type { TenantContext, HealthResponse } from "@saas/contracts";
+import type { TenantContext, HealthResponse } from "@fruit/contracts";
 
 export function makeTenantContext(
   overrides?: Partial<TenantContext>

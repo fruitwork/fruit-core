@@ -1,4 +1,4 @@
-import { FILES_ENTITLEMENTS, FILES_FREE_TIER } from "@saas/contracts/files";
+import { FILES_ENTITLEMENTS, FILES_FREE_TIER } from "@fruit/contracts/files";
 import { toPublic } from "@files-worker/ids";
 import { looksLikePdf } from "@files-worker/store";
 import { fixturePdf, sha256, snapshot, world, type World } from "./harness.js";

@@ -9,7 +9,7 @@ import {
   SCM_EVENT_TYPES,
   type ScmEventType,
   type ScmRepoRef,
-} from "@saas/contracts/integrations";
+} from "@fruit/contracts/integrations";
 
 export interface NormalizedScmEvent {
   type: ScmEventType;

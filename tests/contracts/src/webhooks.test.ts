@@ -13,7 +13,7 @@ import type {
   ReplayWebhookDeliveryRequest,
   ReplayWebhookDeliveryResponse,
   DeleteWebhookEndpointResponse,
-} from "@saas/contracts/webhooks";
+} from "@fruit/contracts/webhooks";
 
 // ── Webhook endpoint contract tests ───────────────────────
 

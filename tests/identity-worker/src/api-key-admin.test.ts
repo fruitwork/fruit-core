@@ -7,7 +7,7 @@ import type {
   PublicApiKey,
   PublicApiKeyCreateResult,
   PublicApiKeyRevokeResult,
-} from "@saas/contracts/api-keys";
+} from "@fruit/contracts/api-keys";
 import type {
   EventsRepository,
   EventsResult,

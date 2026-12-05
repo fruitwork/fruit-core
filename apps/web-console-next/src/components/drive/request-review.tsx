@@ -1,8 +1,8 @@
 "use client";
 
 import * as React from "react";
-import type { PublicDocument } from "@saas/contracts/files";
-import type { PublicReviewRequest } from "@saas/contracts/review";
+import type { PublicDocument } from "@fruit/contracts/files";
+import type { PublicReviewRequest } from "@fruit/contracts/review";
 import { Button } from "@/components/ui/button";
 import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { Input } from "@/components/ui/input";

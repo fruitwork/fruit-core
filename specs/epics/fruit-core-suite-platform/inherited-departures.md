@@ -24,6 +24,6 @@ Pagewell's D-numbered departures at `d0dcc906` that concern code this repository
 | D29 | Settings → MCP: setup, connected apps, per-key confirmation switch | console, `mcp_key_settings` (migration 262), `apps/mcp-worker/docs/connect.md` | core |
 | D30 | Ask index in D1, not Vectorize; exact scoring; Workers AI models via AI Gateway; no BYOK | `apps/ai-worker`, `packages/db/src/ai` (`chunksFor`) | core |
 | D31 | Editor Ask panel; citations render page in panel (canvas doesn't scroll); golden eval | `apps/editor-web`, `tooling/e2e/ai-eval.mjs` | both |
-| D32 | Assistant loop runs in editor, model step in ai-worker `/agent`; 12-tool catalog; provenance header | `apps/ai-worker`, `@saas/contracts/agent`, files-worker provenance | both |
+| D32 | Assistant loop runs in editor, model step in ai-worker `/agent`; 12-tool catalog; provenance header | `apps/ai-worker`, `@fruit/contracts/agent`, files-worker provenance | both |
 | D34 | Spaces in ai-worker: 1–20 docs, creator-access reads, hashed links, views without question text | `apps/ai-worker` | core |
 | D35 | Visitor page at editor `/space/<token>` with bridge `replace()`; console Spaces page | `apps/editor-web`, `crates/pagewell-web-bridge`, console Spaces | both |

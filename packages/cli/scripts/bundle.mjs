@@ -2,7 +2,7 @@
 // Bundles the CLI directly from TypeScript sources. tsc is reserved for
 // type-checking + .d.ts emit; the runtime artifact is produced by esbuild
 // so the binary can be executed by Node without resolving sibling
-// workspaces (`@saas/sdk` exports raw `.ts`, which Node ESM cannot load
+// workspaces (`@fruit/sdk` exports raw `.ts`, which Node ESM cannot load
 // without a bundler).
 //
 // Inputs : src/cli.ts

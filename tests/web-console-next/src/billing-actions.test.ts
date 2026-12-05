@@ -8,7 +8,7 @@ import {
   planChangeAction,
   planFeatureLines,
 } from "@web-console-next/components/billing/plan-actions";
-import type { PublicPlan } from "@saas/contracts/billing";
+import type { PublicPlan } from "@fruit/contracts/billing";
 
 const noSleep = () => Promise.resolve();
 

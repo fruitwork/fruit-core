@@ -1,4 +1,4 @@
-import type { ErrorCode } from "@saas/contracts/errors";
+import type { ErrorCode } from "@fruit/contracts/errors";
 
 const JSON_HEADERS = { "content-type": "application/json", "cache-control": "no-store" };
 

@@ -1,6 +1,6 @@
 import type { Env } from "../env.js";
 import type { ActorContext } from "../router.js";
-import type { CreatePortalSessionResponse } from "@saas/contracts/billing";
+import type { CreatePortalSessionResponse } from "@fruit/contracts/billing";
 import { errorResponse, successResponse } from "../http.js";
 import { authorizeBillingManage } from "../policy.js";
 import { orgPublicId } from "../ids.js";

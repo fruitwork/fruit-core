@@ -15,7 +15,7 @@ import type {
   ListInboundDeliveriesResponse,
   ReplayInboundDeliveryResponse,
   RevokeIntegrationResponse,
-} from "@saas/contracts/integrations";
+} from "@fruit/contracts/integrations";
 
 import type { Transport, RequestOptions } from "./transport.js";
 

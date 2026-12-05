@@ -2,7 +2,7 @@ import type { Env } from "./env.js";
 import { errorResponse, withEdgeTimings } from "./http.js";
 import { replayOrExecute } from "./idempotency.js";
 import { resolveActor } from "./resolve-actor.js";
-import { createTimings } from "@saas/contracts/timing";
+import { createTimings } from "@fruit/contracts/timing";
 
 const ORG_BILLING_PLANS_RE = /^\/v1\/organizations\/[^/]+\/billing\/plans$/;
 const ORG_BILLING_CUSTOMER_RE = /^\/v1\/organizations\/[^/]+\/billing\/customer$/;

@@ -4,7 +4,7 @@ import type {
   CreateEnvironmentResponse,
   GetEnvironmentResponse,
   ListEnvironmentsResponse,
-} from "@saas/contracts/projects";
+} from "@fruit/contracts/projects";
 
 import type { Transport, RequestOptions } from "./transport.js";
 

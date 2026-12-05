@@ -7,7 +7,7 @@ import type {
   ReviewRequestResponse,
   RoomTicketResponse,
   ThreadResponse,
-} from "@saas/contracts/review";
+} from "@fruit/contracts/review";
 
 import type { RequestOptions, Transport } from "./transport.js";
 

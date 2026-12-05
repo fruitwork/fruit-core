@@ -1,4 +1,4 @@
-import type { MembershipFact, TenancyRole, RoleScopeKind } from "@saas/contracts/policy";
+import type { MembershipFact, TenancyRole, RoleScopeKind } from "@fruit/contracts/policy";
 import type { RoleAssignment } from "@saas/db/membership";
 
 export function mapRoleAssignmentsToFacts(orgId: string, assignments: RoleAssignment[]): MembershipFact[] {

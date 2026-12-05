@@ -1,6 +1,6 @@
 import type { Env } from "../env.js";
 import type { SecurityEvent, IdentityRepository } from "@saas/db/identity";
-import type { PublicSecurityEvent } from "@saas/contracts/security-events";
+import type { PublicSecurityEvent } from "@fruit/contracts/security-events";
 import { createSqlExecutor } from "@saas/db/d1";
 import { createIdentityRepository } from "@saas/db/identity";
 import { createAuthService } from "../services/auth.js";

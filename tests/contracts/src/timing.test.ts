@@ -3,7 +3,7 @@ import {
   parseServerTimingDuration,
   appendServerTiming,
   shouldEmitTimingLog,
-} from "@saas/contracts/timing";
+} from "@fruit/contracts/timing";
 
 describe("contracts: timing (Server-Timing helper)", () => {
   // Deterministic clock: each call advances by the queued deltas.

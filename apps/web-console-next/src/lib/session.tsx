@@ -1,7 +1,7 @@
 "use client";
 
 import * as React from "react";
-import type { FruitWork } from "@saas/sdk";
+import type { FruitWork } from "@fruit/sdk";
 import {
   apiTargets,
   deployEnv,

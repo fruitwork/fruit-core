@@ -50,7 +50,7 @@ import {
   type RangePreset,
   type ViolationsState,
 } from "@/components/usage/usage";
-import type { GetUsageSummaryResponse } from "@saas/contracts/metering";
+import type { GetUsageSummaryResponse } from "@fruit/contracts/metering";
 
 export default function UsagePage() {
   const params = useParams<{ orgSlug: string }>();

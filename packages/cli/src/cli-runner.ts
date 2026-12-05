@@ -2,7 +2,7 @@
 // `runCli(process.argv.slice(2))`; this module owns the dispatch logic so
 // it stays unit-testable.
 
-import { FruitWork } from "@saas/sdk";
+import { FruitWork } from "@fruit/sdk";
 
 import { CLI_BIN, PRODUCT_NAME } from "./brand.js";
 import { Router, parseArgv } from "./router.js";

@@ -1,4 +1,4 @@
-import type { GuestAskResponse, GuestSpace, PublicSpace, PublicSpaceLink, PublicSpaceView, PublicSpaceViewTime, SpaceInput } from "@saas/contracts/spaces";
+import type { GuestAskResponse, GuestSpace, PublicSpace, PublicSpaceLink, PublicSpaceView, PublicSpaceViewTime, SpaceInput } from "@fruit/contracts/spaces";
 
 import type { RequestOptions, Transport } from "./transport.js";
 

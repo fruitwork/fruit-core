@@ -1,6 +1,6 @@
 // Test helpers: in-memory token store + context store + fake SDK.
 
-import type { FruitWork } from "@saas/sdk";
+import type { FruitWork } from "@fruit/sdk";
 
 import type { StoredCredential, TokenStore } from "../token-store/types.js";
 

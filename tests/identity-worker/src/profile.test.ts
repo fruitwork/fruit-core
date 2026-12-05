@@ -2,7 +2,7 @@
 import { createFakeRepository } from "./helpers/fake-repository";
 import crypto from "node:crypto";
 import type { Env } from "../../../apps/identity-worker/src/env";
-import type { ProfileResponse } from "@saas/contracts/auth";
+import type { ProfileResponse } from "@fruit/contracts/auth";
 import type { SecurityEvent } from "@saas/db/identity";
 
 if (!globalThis.crypto?.subtle) {

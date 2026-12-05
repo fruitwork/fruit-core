@@ -1,4 +1,4 @@
-import type { FolderListingResponse } from "@saas/contracts/files";
+import type { FolderListingResponse } from "@fruit/contracts/files";
 import type { Uuid } from "@saas/db/ids";
 import type { Ctx } from "../context.js";
 import { cleanName, fail, invalid, notFound, ok, readJson, unavailable } from "../http.js";

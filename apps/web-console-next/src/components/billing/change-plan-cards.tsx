@@ -5,7 +5,7 @@ import { useRouter } from "next/navigation";
 import { useQueryClient } from "@tanstack/react-query";
 import { useTheme } from "next-themes";
 import { Check, Loader2 } from "lucide-react";
-import type { GetBillingSummaryResponse, ListPlansResponse, PublicPlan } from "@saas/contracts/billing";
+import type { GetBillingSummaryResponse, ListPlansResponse, PublicPlan } from "@fruit/contracts/billing";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { Skeleton } from "@/components/ui/skeleton";

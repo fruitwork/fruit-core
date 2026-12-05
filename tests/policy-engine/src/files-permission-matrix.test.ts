@@ -2,8 +2,8 @@
 // policy-worker runs it. The expected table below is written out from the design (§1,
 // "Permissions"), independently of packages/policy-engine/src/files.ts.
 import { actionsFor, authorize, decideFiles } from "@saas/policy-engine";
-import type { AuthorizationRequest, MembershipFact } from "@saas/contracts/policy";
-import type { TenancyRole } from "@saas/contracts/tenancy";
+import type { AuthorizationRequest, MembershipFact } from "@fruit/contracts/policy";
+import type { TenancyRole } from "@fruit/contracts/tenancy";
 
 const ORG = "org_1";
 const ACTIONS = ["files.read", "files.comment", "files.write", "files.delete", "files.share"] as const;

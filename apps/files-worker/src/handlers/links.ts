@@ -1,4 +1,4 @@
-import { LINK_PASSWORD_HEADER, type LinkOpenResponse } from "@saas/contracts/sharing";
+import { LINK_PASSWORD_HEADER, type LinkOpenResponse } from "@fruit/contracts/sharing";
 import type { EventsRepository } from "@saas/db/events";
 import type { FilesRepository, ResourceRef, ShareLink, SharingRepository } from "@saas/db/files";
 import type { Uuid } from "@saas/db/ids";

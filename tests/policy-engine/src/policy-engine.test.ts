@@ -6,8 +6,8 @@ import type {
   PolicyMembershipFact,
   PolicySubject,
   PolicyResource,
-} from "@saas/contracts/policy";
-import type { TenancyRole, RoleScopeKind } from "@saas/contracts/tenancy";
+} from "@fruit/contracts/policy";
+import type { TenancyRole, RoleScopeKind } from "@fruit/contracts/tenancy";
 
 const subject: PolicySubject = { type: "user", id: "usr_abc123" };
 

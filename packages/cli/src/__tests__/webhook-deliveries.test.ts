@@ -23,7 +23,7 @@ import type {
   FruitWork,
   PublicWebhookDeliveryAttempt,
   DeliveryAttemptsPage,
-} from "@saas/sdk";
+} from "@fruit/sdk";
 
 import { runCli } from "../cli-runner.js";
 import { ContextStore } from "../context/store.js";

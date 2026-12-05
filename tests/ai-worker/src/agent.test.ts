@@ -1,6 +1,6 @@
 import { toPublic } from "@ai-worker/ids";
 import { argumentsFit } from "@ai-worker/agent";
-import { AGENT_TOOLS } from "@saas/contracts/agent";
+import { AGENT_TOOLS } from "@fruit/contracts/agent";
 import { aiWorld, fixturePdf, type AiWorld } from "./harness.js";
 
 // Edit by chat (PW9): one agent step through ai-worker's router against the real files-worker,

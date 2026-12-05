@@ -17,7 +17,7 @@ import type {
   BillingEntitlementAllowedDecision,
   BillingEntitlementDeniedDecision,
   BillingEntitlementDeniedReason,
-} from "@saas/contracts/billing";
+} from "@fruit/contracts/billing";
 
 describe("contracts: billing — Plan shape", () => {
   it("PublicPlan has the expected fields and types", () => {

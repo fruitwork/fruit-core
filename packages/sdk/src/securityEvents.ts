@@ -1,7 +1,7 @@
 import type {
   PublicSecurityEvent,
   SecurityEventListResponse,
-} from "@saas/contracts/security-events";
+} from "@fruit/contracts/security-events";
 
 import type { RequestOptions, Transport } from "./transport.js";
 

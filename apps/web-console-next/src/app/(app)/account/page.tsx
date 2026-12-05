@@ -21,7 +21,7 @@ import {
   initials,
   DISPLAY_NAME_MAX,
 } from "@/components/account/profile";
-import type { AuthUser } from "@saas/contracts/auth";
+import type { AuthUser } from "@fruit/contracts/auth";
 
 export default function AccountPage() {
   const { client, setToken } = useSession();

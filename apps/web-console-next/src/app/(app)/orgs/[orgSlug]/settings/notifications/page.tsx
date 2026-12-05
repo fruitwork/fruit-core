@@ -3,7 +3,7 @@
 import * as React from "react";
 import { useParams } from "next/navigation";
 import { BellRing } from "lucide-react";
-import type { NotificationCategory } from "@saas/contracts/notifications";
+import type { NotificationCategory } from "@fruit/contracts/notifications";
 import { OrgScope } from "@/components/shell/org-scope";
 import { Card, CardContent } from "@/components/ui/card";
 import { Skeleton } from "@/components/ui/skeleton";

@@ -4,7 +4,7 @@ import {
   hasPendingConnection,
   visibleConnections,
 } from "@web-console-next/components/integrations/connections";
-import type { PublicConnection } from "@saas/contracts/integrations";
+import type { PublicConnection } from "@fruit/contracts/integrations";
 
 function connection(overrides?: Partial<PublicConnection>): PublicConnection {
   return {

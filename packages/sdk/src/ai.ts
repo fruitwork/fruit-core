@@ -1,5 +1,5 @@
-import type { AiUsage, AskRequest, AskResponse } from "@saas/contracts/ai";
-import type { AgentStepRequest, AgentStepResponse } from "@saas/contracts/agent";
+import type { AiUsage, AskRequest, AskResponse } from "@fruit/contracts/ai";
+import type { AgentStepRequest, AgentStepResponse } from "@fruit/contracts/agent";
 
 import { FruitWorkError } from "./errors.js";
 import type { RequestOptions, Transport } from "./transport.js";

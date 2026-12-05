@@ -3,7 +3,7 @@ import {
   effectiveCategories,
   buildUpdatedCategories,
 } from "@web-console-next/components/notifications/preferences";
-import type { NotificationPreference } from "@saas/contracts/notifications";
+import type { NotificationPreference } from "@fruit/contracts/notifications";
 
 const row = (categories: NotificationPreference["categories"]): NotificationPreference => ({
   subjectKind: "user",

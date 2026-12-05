@@ -27,7 +27,7 @@ import { useSession } from "@/lib/session";
 import { useApiQuery, qk } from "@/lib/query";
 import { useToast } from "@/components/ui/toast";
 import { wrap, type ApiErrorBody } from "@/lib/api";
-import { ORGANIZATION_ROLES } from "@saas/contracts/membership";
+import { ORGANIZATION_ROLES } from "@fruit/contracts/membership";
 
 const schema = z.object({
   label: z.string().min(2).max(64),

@@ -1,5 +1,5 @@
-import { COMMENT_MAX_CHARS, type PublicAnchor, type RoomEvent } from "@saas/contracts/review";
-import type { PublicAccess } from "@saas/contracts/sharing";
+import { COMMENT_MAX_CHARS, type PublicAnchor, type RoomEvent } from "@fruit/contracts/review";
+import type { PublicAccess } from "@fruit/contracts/sharing";
 import { createSqlExecutor } from "@saas/db/d1";
 import { createEventsRepository } from "@saas/db/events";
 import { createReviewRepository, type ReviewRepository, type Thread } from "@saas/db/review";

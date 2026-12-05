@@ -16,7 +16,7 @@
  * Callers MUST pass it back verbatim — never construct or parse it.
  */
 
-import type { PublicWebhookDeliveryAttempt } from "@saas/contracts";
+import type { PublicWebhookDeliveryAttempt } from "@fruit/contracts";
 
 /** Badge variants available in `components/ui/badge.tsx`. */
 export type DeliveryBadgeVariant =

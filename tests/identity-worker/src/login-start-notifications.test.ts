@@ -10,13 +10,13 @@
 import { createFakeRepository } from "./helpers/fake-repository";
 import crypto from "node:crypto";
 import type { Env } from "../../../apps/identity-worker/src/env";
-import type { LoginStartResponse } from "@saas/contracts/auth";
+import type { LoginStartResponse } from "@fruit/contracts/auth";
 import type {
   NotificationsClientContext,
   NotificationsEnvBinding,
   EnqueueNotificationResult,
 } from "@saas/notifications-client";
-import type { EnqueueNotificationRequest } from "@saas/contracts/notifications";
+import type { EnqueueNotificationRequest } from "@fruit/contracts/notifications";
 
 interface GlobalCryptoLike {
   crypto?: { subtle?: unknown; randomUUID?: () => string };

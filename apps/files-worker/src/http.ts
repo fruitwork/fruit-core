@@ -1,6 +1,6 @@
-import type { ErrorCode } from "@saas/contracts/errors";
-import type { FilesErrorCode } from "@saas/contracts/files";
-import type { SHARING_ERROR_CODES } from "@saas/contracts/sharing";
+import type { ErrorCode } from "@fruit/contracts/errors";
+import type { FilesErrorCode } from "@fruit/contracts/files";
+import type { SHARING_ERROR_CODES } from "@fruit/contracts/sharing";
 
 const JSON_HEADERS = { "content-type": "application/json", "cache-control": "no-store" };
 

@@ -1,17 +1,17 @@
 import type { Env } from "../env.js";
 import type { ActorContext } from "../router.js";
-import type { PolicyResource } from "@saas/contracts/policy";
+import type { PolicyResource } from "@fruit/contracts/policy";
 import type {
   ConnectIntegrationResponse,
   GetIntegrationResponse,
   ListIntegrationsResponse,
   RevokeIntegrationResponse,
-} from "@saas/contracts/integrations";
+} from "@fruit/contracts/integrations";
 import {
   INTEGRATION_ENTITLEMENTS,
   INTEGRATION_EVENT_TYPES,
   INTEGRATION_POLICY_ACTIONS,
-} from "@saas/contracts/integrations";
+} from "@fruit/contracts/integrations";
 import { createIntegrationsRepository } from "@saas/db/integrations";
 import { createEventsRepository } from "@saas/db/events";
 import { createSqlExecutor } from "@saas/db/d1";

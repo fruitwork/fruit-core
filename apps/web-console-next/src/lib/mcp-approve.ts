@@ -1,4 +1,4 @@
-import type { McpApproval } from "@saas/contracts/mcp";
+import type { McpApproval } from "@fruit/contracts/mcp";
 
 // What an agent asks to do, in words a person can decide on (PW-58). Pure, so it is unit-tested
 // (tests/web-console-next/src/mcp-approve.test.ts). Everything here is shown as text.

@@ -13,7 +13,7 @@ import * as path from "node:path";
 
 import { describe, expect, it, vi } from "vitest";
 
-import type { FruitWork, RotateWebhookSecretResponse } from "@saas/sdk";
+import type { FruitWork, RotateWebhookSecretResponse } from "@fruit/sdk";
 
 import { runCli } from "../cli-runner.js";
 import { ContextStore } from "../context/store.js";

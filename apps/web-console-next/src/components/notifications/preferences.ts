@@ -2,7 +2,7 @@ import type {
   NotificationCategory,
   NotificationCategoryPreferences,
   NotificationPreference,
-} from "@saas/contracts/notifications";
+} from "@fruit/contracts/notifications";
 
 /**
  * Pure model for the notification-preferences page. Dependency-free so the

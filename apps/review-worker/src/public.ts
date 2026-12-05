@@ -1,4 +1,4 @@
-import type { PublicComment, PublicReviewRequest, PublicThread } from "@saas/contracts/review";
+import type { PublicComment, PublicReviewRequest, PublicThread } from "@fruit/contracts/review";
 import type { Comment, ReviewRequest, Thread } from "@saas/db/review";
 import { toPublic } from "./ids.js";
 

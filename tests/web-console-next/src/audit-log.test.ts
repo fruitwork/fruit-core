@@ -11,7 +11,7 @@ import {
   type AuditFilterFormValues,
   type AuditLogState,
 } from "@web-console-next/components/audit/audit-log";
-import type { PublicAuditEntry } from "@saas/contracts/events";
+import type { PublicAuditEntry } from "@fruit/contracts/events";
 
 function entry(over: Partial<PublicAuditEntry> = {}): PublicAuditEntry {
   return {

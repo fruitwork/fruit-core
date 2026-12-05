@@ -13,7 +13,7 @@
  *    mutate our billing state via webhooks; product gates read
  *    `billing_entitlements`. This seam is for purchase/manage/sync only.
  *  - No provider SDK types, secrets, raw payloads, or tokenized URLs cross this
- *    seam into `@saas/contracts`, the DB, `metadata`, or logs. Only the
+ *    seam into `@fruit/contracts`, the DB, `metadata`, or logs. Only the
  *    normalized, safe shapes below leave an adapter.
  */
 

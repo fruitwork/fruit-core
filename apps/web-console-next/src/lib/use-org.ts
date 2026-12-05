@@ -4,7 +4,7 @@ import * as React from "react";
 import { wrap } from "@/lib/api";
 import { useSession } from "@/lib/session";
 import { useApiQuery, qk } from "@/lib/query";
-import type { PublicOrganization } from "@saas/contracts/membership";
+import type { PublicOrganization } from "@fruit/contracts/membership";
 
 /**
  * Resolves an organization slug to its full record.

@@ -1,6 +1,6 @@
 import { r2Key, orgPrefix, keyBelongsTo, R2KeyError } from "@saas/shared/r2-keys";
-import { FILES_ERROR_CODES, BASE_VERSION_HEADER, TRASH_RETENTION_DAYS } from "@saas/contracts/files";
-import * as contracts from "@saas/contracts";
+import { FILES_ERROR_CODES, BASE_VERSION_HEADER, TRASH_RETENTION_DAYS } from "@fruit/contracts/files";
+import * as contracts from "@fruit/contracts";
 
 // Tenancy is the security boundary: every R2 key starts org/<orgId>/ and is
 // built by one helper that refuses anything that is not a canonical id.

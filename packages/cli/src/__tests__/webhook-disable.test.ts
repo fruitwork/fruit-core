@@ -8,7 +8,7 @@
 // The fake mirrors only the subset of the SDK the command touches.
 //
 // Unlike the enable test (Task 0114), `DisableWebhookEndpointResponse`
-// IS re-exported from `@saas/sdk`'s package index, so we import it
+// IS re-exported from `@fruit/sdk`'s package index, so we import it
 // directly and avoid local shape reconstruction.
 
 import { promises as fs } from "node:fs";
@@ -21,7 +21,7 @@ import type {
   FruitWork,
   PublicWebhookEndpoint,
   DisableWebhookEndpointResponse,
-} from "@saas/sdk";
+} from "@fruit/sdk";
 
 import { runCli } from "../cli-runner.js";
 import { ContextStore } from "../context/store.js";

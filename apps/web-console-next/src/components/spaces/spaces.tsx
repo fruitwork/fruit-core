@@ -3,7 +3,7 @@
 import * as React from "react";
 import Link from "next/link";
 import { Library, Link2, Plus, Sparkles, Trash2 } from "lucide-react";
-import { SPACE_LIMITS, type PublicSpace } from "@saas/contracts/spaces";
+import { SPACE_LIMITS, type PublicSpace } from "@fruit/contracts/spaces";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Checkbox } from "@/components/ui/checkbox";

@@ -13,8 +13,8 @@
     "extensionsToTreatAsEsm": [".ts"],
     "moduleNameMapper": {
       "^(\\.{1,2}/.*)\\.js$": "$1",
-      "^@saas/contracts$": "<rootDir>/../../packages/contracts/src/index.ts",
-      "^@saas/contracts/(.*)$": "<rootDir>/../../packages/contracts/src/$1.ts",
+      "^@fruit/contracts$": "<rootDir>/../../packages/contracts/src/index.ts",
+      "^@fruit/contracts/(.*)$": "<rootDir>/../../packages/contracts/src/$1.ts",
       "^@saas/policy-engine$": "<rootDir>/../../packages/policy-engine/src/index.ts",
       "^@policy-worker/(.*)$": "<rootDir>/../../apps/policy-worker/src/$1.ts"
     },
@@ -34,7 +34,7 @@
     "typescript": "^5.8.3"
   },
   "dependencies": {
-    "@saas/contracts": "workspace:*",
+    "@fruit/contracts": "workspace:*",
     "@saas/policy-engine": "workspace:*"
   }
 }

@@ -11,7 +11,7 @@ import { authorizeViaPolicy } from "../policy-client.js";
 import { errorResponse, successResponse, validationError } from "../http.js";
 import { uuidFromPublicId } from "@saas/db";
 import { toPublicSecretMetadata } from "../mappers.js";
-import type { PolicyResource } from "@saas/contracts/policy";
+import type { PolicyResource } from "@fruit/contracts/policy";
 import type { EncryptionAdapter } from "../encryption.js";
 
 const KEY_RE = /^[a-zA-Z][a-zA-Z0-9._-]{0,127}$/;

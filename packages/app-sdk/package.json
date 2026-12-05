@@ -1,0 +1,44 @@
+{
+  "name": "@fruit/app-sdk",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "Helpers for Fruit.work app workers and app pages: core bindings, the console's design tokens (/ui) and the JS side of fruit-host (/host)",
+  "exports": {
+    ".": "./src/index.ts",
+    "./ui": "./src/ui.ts",
+    "./host": "./src/host.ts"
+  },
+  "scripts": {
+    "build": "tsc --project tsconfig.build.json",
+    "typecheck": "tsc --noEmit",
+    "lint": "eslint src",
+    "test": "vitest run"
+  },
+  "peerDependencies": {
+    "@fruit/contracts": "workspace:^"
+  },
+  "devDependencies": {
+    "@fruit/contracts": "workspace:*",
+    "@saas/eslint-config": "workspace:*",
+    "@saas/tsconfig": "workspace:*",
+    "typescript": "^5.8.3",
+    "vitest": "^4.1.12",
+    "vite": "^6.4.6"
+  },
+  "license": "Apache-2.0",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/fruitwork/fruit-core.git",
+    "directory": "packages/app-sdk"
+  },
+  "files": ["dist", "README.md"],
+  "publishConfig": {
+    "exports": {
+      ".": { "types": "./dist/index.d.ts", "import": "./dist/index.js" },
+      "./ui": { "types": "./dist/ui.d.ts", "import": "./dist/ui.js" },
+      "./host": { "types": "./dist/host.d.ts", "import": "./dist/host.js" }
+    },
+    "types": "./dist/index.d.ts"
+  }
+}

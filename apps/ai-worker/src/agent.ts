@@ -1,4 +1,4 @@
-import { AGENT_LIMITS, AGENT_TOOL_BY_NAME, AGENT_TOOLS, type AgentMessage, type AgentStepResponse, type AgentToolCall } from "@saas/contracts/agent";
+import { AGENT_LIMITS, AGENT_TOOL_BY_NAME, AGENT_TOOLS, type AgentMessage, type AgentStepResponse, type AgentToolCall } from "@fruit/contracts/agent";
 import type { Drive } from "./drive.js";
 import { fromPublic } from "./ids.js";
 import type { Models } from "./model.js";

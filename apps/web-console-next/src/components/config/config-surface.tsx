@@ -4,12 +4,12 @@ import * as React from "react";
 import { z } from "@/lib/zod";
 import { Plus, SlidersHorizontal, Flag, Lock } from "lucide-react";
 import { useQueryClient } from "@tanstack/react-query";
-import type { ConfigScope } from "@saas/sdk";
+import type { ConfigScope } from "@fruit/sdk";
 import type {
   PublicSetting,
   PublicFeatureFlag,
   PublicSecretMetadata,
-} from "@saas/contracts/config";
+} from "@fruit/contracts/config";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
 import { Skeleton } from "@/components/ui/skeleton";

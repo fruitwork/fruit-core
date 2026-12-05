@@ -5,7 +5,7 @@ import type {
   EffectivePermissionsRequest,
   EffectivePermissionsResponse,
   MembershipFact,
-} from "@saas/contracts/policy";
+} from "@fruit/contracts/policy";
 import type { Uuid } from "@saas/db/ids";
 import type { Env } from "./env.js";
 

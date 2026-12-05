@@ -1,6 +1,6 @@
 import { toPublic } from "@ai-worker/ids";
 import { systemPrompt, SYSTEM_PROMPT } from "@ai-worker/ask";
-import { SPACE_LIMITS } from "@saas/contracts/spaces";
+import { SPACE_LIMITS } from "@fruit/contracts/spaces";
 import { aiWorld, fixturePdf, type AiWorld } from "./harness.js";
 
 // Spaces-lite (PW10) through ai-worker's router against the real files-worker: an owner makes a

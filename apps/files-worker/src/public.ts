@@ -1,7 +1,7 @@
 import type { Document, Folder, Grant, Guest, ShareLink, TrashEntry, Version } from "@saas/db/files";
-import type { PublicGrant, PublicGuest, PublicLink } from "@saas/contracts/sharing";
-import type { PublicDocument, PublicFolder, PublicTrashEntry, PublicVersion } from "@saas/contracts/files";
-import { TRASH_RETENTION_DAYS } from "@saas/contracts/files";
+import type { PublicGrant, PublicGuest, PublicLink } from "@fruit/contracts/sharing";
+import type { PublicDocument, PublicFolder, PublicTrashEntry, PublicVersion } from "@fruit/contracts/files";
+import { TRASH_RETENTION_DAYS } from "@fruit/contracts/files";
 import { toPublic } from "./ids.js";
 
 // Database rows → wire shapes. R2 keys never leave the worker.

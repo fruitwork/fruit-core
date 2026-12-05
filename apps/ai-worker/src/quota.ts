@@ -1,5 +1,5 @@
-import { AI_ENTITLEMENTS, AI_FREE_TIER } from "@saas/contracts/ai";
-import type { CheckBillingEntitlementResponse } from "@saas/contracts/billing";
+import { AI_ENTITLEMENTS, AI_FREE_TIER } from "@fruit/contracts/ai";
+import type { CheckBillingEntitlementResponse } from "@fruit/contracts/billing";
 import type { SqlExecutor } from "@saas/db/d1";
 import type { Env } from "./env.js";
 

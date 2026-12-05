@@ -1,4 +1,4 @@
-import type { McpApproval, McpAuthorizeDecisionResponse, McpAuthorizeParams, McpAuthorizeRequestResponse, McpConnection, McpToolInfo, McpTrustedKey } from "@saas/contracts/mcp";
+import type { McpApproval, McpAuthorizeDecisionResponse, McpAuthorizeParams, McpAuthorizeRequestResponse, McpConnection, McpToolInfo, McpTrustedKey } from "@fruit/contracts/mcp";
 
 import type { RequestOptions, Transport } from "./transport.js";
 

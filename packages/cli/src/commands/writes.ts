@@ -1,6 +1,6 @@
 // Write command handlers (Task 0101).
 //
-// Each handler is a thin adapter over an `@saas/sdk` resource client. The
+// Each handler is a thin adapter over an `@fruit/sdk` resource client. The
 // CLI never auto-generates an `Idempotency-Key`: every write command
 // reads `--idempotency-key=KEY` from the parsed flags and forwards it
 // verbatim into the SDK's `RequestOptions.idempotencyKey`. When the user

@@ -2,7 +2,7 @@ import type { Env } from "../env.js";
 import type {
   GetNotificationPreferencesResponse,
   NotificationPreference,
-} from "@saas/contracts/notifications";
+} from "@fruit/contracts/notifications";
 import { createSqlExecutor } from "@saas/db/d1";
 import {
   createNotificationsRepository,

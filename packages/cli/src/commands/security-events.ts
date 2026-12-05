@@ -44,7 +44,7 @@ import type { CommandContext, CommandResult } from "../router.js";
 import type {
   PublicSecurityEvent,
   ListSecurityEventsQuery,
-} from "@saas/sdk";
+} from "@fruit/sdk";
 import { UsageError } from "../errors.js";
 import { formatOutput } from "../output/index.js";
 

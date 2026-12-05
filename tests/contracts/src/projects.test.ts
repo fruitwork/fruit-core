@@ -11,7 +11,7 @@ import type {
   GetEnvironmentResponse,
   ListEnvironmentsResponse,
   ArchiveEnvironmentResponse,
-} from "@saas/contracts/projects";
+} from "@fruit/contracts/projects";
 
 describe("contracts: project types", () => {
   it("PublicProject shape includes orgId and status fields", () => {

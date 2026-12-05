@@ -4,7 +4,7 @@
 // module, register it in `PROVIDERS`, and teach `getConfiguredProvider` how to
 // read its client id/secret from `Env`. The handlers and service stay generic.
 
-import type { OAuthProviderInfo } from "@saas/contracts/auth";
+import type { OAuthProviderInfo } from "@fruit/contracts/auth";
 import type { Env } from "../env.js";
 import { getRedirectBaseOrigin, getStateSecret } from "./config.js";
 import { githubProvider } from "./github.js";

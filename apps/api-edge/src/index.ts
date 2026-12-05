@@ -1,5 +1,5 @@
 import { createD1Adapter } from "@saas/db/d1";
-import type { HealthStatus } from "@saas/contracts/health";
+import type { HealthStatus } from "@fruit/contracts/health";
 import type { Env } from "./env";
 import { resolveRequestId, notFound } from "./http";
 import { handlePreflight, applyCorsHeaders } from "./cors";

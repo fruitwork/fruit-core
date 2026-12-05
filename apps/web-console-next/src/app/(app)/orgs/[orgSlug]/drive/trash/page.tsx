@@ -4,7 +4,7 @@ import * as React from "react";
 import Link from "next/link";
 import { useParams } from "next/navigation";
 import { ArrowLeft, FileText, Folder, RotateCcw, Trash2 } from "lucide-react";
-import type { PublicTrashEntry } from "@saas/contracts/files";
+import type { PublicTrashEntry } from "@fruit/contracts/files";
 import { OrgScope } from "@/components/shell/org-scope";
 import { Button } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/skeleton";

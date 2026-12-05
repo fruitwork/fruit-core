@@ -9,7 +9,7 @@ import type {
   RevokeInvitationResponse,
   UpdateMemberRoleRequest,
   UpdateMemberRoleResponse,
-} from "@saas/contracts/membership";
+} from "@fruit/contracts/membership";
 
 import type { RequestOptions, Transport } from "./transport.js";
 

@@ -22,7 +22,7 @@ import type {
   UpdateWebhookEndpointResponse,
   UpdateWebhookSubscriptionRequest,
   UpdateWebhookSubscriptionResponse,
-} from "@saas/contracts/webhooks";
+} from "@fruit/contracts/webhooks";
 
 import type { RequestOptions, Transport } from "./transport.js";
 

@@ -1,4 +1,4 @@
-import { SINGLE_UPLOAD_MAX_BYTES, UPLOAD_PART_BYTES, UPLOAD_TTL_HOURS } from "@saas/contracts/files";
+import { SINGLE_UPLOAD_MAX_BYTES, UPLOAD_PART_BYTES, UPLOAD_TTL_HOURS } from "@fruit/contracts/files";
 import type { Uuid } from "@saas/db/ids";
 import type { Upload } from "@saas/db/files";
 import { r2Key } from "@saas/shared/r2-keys";

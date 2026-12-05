@@ -10,7 +10,7 @@ import {
   INTEGRATION_EVENT_TYPES,
   type IntegrationEventType,
   type ScmEventType,
-} from "@saas/contracts/integrations";
+} from "@fruit/contracts/integrations";
 import {
   createIntegrationsRepository,
   type InboundDelivery,

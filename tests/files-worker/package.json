@@ -20,7 +20,7 @@
     "typescript": "^5.8.3"
   },
   "dependencies": {
-    "@saas/contracts": "workspace:*",
+    "@fruit/contracts": "workspace:*",
     "@saas/db": "workspace:*",
     "@saas/policy-engine": "workspace:*",
     "@saas/shared": "workspace:*"
@@ -32,8 +32,8 @@
     ],
     "moduleNameMapper": {
       "^(\\.{1,2}/.*)\\.js$": "$1",
-      "^@saas/contracts$": "<rootDir>/../../packages/contracts/src/index.ts",
-      "^@saas/contracts/(.*)$": "<rootDir>/../../packages/contracts/src/$1.ts",
+      "^@fruit/contracts$": "<rootDir>/../../packages/contracts/src/index.ts",
+      "^@fruit/contracts/(.*)$": "<rootDir>/../../packages/contracts/src/$1.ts",
       "^@saas/shared$": "<rootDir>/../../packages/shared/src/index.ts",
       "^@saas/shared/(.*)$": "<rootDir>/../../packages/shared/src/$1.ts",
       "^@saas/policy-engine$": "<rootDir>/../../packages/policy-engine/src/index.ts",

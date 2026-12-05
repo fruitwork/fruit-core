@@ -7,7 +7,7 @@ import { handlePutPreferences } from "./handlers/put-preferences.js";
 import { handleCreateSuppression } from "./handlers/create-suppression.js";
 import { errorResponse, notFound, methodNotAllowed } from "./http.js";
 import { generateRequestId } from "./ids.js";
-import { NOTIFICATIONS_INTERNAL_ACTOR_VALUES } from "@saas/contracts/notifications";
+import { NOTIFICATIONS_INTERNAL_ACTOR_VALUES } from "@fruit/contracts/notifications";
 
 const REQUEST_ID_RE = /^[\w-]{1,128}$/;
 const INTERNAL_ACTOR_HEADER = "x-internal-actor";

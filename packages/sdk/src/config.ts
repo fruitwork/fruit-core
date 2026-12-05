@@ -15,7 +15,7 @@ import type {
   UpdateFeatureFlagResponse,
   UpdateSettingRequest,
   UpdateSettingResponse,
-} from "@saas/contracts/config";
+} from "@fruit/contracts/config";
 
 import type { RequestOptions, Transport } from "./transport.js";
 

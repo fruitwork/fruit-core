@@ -10,7 +10,7 @@
 //   - Boolean flags pass `true`. The first positional that does NOT match a
 //     registered subcommand starts the positional list for that command.
 
-import type { FruitWork } from "@saas/sdk";
+import type { FruitWork } from "@fruit/sdk";
 
 import type { OutputMode } from "./output/index.js";
 import type { TokenStore } from "./token-store/types.js";

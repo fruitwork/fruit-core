@@ -1,4 +1,4 @@
-import { AGENT_TOOL_BY_NAME, PROVENANCE_MAX_BYTES, type VersionProvenance } from "@saas/contracts/agent";
+import { AGENT_TOOL_BY_NAME, PROVENANCE_MAX_BYTES, type VersionProvenance } from "@fruit/contracts/agent";
 
 // Edit by chat (PW9): a save made with the assistant names the tools that changed the document
 // (header x-fruit-core-provenance: base64url of JSON). Only a person's save can carry it; the

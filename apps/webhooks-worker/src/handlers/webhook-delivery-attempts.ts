@@ -6,12 +6,12 @@ import { createSqlExecutor } from "@saas/db/d1";
 import { fetchAuthorizationContext } from "../membership-client.js";
 import { authorizeViaPolicy } from "../policy-client.js";
 import { errorResponse, successResponse, listResponse, validationError, withTimings } from "../http.js";
-import { createTimings } from "@saas/contracts/timing";
+import { createTimings } from "@fruit/contracts/timing";
 import { toPublicDeliveryAttempt } from "../mappers.js";
 import { parsePageParams, encodeCursor } from "../pagination.js";
 import { replayDeliveryAttempt } from "../delivery.js";
 import { createEncryptionAdapter } from "../encryption.js";
-import type { PolicyResource } from "@saas/contracts/policy";
+import type { PolicyResource } from "@fruit/contracts/policy";
 
 async function authorizeWebhookRead(
   env: Env,

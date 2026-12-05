@@ -1,4 +1,4 @@
-import type { PublicGrant, PublicLink } from "@saas/contracts/sharing";
+import type { PublicGrant, PublicLink } from "@fruit/contracts/sharing";
 import { expiresAt, grantSubject, inheritedNote, isSharedPath, linkSummary, principalFrom, roleLabel, shareLinkUrl, sortGrants } from "../../../apps/web-console-next/src/lib/sharing";
 
 // The share dialog's and Shared with me's pure helpers (PW3).

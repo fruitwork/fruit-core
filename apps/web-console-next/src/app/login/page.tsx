@@ -14,7 +14,7 @@ import { wrap, createClient } from "@/lib/api";
 import { consoleTitle } from "@/lib/app-config";
 import { useToast } from "@/components/ui/toast";
 import { ZodForm } from "@/components/ui/zod-form";
-import type { OAuthProviderInfo } from "@saas/contracts/auth";
+import type { OAuthProviderInfo } from "@fruit/contracts/auth";
 
 const emailSchema = z.object({
   email: z.string().email("Enter a valid email"),

@@ -5,8 +5,8 @@ import type {
   NotificationProvider,
   NotificationDeliveryStatus,
   NotificationAttempt,
-} from "@saas/contracts/notifications";
-import { NOTIFICATION_EVENT_TYPES } from "@saas/contracts/notifications";
+} from "@fruit/contracts/notifications";
+import { NOTIFICATION_EVENT_TYPES } from "@fruit/contracts/notifications";
 import type {
   NotificationsRepository,
   StoredNotification,

@@ -3,7 +3,7 @@
 import * as React from "react";
 import { useParams } from "next/navigation";
 import { Bot, ShieldAlert } from "lucide-react";
-import type { McpApproval } from "@saas/contracts/mcp";
+import type { McpApproval } from "@fruit/contracts/mcp";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Skeleton } from "@/components/ui/skeleton";

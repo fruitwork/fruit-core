@@ -2,7 +2,7 @@ import { handleCreateOrganization } from "@membership-worker/handlers/create-org
 import { decideOrgCreationGate } from "@membership-worker/billing-client";
 import type { Env } from "@membership-worker/env";
 import type { ActorContext } from "@membership-worker/router";
-import type { CheckBillingEntitlementResponse } from "@saas/contracts/billing";
+import type { CheckBillingEntitlementResponse } from "@fruit/contracts/billing";
 import type { Organization, MembershipResult, BootstrapOrganizationInput } from "@saas/db/membership";
 
 const ACTOR: ActorContext = { subjectId: "usr_1", subjectType: "user" };

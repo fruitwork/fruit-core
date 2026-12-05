@@ -1,5 +1,5 @@
 import type { Setting, FeatureFlag, SecretMetadata } from "@saas/db/config";
-import type { PublicSetting, PublicFeatureFlag, PublicSecretMetadata } from "@saas/contracts/config";
+import type { PublicSetting, PublicFeatureFlag, PublicSecretMetadata } from "@fruit/contracts/config";
 import {
   orgPublicId,
   settingPublicId,

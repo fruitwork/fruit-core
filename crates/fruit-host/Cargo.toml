@@ -1,0 +1,10 @@
+[package]
+name = "fruit-host"
+version = "0.1.0"
+edition = "2021"
+license = "Apache-2.0"
+description = "The trait every Fruit.work app bridge implements, so core's console can host the app's editor"
+repository = "https://github.com/fruitwork/fruit-core"
+rust-version = "1.75"
+
+[dependencies]

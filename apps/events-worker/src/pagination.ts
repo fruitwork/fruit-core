@@ -76,7 +76,7 @@ export function decodeCursor(raw: string): DecodedCursor | null {
 /** Conservative identifier charset, mirroring CATEGORY_RE bounds. */
 const FILTER_VALUE_RE = /^[A-Za-z0-9_.:\-]{1,128}$/;
 
-/** Closed actor-type set (EventActorType in @saas/contracts/events). */
+/** Closed actor-type set (EventActorType in @fruit/contracts/events). */
 const ACTOR_TYPES = new Set(["user", "service_principal", "workflow", "system"]);
 
 export interface AuditFilterParams {

@@ -4,7 +4,7 @@ import type {
   MembershipFact,
   PolicyResource,
   PolicySubject,
-} from "@saas/contracts/policy";
+} from "@fruit/contracts/policy";
 
 export interface AuthorizeResult {
   allow: boolean;

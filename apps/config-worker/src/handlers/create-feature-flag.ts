@@ -10,7 +10,7 @@ import { fetchAuthorizationContext } from "../membership-client.js";
 import { authorizeViaPolicy } from "../policy-client.js";
 import { errorResponse, successResponse, validationError } from "../http.js";
 import { toPublicFeatureFlag } from "../mappers.js";
-import type { PolicyResource } from "@saas/contracts/policy";
+import type { PolicyResource } from "@fruit/contracts/policy";
 
 const FLAG_KEY_RE = /^[a-zA-Z][a-zA-Z0-9._-]{0,127}$/;
 

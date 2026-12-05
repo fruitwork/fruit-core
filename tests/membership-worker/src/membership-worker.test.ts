@@ -15,7 +15,7 @@ import { handleCreateInvitation } from "@membership-worker/handlers/create-invit
 import { handleListInvitations } from "@membership-worker/handlers/list-invitations";
 import { handleRevokeInvitation } from "@membership-worker/handlers/revoke-invitation";
 import { handleAcceptInvitation } from "@membership-worker/handlers/accept-invitation";
-import type { CheckBillingEntitlementResponse } from "@saas/contracts/billing";
+import type { CheckBillingEntitlementResponse } from "@fruit/contracts/billing";
 import type { checkBillingEntitlement } from "@membership-worker/billing-client";
 import type {
   AcceptInvitationInput,

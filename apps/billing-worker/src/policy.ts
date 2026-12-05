@@ -1,6 +1,6 @@
 import type { Env } from "./env.js";
 import type { ActorContext } from "./router.js";
-import type { PolicyResource } from "@saas/contracts/policy";
+import type { PolicyResource } from "@fruit/contracts/policy";
 import { errorResponse } from "./http.js";
 import { fetchAuthorizationContext } from "./membership-client.js";
 import { authorizeViaPolicy } from "./policy-client.js";

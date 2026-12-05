@@ -1,7 +1,7 @@
 import type { Env } from "../env.js";
 import type { ActorContext } from "../router.js";
-import type { PublicQuotaViolation } from "@saas/contracts/metering";
-import type { PolicyResource } from "@saas/contracts/policy";
+import type { PublicQuotaViolation } from "@fruit/contracts/metering";
+import type { PolicyResource } from "@fruit/contracts/policy";
 import type { QuotaViolation } from "@saas/db/metering";
 import { createSqlExecutor } from "@saas/db/d1";
 import { createMeteringRepository } from "@saas/db/metering";

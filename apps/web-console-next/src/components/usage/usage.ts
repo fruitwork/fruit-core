@@ -5,7 +5,7 @@
  * preset → ISO window math, the cursor "Load more" accumulation, and the
  * display shapers can be unit-tested in isolation. The React wiring lives in
  * `app/(app)/orgs/[orgSlug]/usage/page.tsx`. All wire I/O goes through
- * `@saas/sdk` (`metering.getUsageSummary` / `listQuotaViolations`).
+ * `@fruit/sdk` (`metering.getUsageSummary` / `listQuotaViolations`).
  *
  * API reality this surface honors: there is no "list metrics" endpoint, so the
  * usage summary requires the operator to name a metric key (we offer common
@@ -17,7 +17,7 @@ import type {
   ListQuotaViolationsRequest,
   PublicUsageRollup,
   PublicQuotaViolation,
-} from "@saas/contracts/metering";
+} from "@fruit/contracts/metering";
 
 // ---------------------------------------------------------------------------
 // Usage summary query

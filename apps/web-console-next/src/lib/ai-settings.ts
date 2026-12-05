@@ -1,6 +1,6 @@
 // The organization's AI switch in the console (PW-93): the org feature flag `ai.disabled`, which
 // ai-worker reads before every question. No flag, or the flag off, means AI is on.
-import type { PublicFeatureFlag } from "@saas/contracts/config";
+import type { PublicFeatureFlag } from "@fruit/contracts/config";
 
 export const AI_DISABLED_FLAG = "ai.disabled";
 

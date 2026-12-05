@@ -1,5 +1,5 @@
 // Ask from the console's drive (PW-83): the answer's [n] markers, matched to their citations.
-import type { Citation } from "@saas/contracts/ai";
+import type { Citation } from "@fruit/contracts/ai";
 
 export type AnswerPart = { text: string } | { n: number; citation: Citation };
 

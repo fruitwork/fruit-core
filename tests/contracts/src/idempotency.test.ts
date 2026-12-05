@@ -3,7 +3,7 @@ import {
   IDEMPOTENCY_KEY_MAX_LENGTH,
   describeIdempotencyKeyParseError,
   parseIdempotencyKey,
-} from "@saas/contracts/idempotency";
+} from "@fruit/contracts/idempotency";
 
 describe("packages/contracts idempotency", () => {
   describe("IDEMPOTENCY_KEY_HEADER", () => {

@@ -37,7 +37,7 @@ importers:
 
   apps/admin-worker:
     dependencies:
-      '@saas/contracts':
+      '@fruit/contracts':
         specifier: workspace:*
         version: link:../../packages/contracts
       '@saas/db':
@@ -62,7 +62,7 @@ importers:
 
   apps/ai-worker:
     dependencies:
-      '@saas/contracts':
+      '@fruit/contracts':
         specifier: workspace:*
         version: link:../../packages/contracts
       '@saas/db':
@@ -90,7 +90,7 @@ importers:
 
   apps/api-edge:
     dependencies:
-      '@saas/contracts':
+      '@fruit/contracts':
         specifier: workspace:*
         version: link:../../packages/contracts
       '@saas/db':
@@ -115,12 +115,12 @@ importers:
 
   apps/billing-worker:
     dependencies:
+      '@fruit/contracts':
+        specifier: workspace:*
+        version: link:../../packages/contracts
       '@polar-sh/sdk':
         specifier: ^0.48.1
         version: 0.48.1
-      '@saas/contracts':
-        specifier: workspace:*
-        version: link:../../packages/contracts
       '@saas/db':
         specifier: workspace:*
         version: link:../../packages/db
@@ -143,7 +143,7 @@ importers:
 
   apps/config-worker:
     dependencies:
-      '@saas/contracts':
+      '@fruit/contracts':
         specifier: workspace:*
         version: link:../../packages/contracts
       '@saas/db':
@@ -168,7 +168,7 @@ importers:
 
   apps/events-worker:
     dependencies:
-      '@saas/contracts':
+      '@fruit/contracts':
         specifier: workspace:*
         version: link:../../packages/contracts
       '@saas/db':
@@ -193,7 +193,7 @@ importers:
 
   apps/files-worker:
     dependencies:
-      '@saas/contracts':
+      '@fruit/contracts':
         specifier: workspace:*
         version: link:../../packages/contracts
       '@saas/db':
@@ -224,7 +224,7 @@ importers:
 
   apps/identity-worker:
     dependencies:
-      '@saas/contracts':
+      '@fruit/contracts':
         specifier: workspace:*
         version: link:../../packages/contracts
       '@saas/db':
@@ -252,7 +252,7 @@ importers:
 
   apps/integrations-worker:
     dependencies:
-      '@saas/contracts':
+      '@fruit/contracts':
         specifier: workspace:*
         version: link:../../packages/contracts
       '@saas/db':
@@ -277,7 +277,7 @@ importers:
 
   apps/mcp-worker:
     dependencies:
-      '@saas/contracts':
+      '@fruit/contracts':
         specifier: workspace:*
         version: link:../../packages/contracts
       '@saas/db':
@@ -305,7 +305,7 @@ importers:
 
   apps/membership-worker:
     dependencies:
-      '@saas/contracts':
+      '@fruit/contracts':
         specifier: workspace:*
         version: link:../../packages/contracts
       '@saas/db':
@@ -333,7 +333,7 @@ importers:
 
   apps/metering-worker:
     dependencies:
-      '@saas/contracts':
+      '@fruit/contracts':
         specifier: workspace:*
         version: link:../../packages/contracts
       '@saas/db':
@@ -358,7 +358,7 @@ importers:
 
   apps/notifications-worker:
     dependencies:
-      '@saas/contracts':
+      '@fruit/contracts':
         specifier: workspace:*
         version: link:../../packages/contracts
       '@saas/db':
@@ -383,7 +383,7 @@ importers:
 
   apps/policy-worker:
     dependencies:
-      '@saas/contracts':
+      '@fruit/contracts':
         specifier: workspace:*
         version: link:../../packages/contracts
       '@saas/policy-engine':
@@ -408,7 +408,7 @@ importers:
 
   apps/projects-worker:
     dependencies:
-      '@saas/contracts':
+      '@fruit/contracts':
         specifier: workspace:*
         version: link:../../packages/contracts
       '@saas/db':
@@ -433,7 +433,7 @@ importers:
 
   apps/review-worker:
     dependencies:
-      '@saas/contracts':
+      '@fruit/contracts':
         specifier: workspace:*
         version: link:../../packages/contracts
       '@saas/db':
@@ -476,6 +476,12 @@ importers:
 
   apps/web-console-next:
     dependencies:
+      '@fruit/contracts':
+        specifier: workspace:*
+        version: link:../../packages/contracts
+      '@fruit/sdk':
+        specifier: workspace:*
+        version: link:../../packages/sdk
       '@hookform/resolvers':
         specifier: ^5.2.2
         version: 5.9.2(@sinclair/typebox@0.27.12)(@standard-schema/spec@1.1.0)(react-hook-form@7.90.0(@types/react@19.3.0)(react@19.2.9))(zod@4.6.7)
@@ -506,12 +512,6 @@ importers:
       '@radix-ui/react-tooltip':
         specifier: ^1.1.3
         version: 1.4.1(@types/react-dom@19.3.0(@types/react@19.3.0))(@types/react@19.3.0)(react-dom@19.2.9(react@19.2.9))(react@19.2.9)
-      '@saas/contracts':
-        specifier: workspace:*
-        version: link:../../packages/contracts
-      '@saas/sdk':
-        specifier: workspace:*
-        version: link:../../packages/sdk
       '@tanstack/react-query':
         specifier: ^5.62.7
         version: 5.104.2(react@19.2.9)
@@ -594,7 +594,7 @@ importers:
 
   apps/webhooks-worker:
     dependencies:
-      '@saas/contracts':
+      '@fruit/contracts':
         specifier: workspace:*
         version: link:../../packages/contracts
       '@saas/db':
@@ -617,9 +617,30 @@ importers:
         specifier: ^4.14.0
         version: 4.150.0(@cloudflare/workers-types@4.20260702.1)
 
+  packages/app-sdk:
+    devDependencies:
+      '@fruit/contracts':
+        specifier: workspace:*
+        version: link:../contracts
+      '@saas/eslint-config':
+        specifier: workspace:*
+        version: link:../../tooling/eslint
+      '@saas/tsconfig':
+        specifier: workspace:*
+        version: link:../../tooling/tsconfig
+      typescript:
+        specifier: ^5.8.3
+        version: 5.9.3
+      vite:
+        specifier: ^6.4.6
+        version: 6.4.6(@types/node@22.20.5)(jiti@1.21.7)(terser@5.46.0)(yaml@2.9.1)
+      vitest:
+        specifier: ^4.1.12
+        version: 4.1.12(@types/node@22.20.5)(vite@6.4.6(@types/node@22.20.5)(jiti@1.21.7)(terser@5.46.0)(yaml@2.9.1))
+
   packages/cli:
     dependencies:
-      '@saas/sdk':
+      '@fruit/sdk':
         specifier: workspace:*
         version: link:../sdk
       '@saas/webhook-verifier':
@@ -681,7 +702,7 @@ importers:
 
   packages/notifications-client:
     dependencies:
-      '@saas/contracts':
+      '@fruit/contracts':
         specifier: workspace:*
         version: link:../contracts
     devDependencies:
@@ -700,7 +721,7 @@ importers:
 
   packages/policy-engine:
     dependencies:
-      '@saas/contracts':
+      '@fruit/contracts':
         specifier: workspace:*
         version: link:../contracts
     devDependencies:
@@ -715,11 +736,10 @@ importers:
         version: 5.9.3
 
   packages/sdk:
-    dependencies:
-      '@saas/contracts':
+    devDependencies:
+      '@fruit/contracts':
         specifier: workspace:*
         version: link:../contracts
-    devDependencies:
       '@saas/eslint-config':
         specifier: workspace:*
         version: link:../../tooling/eslint
@@ -750,7 +770,7 @@ importers:
 
   packages/testing:
     dependencies:
-      '@saas/contracts':
+      '@fruit/contracts':
         specifier: workspace:*
         version: link:../contracts
       '@saas/db':
@@ -787,7 +807,7 @@ importers:
 
   tests/admin-worker:
     dependencies:
-      '@saas/contracts':
+      '@fruit/contracts':
         specifier: workspace:*
         version: link:../../packages/contracts
       '@saas/db':
@@ -821,7 +841,7 @@ importers:
 
   tests/ai-worker:
     dependencies:
-      '@saas/contracts':
+      '@fruit/contracts':
         specifier: workspace:*
         version: link:../../packages/contracts
       '@saas/db':
@@ -864,7 +884,7 @@ importers:
 
   tests/api-edge:
     dependencies:
-      '@saas/contracts':
+      '@fruit/contracts':
         specifier: workspace:*
         version: link:../../packages/contracts
     devDependencies:
@@ -895,7 +915,7 @@ importers:
 
   tests/billing-worker:
     dependencies:
-      '@saas/contracts':
+      '@fruit/contracts':
         specifier: workspace:*
         version: link:../../packages/contracts
     devDependencies:
@@ -926,7 +946,7 @@ importers:
 
   tests/config-worker:
     dependencies:
-      '@saas/contracts':
+      '@fruit/contracts':
         specifier: workspace:*
         version: link:../../packages/contracts
     devDependencies:
@@ -957,7 +977,7 @@ importers:
 
   tests/contracts:
     dependencies:
-      '@saas/contracts':
+      '@fruit/contracts':
         specifier: workspace:*
         version: link:../../packages/contracts
       '@saas/testing':
@@ -1016,7 +1036,7 @@ importers:
 
   tests/events-worker:
     dependencies:
-      '@saas/contracts':
+      '@fruit/contracts':
         specifier: workspace:*
         version: link:../../packages/contracts
     devDependencies:
@@ -1047,7 +1067,7 @@ importers:
 
   tests/files-worker:
     dependencies:
-      '@saas/contracts':
+      '@fruit/contracts':
         specifier: workspace:*
         version: link:../../packages/contracts
       '@saas/db':
@@ -1087,7 +1107,7 @@ importers:
 
   tests/identity-worker:
     dependencies:
-      '@saas/contracts':
+      '@fruit/contracts':
         specifier: workspace:*
         version: link:../../packages/contracts
       '@saas/db':
@@ -1121,7 +1141,7 @@ importers:
 
   tests/integrations-worker:
     dependencies:
-      '@saas/contracts':
+      '@fruit/contracts':
         specifier: workspace:*
         version: link:../../packages/contracts
       '@saas/db':
@@ -1155,7 +1175,7 @@ importers:
 
   tests/mcp-worker:
     dependencies:
-      '@saas/contracts':
+      '@fruit/contracts':
         specifier: workspace:*
         version: link:../../packages/contracts
       '@saas/db':
@@ -1198,7 +1218,7 @@ importers:
 
   tests/membership-worker:
     dependencies:
-      '@saas/contracts':
+      '@fruit/contracts':
         specifier: workspace:*
         version: link:../../packages/contracts
       '@saas/db':
@@ -1232,7 +1252,7 @@ importers:
 
   tests/metering-worker:
     dependencies:
-      '@saas/contracts':
+      '@fruit/contracts':
         specifier: workspace:*
         version: link:../../packages/contracts
     devDependencies:
@@ -1263,7 +1283,7 @@ importers:
 
   tests/notifications-client:
     dependencies:
-      '@saas/contracts':
+      '@fruit/contracts':
         specifier: workspace:*
         version: link:../../packages/contracts
       '@saas/notifications-client':
@@ -1297,7 +1317,7 @@ importers:
 
   tests/notifications-worker:
     dependencies:
-      '@saas/contracts':
+      '@fruit/contracts':
         specifier: workspace:*
         version: link:../../packages/contracts
       '@saas/db':
@@ -1331,7 +1351,7 @@ importers:
 
   tests/policy-engine:
     dependencies:
-      '@saas/contracts':
+      '@fruit/contracts':
         specifier: workspace:*
         version: link:../../packages/contracts
       '@saas/policy-engine':
@@ -1359,7 +1379,7 @@ importers:
 
   tests/policy-worker:
     dependencies:
-      '@saas/contracts':
+      '@fruit/contracts':
         specifier: workspace:*
         version: link:../../packages/contracts
       '@saas/policy-engine':
@@ -1393,7 +1413,7 @@ importers:
 
   tests/projects-worker:
     dependencies:
-      '@saas/contracts':
+      '@fruit/contracts':
         specifier: workspace:*
         version: link:../../packages/contracts
     devDependencies:
@@ -1424,7 +1444,7 @@ importers:
 
   tests/review-worker:
     dependencies:
-      '@saas/contracts':
+      '@fruit/contracts':
         specifier: workspace:*
         version: link:../../packages/contracts
       '@saas/db':
@@ -1467,7 +1487,7 @@ importers:
 
   tests/web-console-next:
     devDependencies:
-      '@saas/contracts':
+      '@fruit/contracts':
         specifier: workspace:*
         version: link:../../packages/contracts
       '@saas/eslint-config':
@@ -1503,7 +1523,7 @@ importers:
 
   tests/webhooks-worker:
     dependencies:
-      '@saas/contracts':
+      '@fruit/contracts':
         specifier: workspace:*
         version: link:../../packages/contracts
     devDependencies:
@@ -9964,7 +9984,7 @@ snapshots:
       '@typescript-eslint/parser': 8.59.2(eslint@9.39.4(jiti@1.21.7))(typescript@5.9.3)
       eslint: 9.39.4(jiti@1.21.7)
       eslint-import-resolver-node: 0.3.10
-      eslint-import-resolver-typescript: 3.10.1(eslint-plugin-import@2.32.0)(eslint@9.39.4(jiti@1.21.7))
+      eslint-import-resolver-typescript: 3.10.1(eslint-plugin-import@2.32.0(@typescript-eslint/parser@8.59.2(eslint@9.39.4(jiti@1.21.7))(typescript@5.9.3))(eslint@9.39.4(jiti@1.21.7)))(eslint@9.39.4(jiti@1.21.7))
       eslint-plugin-import: 2.32.0(@typescript-eslint/parser@8.59.2(eslint@9.39.4(jiti@1.21.7))(typescript@5.9.3))(eslint-import-resolver-typescript@3.10.1)(eslint@9.39.4(jiti@1.21.7))
       eslint-plugin-jsx-a11y: 6.10.2(eslint@9.39.4(jiti@1.21.7))
       eslint-plugin-react: 7.37.5(eslint@9.39.4(jiti@1.21.7))
@@ -9984,7 +10004,7 @@ snapshots:
     transitivePeerDependencies:
       - supports-color
 
-  eslint-import-resolver-typescript@3.10.1(eslint-plugin-import@2.32.0)(eslint@9.39.4(jiti@1.21.7)):
+  eslint-import-resolver-typescript@3.10.1(eslint-plugin-import@2.32.0(@typescript-eslint/parser@8.59.2(eslint@9.39.4(jiti@1.21.7))(typescript@5.9.3))(eslint@9.39.4(jiti@1.21.7)))(eslint@9.39.4(jiti@1.21.7)):
     dependencies:
       '@nolyfill/is-core-module': 1.0.39
       debug: 4.4.3
@@ -9999,14 +10019,14 @@ snapshots:
     transitivePeerDependencies:
       - supports-color
 
-  eslint-module-utils@2.14.0(@typescript-eslint/parser@8.59.2(eslint@9.39.4(jiti@1.21.7))(typescript@5.9.3))(eslint-import-resolver-node@0.3.10)(eslint-import-resolver-typescript@3.10.1)(eslint@9.39.4(jiti@1.21.7)):
+  eslint-module-utils@2.14.0(@typescript-eslint/parser@8.59.2(eslint@9.39.4(jiti@1.21.7))(typescript@5.9.3))(eslint-import-resolver-node@0.3.10)(eslint-import-resolver-typescript@3.10.1(eslint-plugin-import@2.32.0(@typescript-eslint/parser@8.59.2(eslint@9.39.4(jiti@1.21.7))(typescript@5.9.3))(eslint@9.39.4(jiti@1.21.7)))(eslint@9.39.4(jiti@1.21.7)))(eslint@9.39.4(jiti@1.21.7)):
     dependencies:
       debug: 3.2.7
     optionalDependencies:
       '@typescript-eslint/parser': 8.59.2(eslint@9.39.4(jiti@1.21.7))(typescript@5.9.3)
       eslint: 9.39.4(jiti@1.21.7)
       eslint-import-resolver-node: 0.3.10
-      eslint-import-resolver-typescript: 3.10.1(eslint-plugin-import@2.32.0)(eslint@9.39.4(jiti@1.21.7))
+      eslint-import-resolver-typescript: 3.10.1(eslint-plugin-import@2.32.0(@typescript-eslint/parser@8.59.2(eslint@9.39.4(jiti@1.21.7))(typescript@5.9.3))(eslint@9.39.4(jiti@1.21.7)))(eslint@9.39.4(jiti@1.21.7))
     transitivePeerDependencies:
       - supports-color
 
@@ -10021,7 +10041,7 @@ snapshots:
       doctrine: 2.1.0
       eslint: 9.39.4(jiti@1.21.7)
       eslint-import-resolver-node: 0.3.10
-      eslint-module-utils: 2.14.0(@typescript-eslint/parser@8.59.2(eslint@9.39.4(jiti@1.21.7))(typescript@5.9.3))(eslint-import-resolver-node@0.3.10)(eslint-import-resolver-typescript@3.10.1)(eslint@9.39.4(jiti@1.21.7))
+      eslint-module-utils: 2.14.0(@typescript-eslint/parser@8.59.2(eslint@9.39.4(jiti@1.21.7))(typescript@5.9.3))(eslint-import-resolver-node@0.3.10)(eslint-import-resolver-typescript@3.10.1(eslint-plugin-import@2.32.0(@typescript-eslint/parser@8.59.2(eslint@9.39.4(jiti@1.21.7))(typescript@5.9.3))(eslint@9.39.4(jiti@1.21.7)))(eslint@9.39.4(jiti@1.21.7)))(eslint@9.39.4(jiti@1.21.7))
       hasown: 2.0.4
       is-core-module: 2.17.0
       is-glob: 4.0.3

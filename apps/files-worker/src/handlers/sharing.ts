@@ -1,4 +1,4 @@
-import { LINK_MAX_DAYS, LINK_PASSWORD_MAX, LINK_PASSWORD_MIN, type AccessListResponse, type DriveRole, type LinkRole, type SharedItem } from "@saas/contracts/sharing";
+import { LINK_MAX_DAYS, LINK_PASSWORD_MAX, LINK_PASSWORD_MIN, type AccessListResponse, type DriveRole, type LinkRole, type SharedItem } from "@fruit/contracts/sharing";
 import type { Grant, Guest, ResourceRef, SharingRepository } from "@saas/db/files";
 import type { Uuid } from "@saas/db/ids";
 import { buildIdempotencyKey, enqueueNotification } from "@saas/notifications-client";

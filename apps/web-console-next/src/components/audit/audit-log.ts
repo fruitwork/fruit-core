@@ -18,8 +18,8 @@
  * keyset; they only narrow the eligible rows.
  */
 
-import type { EventActorType, PublicAuditEntry } from "@saas/contracts/events";
-import type { ListAuditEntriesQuery } from "@saas/sdk";
+import type { EventActorType, PublicAuditEntry } from "@fruit/contracts/events";
+import type { ListAuditEntriesQuery } from "@fruit/sdk";
 
 /** Raw, unvalidated values straight from the filter form inputs. */
 export interface AuditFilterFormValues {

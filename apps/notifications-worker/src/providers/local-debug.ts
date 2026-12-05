@@ -2,7 +2,7 @@ import type {
   NotificationProvider,
   ProviderSendContext,
   ProviderSendResult,
-} from "@saas/contracts/notifications";
+} from "@fruit/contracts/notifications";
 
 /**
  * Local-debug provider.

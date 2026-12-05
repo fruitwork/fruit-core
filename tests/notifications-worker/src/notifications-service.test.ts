@@ -20,7 +20,7 @@ import type {
   MarkNotificationStatusInput,
   UpsertNotificationPreferenceInput,
 } from "@saas/db/notifications";
-import type { NotificationProvider, ProviderSendContext, ProviderSendResult } from "@saas/contracts/notifications";
+import type { NotificationProvider, ProviderSendContext, ProviderSendResult } from "@fruit/contracts/notifications";
 import { asUuid } from "@saas/db";
 
 if (!(globalThis as Record<string, unknown>).crypto) {

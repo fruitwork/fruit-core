@@ -1,4 +1,4 @@
-import type { ErrorCode } from "@saas/contracts/errors";
+import type { ErrorCode } from "@fruit/contracts/errors";
 
 export function successResponse<T>(data: T, requestId: string, status = 200, cursor: string | null = null): Response {
   return Response.json(

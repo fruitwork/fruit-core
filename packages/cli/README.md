@@ -1,7 +1,7 @@
 # `@saas/cli`
 
 `fruit-core` — first-class TypeScript CLI for the fruit-core control
-plane. Wraps `@saas/sdk` (the only transport allowed) and surfaces a
+plane. Wraps `@fruit/sdk` (the only transport allowed) and surfaces a
 small set of read-only commands today; write commands land in Task 0101.
 
 ## Install (workspace)

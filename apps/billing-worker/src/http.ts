@@ -1,4 +1,4 @@
-import { shouldEmitTimingLog, type Timings } from "@saas/contracts/timing";
+import { shouldEmitTimingLog, type Timings } from "@fruit/contracts/timing";
 
 /** Attach a `Server-Timing` header (when phases exist) and emit a structured
  *  timing log line. Returns the same response for chaining. */

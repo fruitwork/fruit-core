@@ -10,7 +10,7 @@ import type {
   AuditQueryByTarget,
   PublicAuditEntry,
   ListAuditEntriesResponse,
-} from "@saas/contracts";
+} from "@fruit/contracts";
 
 describe("contracts: event envelope types", () => {
   it("EventEnvelope shape matches the schema", () => {
