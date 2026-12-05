@@ -56,7 +56,7 @@
         "GITHUB_OAUTH_CLIENT_ID": "Ov23liKBsjAqJJsmBavV",
         "GOOGLE_OAUTH_CLIENT_ID": "441163126775-7fabhvpbl9tsga921rklpdlde7mduq34.apps.googleusercontent.com",
         "OAUTH_REDIRECT_BASE_URL": "https://fruit-core-api-edge-stage.fruitwork.workers.dev",
-        "OAUTH_ALLOWED_CONSOLE_ORIGINS": "https://stage.fruit.work,https://fruit-core-web-console-next-stage.fruitwork.workers.dev",
+        "OAUTH_ALLOWED_CONSOLE_ORIGINS": "https://stage-app.fruit.work,https://fruit-core-web-console-next-stage.fruitwork.workers.dev",
         "SOLO_MODE": "false"
       },
       "d1_databases": [
@@ -91,7 +91,7 @@
         "GITHUB_OAUTH_CLIENT_ID": "Ov23lilp2aoyeBDVU8Vc",
         "GOOGLE_OAUTH_CLIENT_ID": "441163126775-7fabhvpbl9tsga921rklpdlde7mduq34.apps.googleusercontent.com",
         "OAUTH_REDIRECT_BASE_URL": "https://fruit-core-api-edge-prod.fruitwork.workers.dev",
-        "OAUTH_ALLOWED_CONSOLE_ORIGINS": "https://prod.fruit.work,https://fruit-core-web-console-next-prod.fruitwork.workers.dev",
+        "OAUTH_ALLOWED_CONSOLE_ORIGINS": "https://app.fruit.work,https://fruit-core-web-console-next-prod.fruitwork.workers.dev",
         "SOLO_MODE": "false"
       },
       "d1_databases": [

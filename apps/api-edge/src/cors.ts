@@ -65,16 +65,17 @@ export function isAllowedOrigin(origin: string | null, env: Env): boolean {
   if (VITE_DEV_RE.test(origin)) return true;
 
   const environment = env.ENVIRONMENT;
-  const customDomain = env.CONSOLE_CUSTOM_DOMAIN;
+  // The console's and Fruit PDF's fruit.work hostnames, when this environment has them.
+  const custom = [env.CONSOLE_CUSTOM_DOMAIN, env.PDF_CUSTOM_DOMAIN].filter(Boolean).map((h) => `https://${h}`);
 
   if (environment === "stage" || environment === "prod") {
-    if (customDomain && origin === `https://${customDomain}`) return true;
+    if (custom.includes(origin)) return true;
     if (origin === WORKERS_ORIGINS[environment]) return true;
     if (origin === EDITOR_ORIGINS[environment]) return true;
     return false;
   }
 
-  if (customDomain && origin === `https://${customDomain}`) return true;
+  if (custom.includes(origin)) return true;
   for (const workerOrigin of [...Object.values(WORKERS_ORIGINS), ...Object.values(EDITOR_ORIGINS)]) {
     if (origin === workerOrigin) return true;
   }

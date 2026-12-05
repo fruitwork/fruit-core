@@ -38,7 +38,10 @@ export interface Env {
   APP_DEPLOYERS?: string;
   // APP_<ID> service bindings (APP_PDF → fruit-pdf-app-worker-<env>) are added per app as its
   // worker exists; the registry reads them by name (./apps-facade.ts).
+  // The console's and Fruit PDF's fruit.work hostnames (infra/terraform/cloudflare-domain); CORS
+  // allows them beside the workers.dev origins.
   CONSOLE_CUSTOM_DOMAIN?: string;
+  PDF_CUSTOM_DOMAIN?: string;
   // M0 / Solo profile switch. "true" runs the single-user B2C profile (see
   // ./solo-mode.ts); absent or any other value keeps the full multi-tenant
   // baseline. Deploy-time wrangler var, not a secret.

@@ -16,20 +16,14 @@ repo is the source of truth.
 
 ## Verify
 
-```bash
-# published outputs (names only, per environment)
-orun secrets list --org <ws> --env stage
-orun secrets list --org <ws> --env prod
-```
+See the README's **Verify**: the hostnames answer from their Workers, and
+the dashboard shows each custom domain active.
 
 ## Common failures
 
-- **"Resource already exists" with empty platform state**: adoption
-  (`adopt.tf`) imports at plan time; if a root lacks adoption the
-  resource must be state-migrated or deleted.
-- **Provider auth failure**: the workspace's Cloudflare connection is
-  missing or revoked — reconnect it in the console; secrets are brokered
-  from it per run.
-- **`Authentication error (10000)` on a D1 resource**: the lane resolved
-  the `workers-deploy` token, which deliberately cannot touch D1 — bind
-  `CLOUDFLARE_D1_TOKEN` (the `d1-edit` template) instead.
+- **"Hostname already has externally managed DNS records"**: delete that
+  DNS record; the next apply attaches the domain.
+- **`Authentication error (10000)`**: `CLOUDFLARE_DOMAIN_TOKEN` lacks the zone
+  grants (Zone Read, DNS Edit, Workers Routes Edit) or Workers Scripts Edit.
+- **Every plan fails resolving `CLOUDFLARE_DOMAIN_TOKEN`**: the secret is
+  missing. Set it (README, Credentials) before restoring `subscribe`.

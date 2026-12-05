@@ -3,7 +3,7 @@ kind: Component
 
 metadata:
   name: cloudflare-domain
-  description: Manages the Cloudflare zone and attaches custom domains to environment-specific Worker services (web-console-next)
+  description: Attaches the fruit.work hostnames (site, console, API, Fruit PDF) to each environment's Workers as Cloudflare custom domains
   labels:
     domain: infra
     scope: dns-and-custom-domains
@@ -30,32 +30,31 @@ spec:
     terraformVersion: "1.15.3"
     baseDomain: fruit.work
     zoneMode: existing
-    workerNamePrefix: fruit-core-web-console-next
-    # NOTE: `CONSOLE_CUSTOM_DOMAIN` is intentionally NOT declared here.
-    # It is supplied per-environment via
-    # `environments.{dev,stage,prod}.parameterDefaults.terraform.CONSOLE_CUSTOM_DOMAIN`
-    # in `intent.yaml` (dev: "", stage: stage.fruit.work,
-    # prod: prod.fruit.work) and surfaced to Terraform as
-    # `TF_VAR_CONSOLE_CUSTOM_DOMAIN` by the generic `.parameters` →
-    # `TF_VAR_<key>` loop in the cloudflare-domain-validate job template.
-    # Declaring a default here would shadow the parameterDefault override
-    # and cause the rendered TF_VAR to resolve to the local default ('')
-    # in every environment — exactly the silent-empty failure that
-    # broke Task 0083 (0 added, 0 changed, 0 destroyed). The Terraform
-    # variable itself already defaults to "" in
-    # `terraform/variables.tf`, so absence here is safe for dev.
+    # SITE_DOMAIN, CONSOLE_DOMAIN, API_DOMAIN and PDF_DOMAIN are NOT declared
+    # here: each environment sets them in intent.yaml
+    # (environments.<env>.parameterDefaults.terraform), and the job exports
+    # them as TF_VAR_<key>. A default here would shadow those values in every
+    # environment.
+
+  # Workers Custom Domains need a token no broker template mints: dns-edit is
+  # DNS Write only, workers-deploy has no zone permission. CLOUDFLARE_DOMAIN_TOKEN
+  # is a static secret a person creates on the fruit.work zone (Zone Read, DNS
+  # Edit, Workers Routes Edit) and the account (Workers Scripts Edit). See the
+  # runbook. Declared at component level because plan-only lanes read the zone too.
+  secretEnv:
+    CLOUDFLARE_API_TOKEN: "secret://ws_M2C17MFJ/fruit-core/{{ .environment }}/CLOUDFLARE_DOMAIN_TOKEN"
+    CLOUDFLARE_ACCOUNT_ID: "secret://ws_M2C17MFJ/fruit-core/{{ .environment }}/CLOUDFLARE_ACCOUNT_ID"
+    TF_VAR_cloudflare_account_id: "secret://ws_M2C17MFJ/fruit-core/{{ .environment }}/CLOUDFLARE_ACCOUNT_ID"
 
   dependsOn:
     - component: web-console-next
+    - component: site
+    - component: api-edge
 
-  # PARKED — no environment subscriptions, so no jobs are planned. The zone
-  # this stack manages (`baseDomain`) must exist in the connected Cloudflare
-  # account, or `data.cloudflare_zone.existing` fails every plan with "no
-  # zone found" — and a product is born with no domain at all: `baseDomain`
-  # and `workerNamePrefix` are the baseline's own identity, which the rebrand
-  # turns into the product's placeholder domain and console Worker. Restore
-  # the subscribe block below once the real domain replaces the placeholder
-  # and its zone exists in the account (and finish the 0085b v5 re-import).
+  # WAITING (W8): subscribed to no environment until CLOUDFLARE_DOMAIN_TOKEN
+  # exists for stage, because a secret:// that does not resolve fails every
+  # plan. Once it does, replace `environments: []` with the block below
+  # (stage first; add prod once stage serves on its hostnames).
   #
   # subscribe:
   #   environments:
@@ -65,7 +64,6 @@ spec:
   #         - profile: apply
   #           when:
   #             triggerRef: github-push-main
-  #
   #     - name: prod
   #       profile: plan-only
   #       profileRules:
@@ -74,4 +72,3 @@ spec:
   #             triggerRef: github-push-main
   subscribe:
     environments: []
-# ci: trigger full-component verification (orun v2.12.0 upgrade — PR #183)
