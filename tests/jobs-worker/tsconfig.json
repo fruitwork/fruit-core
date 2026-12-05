@@ -1,0 +1,65 @@
+{
+  "extends": "../../tooling/tsconfig/base.json",
+  "compilerOptions": {
+    "types": [
+      "jest",
+      "node",
+      "@cloudflare/workers-types"
+    ],
+    "allowSyntheticDefaultImports": true,
+    "composite": false,
+    "incremental": false,
+    "declaration": false,
+    "declarationMap": false,
+    "baseUrl": ".",
+    "paths": {
+      "@fruit/contracts": [
+        "../../packages/contracts/src/index.ts"
+      ],
+      "@fruit/contracts/*": [
+        "../../packages/contracts/src/*.ts"
+      ],
+      "@saas/shared": [
+        "../../packages/shared/src/index.ts"
+      ],
+      "@saas/shared/*": [
+        "../../packages/shared/src/*.ts"
+      ],
+      "@saas/policy-engine": [
+        "../../packages/policy-engine/src/index.ts"
+      ],
+      "@saas/db": [
+        "../../packages/db/src/index.ts"
+      ],
+      "@saas/db/*": [
+        "../../packages/db/src/*/index.ts"
+      ],
+      "@files-worker/*": [
+        "../../apps/files-worker/src/*.ts"
+      ],
+      "@saas/notifications-client": [
+        "../../packages/notifications-client/src/index.ts"
+      ],
+      "@fruit/app-sdk/*": [
+        "../../packages/app-sdk/src/*.ts"
+      ],
+      "@jobs-worker/*": [
+        "../../apps/jobs-worker/src/*.ts"
+      ],
+      "@stub-runner/*": [
+        "../../apps/stub-runner-worker/src/*.ts"
+      ]
+    }
+  },
+  "include": [
+    "src/**/*.ts",
+    "../files-worker/src/harness.ts",
+    "../../apps/files-worker/src/**/*.ts",
+    "../../apps/jobs-worker/src/**/*.ts",
+    "../../apps/stub-runner-worker/src/**/*.ts"
+  ],
+  "exclude": [
+    "node_modules",
+    "dist"
+  ]
+}

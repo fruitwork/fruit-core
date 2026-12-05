@@ -2,8 +2,9 @@
 // site and app pages read them), PUT /v1/admin/apps/{appId}/manifest (the app's deploy identity:
 // a GitHub Actions OIDC token, see ./github-oidc.ts), GET /v1/organizations/{org}/apps and
 // PATCH /v1/organizations/{org}/apps/{appId} (signed-in org members and admins). Served by
-// config-worker; the edge adds which APP_* bindings it has, so an app whose worker is not bound
-// here reads as unavailable instead of breaking a page.
+// config-worker; the edge adds which APP_* bindings it has and which RUNNER_* bindings jobs-worker
+// has (FC4, from its /health), so an app whose worker or runner is not bound reads as unavailable
+// instead of breaking a page.
 
 import type { Env } from "./env";
 import { errorResponse } from "./http";
@@ -27,6 +28,30 @@ export function appBindings(env: Env): string[] {
     .sort();
 }
 
+/** jobs-worker's RUNNER_* bindings, kept a minute per isolate; none when it cannot be asked. */
+let runnersCache: { at: number; names: string[] } | null = null;
+const RUNNERS_TTL_MS = 60_000;
+
+export function resetRunnersCache(): void {
+  runnersCache = null;
+}
+
+export async function runnerBindings(env: Env, now: number = Date.now()): Promise<string[]> {
+  if (!env.JOBS_WORKER) return [];
+  if (runnersCache && now - runnersCache.at < RUNNERS_TTL_MS) return runnersCache.names;
+  try {
+    const res = await env.JOBS_WORKER.fetch("https://jobs.internal/health");
+    const body = (await res.json()) as { data?: { runners?: unknown } };
+    const list = body.data?.runners;
+    const names = Array.isArray(list) ? list.filter((n): n is string => typeof n === "string" && /^RUNNER_[A-Z0-9_]+$/.test(n)) : [];
+    runnersCache = { at: now, names };
+    return names;
+  } catch {
+    // Not cached: the next request asks again.
+    return [];
+  }
+}
+
 export async function handleAppsRoute(
   request: Request,
   env: Env,
@@ -36,7 +61,8 @@ export async function handleAppsRoute(
 ): Promise<Response> {
   if (!env.CONFIG_WORKER) return errorResponse("internal_error", "App registry unavailable", 503, requestId);
 
-  const headers = new Headers({ "x-request-id": requestId, "x-edge-app-bindings": appBindings(env).join(",") });
+  const bindings = [...appBindings(env), ...(APP_MANIFEST_RE.test(pathname) ? [] : await runnerBindings(env))];
+  const headers = new Headers({ "x-request-id": requestId, "x-edge-app-bindings": bindings.join(",") });
   const contentType = request.headers.get("content-type");
   if (contentType) headers.set("content-type", contentType);
 

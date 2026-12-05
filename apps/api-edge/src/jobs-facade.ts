@@ -1,4 +1,4 @@
-// Fruit.work's heavy jobs (PW4): /v1/organizations/{org}/jobs[/…] → pdf-jobs-worker over the
+// Fruit.work's jobs (FC4): /v1/organizations/{org}/jobs[/…] → jobs-worker over the
 // JOBS_WORKER service binding. The edge authenticates the caller and passes the actor (and the
 // verified email, which guest grants match) down; the jobs worker asks the drive what that
 // person may do. Job bodies are small JSON; result files stream back untouched.

@@ -7,8 +7,8 @@ As-built ≠ intent. This file records what actually shipped, and every place th
 | FC0 — the spec | ✅ done (FC-1 spec, FC-2 listing-ready) | #3, this PR |
 | FC1 — import | ✅ done 2026-12-05 (FC-3): stage suites green (see "FC1 stage verification") | #6 (R2 bucket), #7, #9, #10 |
 | FC2 — contracts release | merged (FC-4); ✅ once the `contracts-v0.1.0` tag's release run is green (WAITING W1) | #8 |
-| FC3 — registry + launcher | in review (FC-5) | FC-5 PR |
-| FC4 — generic jobs | | |
+| FC3 — registry + launcher | ✅ done 2026-12-05 (FC-5): `apps-stage` green on main (4c5e043) | #11 |
+| FC4 — generic jobs | in review (FC-6) | FC-6 PR |
 | FC5 — MCP gateway | | |
 | FC6 — domain + one session | | |
 | FC7 — live-session relay | | |
@@ -26,7 +26,7 @@ The brief asked for `cirrus-baseline` `baseline-v28` (Pagewell's). The registry 
 
 - **Three-way merge, not a copy.** Pagewell's files were merged onto the v29 bootstrap with Pagewell's own v28 bootstrap commit (`ef64264`) as the base, so v29's wiring stays and Pagewell's changes apply on top. Every non-identical file is listed in `import/RECONCILE.md`.
 - **Sign leaves core in FC1, not FP4.** The e-sign contracts, repository, SDK client, edge facade and the three sign migrations were left out of the import (the generator now routes them to fruit-pdf); `250`, `251`, `301` stay reserved in the migrations manifest. Envelope routes 404 on core until fruit-pdf serves them (FP4) through `/v1/apps/pdf/*` (FC3).
-- **No jobs binding until FC4.** `JOBS_WORKER` is unbound on the edge, ai-worker and mcp-worker; their code already answers 503 (or skips text extraction on upload) without it. Upload-time text extraction, `job_status` and `tool_call` are unavailable on stage until FC4.
+- **No jobs binding until FC4.** `JOBS_WORKER` is unbound on the edge, ai-worker and mcp-worker; their code already answers 503 (or skips text extraction on upload) without it. Upload-time text extraction, `job_status` and `tool_call` are unavailable on stage until FC4. *FC4 binds it on the edge; ai-worker and mcp-worker stay unbound until FC5, and text extraction waits for the PDF runner (FP3).*
 - **Empty tool catalog until FC5.** `@fruit/contracts/engine-tools` keeps its type but ships `[]`; `tool_search` finds nothing and `tool_call` refuses every name. `sign_request` and `pdf_run` are gone from MCP (11 tools).
 - **The editor origin is fruit-pdf's** (`fruit-pdf-web-<env>`, fruit-pdf design §2) in the edge's CORS, the console, review-worker and the site.
 - **Brand check forbids Pagewell** as well as ArtCraft and PdfCraft (`pnpm brand:check`).
@@ -78,3 +78,18 @@ Cross-org isolation is asserted in each suite (another org's key/session gets `n
 - **Contracts 0.2.0.** The registry types join `@fruit/contracts` (`./apps`), so the packages, the crate and `CONTRACTS_VERSION` move to 0.2.0 together (the release check now also reads `CONTRACTS_VERSION`). It is released by its own `contracts-v0.2.0` tag after merge (WAITING W1).
 - **Stage proof runs in GitHub Actions** (`apps-stage.yml`, after CI on `main`, or by hand), because only a workflow can mint the OIDC token: it registers the sample (`tooling/e2e/fixtures/sample-app.json`), checks the refusals, the public listing the launcher and Open with read, and per-org enablement.
 
+### FC4 — generic jobs-worker (FC-6)
+
+- **A job names an app.** `POST /jobs {app, operation, documentIds, version?, options?, output?}`; the operation must be one the app's registered manifest declares in the new `jobs.operations[]` (`name`, `inputs {min, max}`, `outputs` of `version`/`document`/`files`). The PDF operation list left `@fruit/contracts/jobs`; fruit-pdf's manifest carries it (FP2).
+- **The registry is checked in jobs-worker,** from the shared D1 (`apps_apps`, `apps_org_apps`): an unknown app or operation is `422`, an app the org turned off is `404` like any other miss. The drive still decides who may run it.
+- **The runner protocol is generic** (`@fruit/contracts/runner`, `@fruit/app-sdk/runner` `serveRunner`): `POST /run` with an `x-fruit-run` request header, inputs back to back in the body, outputs described in `x-fruit-outputs`; 5xx or no answer is retried, 4xx is final with the runner's code. `text.json` is the one output name with a meaning (stored as the document's text).
+- **Runners are `RUNNER_<ID>` service bindings on jobs-worker.** jobs-worker's `/health` lists them; the edge passes them on, so an app whose runner is not bound reads `unavailable` ("jobs-worker has no RUNNER_X binding in <env>") and POST /jobs answers `503 runner_unavailable`.
+- **A deploy that binds a missing app worker fails** (`tooling/deploy/app-bindings.mjs`, jobs-worker's preDeploy); `fleet-stubs.mjs` never places a placeholder for `APP_*`/`RUNNER_*`.
+- **The stage proof is a stub runner** (`apps/stub-runner-worker`, `fruit-core-stub-runner-worker-stage`, bound as `RUNNER_SAMPLE`) with echo/copies/stats/fail; `tooling/e2e/jobs-stage.mjs` runs after `apps-stage.mjs` in `apps-stage.yml`. The drive is still PDF-only, so the stub returns PDF bytes.
+- **Options are cleared when a job ends** (`options_json = '{}'`), not field by field: core no longer knows which fields an app's options hold.
+- **Result files download as attachments**, never inline: core cannot vouch for an app's output types.
+- **Sign-complete left core.** The route that finished an envelope job belongs to fruit-pdf (FP4).
+- **One upload key per job output** (`job:<id>:<i>`), so a retried job never makes a second copy.
+- **Migration `308_jobs_generic`** rebuilds `jobs_jobs` with `app_id` (existing rows become `pdf`) and a free-form operation (1–40 characters).
+- **Contracts 0.3.0.** Jobs and the runner protocol change the published types, so the packages, the crate and `CONTRACTS_VERSION` move together; released by `contracts-v0.3.0` after merge (WAITING W1).
+- **`reuse.test.ts` folded into `runner.test.ts`** (the warm per-org instance is checked there).

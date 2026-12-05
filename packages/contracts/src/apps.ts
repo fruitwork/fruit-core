@@ -8,7 +8,7 @@
 // workers, the console, CI and the release's consumer check alike.
 
 /** This contracts release (package.json `version`; the release workflow checks they agree). */
-export const CONTRACTS_VERSION = "0.2.0";
+export const CONTRACTS_VERSION = "0.3.0";
 
 /** The manifest format this contracts release understands. */
 export const APP_MANIFEST_VERSION = 1;
@@ -28,10 +28,27 @@ export const APP_LIMITS = {
   permissions: 30,
   prices: 30,
   url: 300,
+  jobOperations: 50,
+  jobInputs: 50,
 } as const;
 
 export type AppExecutor = "cloud" | "session";
 export type AppPreview = "thumbnail" | "text" | "none";
+
+/** Where a job's result goes (FC4): the next version of its one input, new documents beside the first, or files kept a day. */
+export type AppJobOutput = "version" | "document" | "files";
+export const APP_JOB_OUTPUTS: readonly AppJobOutput[] = ["version", "document", "files"];
+export const APP_JOB_OPERATION_RE = /^[a-z][a-z0-9_]{0,39}$/;
+
+/** One operation an app's runner performs on stored documents (FC4's generic jobs-worker). */
+export interface AppJobOperation {
+  /** `ocr`, `merge`: what `POST /jobs {app, operation}` names. */
+  name: string;
+  /** How many documents it takes, in order (1 to 50). */
+  inputs: { min: number; max: number };
+  /** The outputs it allows; the first is the default. `version` needs exactly one input. */
+  outputs: AppJobOutput[];
+}
 
 export interface AppFileType {
   mime: string;
@@ -66,6 +83,8 @@ export interface AppManifest {
   /** Worker names per environment (`fruit-pdf-app-worker-{env}`). A declared binding the edge does not have marks the app unavailable. */
   bindings: { app?: string; runner?: string };
   tools?: { catalog: string; executors: AppExecutor[] };
+  /** The jobs its runner (`bindings.runner`) takes (FC4). */
+  jobs?: { operations: AppJobOperation[] };
   /** Credit prices per unit (FC8), non-negative integers. */
   prices?: Record<string, number>;
   permissions?: string[];
@@ -93,6 +112,8 @@ export interface PublicApp {
   /** Templates expanded for this environment (`{env}`), `{docId}` and `{orgId}` left in place. */
   routes: { editor: string | null; pages: AppPage[] };
   executors: AppExecutor[];
+  /** The job operations its runner takes (FC4): what `POST /jobs {app, operation}` may name. */
+  jobs: AppJobOperation[];
   contractsVersion: string;
   manifestHash: string;
   updatedAt: string;
@@ -132,7 +153,7 @@ const PERMISSION_RE = /^[a-z][a-z_]*(\.[a-z][a-z_]*)*$/;
 const PRICE_KEY_RE = /^[a-z][a-zA-Z0-9]{0,40}$/;
 const WORKER_RE = /^[a-z0-9-]{1,63}$/;
 const TEMPLATE_VAR_RE = /\{([^{}]*)\}/g;
-const KNOWN_KEYS = new Set(["manifestVersion", "id", "name", "fruit", "fileTypes", "routes", "bindings", "tools", "prices", "permissions"]);
+const KNOWN_KEYS = new Set(["manifestVersion", "id", "name", "fruit", "fileTypes", "routes", "bindings", "tools", "jobs", "prices", "permissions"]);
 
 const isObject = (v: unknown): v is Record<string, unknown> => typeof v === "object" && v !== null && !Array.isArray(v);
 
@@ -215,6 +236,36 @@ export function validateAppManifest(input: unknown): AppManifestResult {
       if (Array.isArray(m.tools.executors) && m.tools.executors.includes("cloud") && (!isObject(m.bindings) || m.bindings.runner === undefined)) {
         err("bindings.runner", "is required for the cloud executor");
       }
+    }
+  }
+
+  if (m.jobs !== undefined) {
+    if (!isObject(m.jobs) || !Array.isArray(m.jobs.operations)) err("jobs", "must be an object with operations");
+    else {
+      const ops = m.jobs.operations;
+      if (ops.length === 0 || ops.length > APP_LIMITS.jobOperations) err("jobs.operations", `must list 1 to ${APP_LIMITS.jobOperations} operations`);
+      const names = new Set<string>();
+      ops.forEach((op, i) => {
+        const p = `jobs.operations[${i}]`;
+        if (!isObject(op)) {
+          err(p, "must be an object");
+          return;
+        }
+        for (const key of Object.keys(op)) if (!["name", "inputs", "outputs"].includes(key)) err(`${p}.${key}`, "is not an operation field");
+        if (typeof op.name !== "string" || !APP_JOB_OPERATION_RE.test(op.name)) err(`${p}.name`, `must match ${APP_JOB_OPERATION_RE.source}`);
+        else if (names.has(op.name)) err(`${p}.name`, "is listed twice");
+        else names.add(op.name);
+        const range = op.inputs;
+        const n = (v: unknown) => typeof v === "number" && Number.isInteger(v) && v >= 1 && v <= APP_LIMITS.jobInputs;
+        const rangeOk = isObject(range) && n(range.min) && n(range.max) && (range.min as number) <= (range.max as number);
+        if (!rangeOk) err(`${p}.inputs`, `must be {min, max} with 1 ≤ min ≤ max ≤ ${APP_LIMITS.jobInputs}`);
+        if (!Array.isArray(op.outputs) || op.outputs.length === 0 || op.outputs.some((o) => !APP_JOB_OUTPUTS.includes(o as AppJobOutput)) || new Set(op.outputs).size !== op.outputs.length) {
+          err(`${p}.outputs`, "must list version, document and/or files, each once");
+        } else if (rangeOk && op.outputs.includes("version") && range.max !== 1) {
+          err(`${p}.outputs`, "version needs exactly one input (inputs.max 1)");
+        }
+      });
+      if (!isObject(m.bindings) || m.bindings.runner === undefined) err("bindings.runner", "is required when the app declares jobs");
     }
   }
 
@@ -301,3 +352,9 @@ export function appsOpeningFile<T extends Pick<PublicApp, "status" | "fileTypes"
   if (!ext) return [];
   return apps.filter((a) => a.status === "available" && a.routes.editor && a.fileTypes.some((ft) => ft.opens && ft.extensions.includes(ext)));
 }
+
+/** An app's job operation by name, if its manifest declares one. */
+export function appJobOperation(manifest: Pick<AppManifest, "jobs">, name: string): AppJobOperation | null {
+  return manifest.jobs?.operations.find((o) => o.name === name) ?? null;
+}
+

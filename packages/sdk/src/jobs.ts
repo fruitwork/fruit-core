@@ -3,10 +3,10 @@ import type { CreateJobRequest, JobResponse, ListJobsResponse } from "@fruit/con
 import type { RequestOptions, Transport } from "./transport.js";
 
 /**
- * Fruit.work's heavy jobs (PW4): OCR, compress, merge, split, extract, rotate, flatten, redact,
- * sanitize, render, text, print, run in the pdf-runner container on stored versions. A job is
- * started (202, queued) and then polled until it succeeds or fails. Maps to
- * `apps/pdf-jobs-worker` through api-edge's jobs facade.
+ * Fruit.work's jobs (PW4; generic since FC4): one operation of one app (`{app, operation}`, from
+ * that app's manifest), run in the app's runner on stored versions. A job is started (202,
+ * queued) and then polled until it succeeds or fails. Maps to `apps/jobs-worker` through
+ * api-edge's jobs facade.
  */
 export class JobsClient {
   constructor(private readonly transport: Transport) {}
@@ -33,7 +33,7 @@ export class JobsClient {
     return this.transport.request<JobResponse>({ method: "POST", path: `${this.base(orgId)}/${encodeURIComponent(jobId)}/cancel` }, opts);
   }
 
-  /** A render, text or print result file, for a day after the job. */
+  /** A `files` result, for a day after the job. */
   file(orgId: string, jobId: string, name: string, opts: RequestOptions = {}): Promise<Response> {
     return this.transport.send({ method: "GET", path: `${this.base(orgId)}/${encodeURIComponent(jobId)}/files/${encodeURIComponent(name)}` }, opts);
   }

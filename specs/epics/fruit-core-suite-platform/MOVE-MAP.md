@@ -448,32 +448,32 @@ Rename rules (applied by script, then reviewed): `pagewell-web-bridge` → `frui
 | `apps/notifications-worker/tsconfig.json` | core | = | — | FC1 | verified | Cirrus platform; behaviour unchanged |
 | `apps/notifications-worker/wiring.fixture.json` | core | = | — | FC1 | verified | Cirrus platform; behaviour unchanged |
 | `apps/notifications-worker/wrangler.template.jsonc` | core | = | — | FC1 | verified | Cirrus platform; behaviour unchanged |
-| `apps/pdf-jobs-worker/.gitignore` | core | `apps/jobs-worker/.gitignore` | path | FC4 | planned | split: generic job DOs, alarms, retries, warm runner, upload keys |
-| `apps/pdf-jobs-worker/component.yaml` | core | `apps/jobs-worker/component.yaml` | path | FC4 | planned | split: generic job DOs, alarms, retries, warm runner, upload keys |
-| `apps/pdf-jobs-worker/docs/overview.md` | core | `apps/jobs-worker/docs/overview.md` | path | FC4 | planned | split: generic job DOs, alarms, retries, warm runner, upload keys |
-| `apps/pdf-jobs-worker/docs/runbook.md` | core | `apps/jobs-worker/docs/runbook.md` | path | FC4 | planned | split: generic job DOs, alarms, retries, warm runner, upload keys |
-| `apps/pdf-jobs-worker/eslint.config.js` | core | `apps/jobs-worker/eslint.config.js` | path | FC4 | planned | split: generic job DOs, alarms, retries, warm runner, upload keys |
-| `apps/pdf-jobs-worker/package.json` | core | `apps/jobs-worker/package.json` | path | FC4 | planned | split: generic job DOs, alarms, retries, warm runner, upload keys |
+| `apps/pdf-jobs-worker/.gitignore` | core | `apps/jobs-worker/.gitignore` | path | FC4 | moved | split: generic job DOs, alarms, retries, warm runner, upload keys |
+| `apps/pdf-jobs-worker/component.yaml` | core | `apps/jobs-worker/component.yaml` | path | FC4 | moved | split: generic job DOs, alarms, retries, warm runner, upload keys |
+| `apps/pdf-jobs-worker/docs/overview.md` | core | `apps/jobs-worker/docs/overview.md` | path | FC4 | moved | split: generic job DOs, alarms, retries, warm runner, upload keys |
+| `apps/pdf-jobs-worker/docs/runbook.md` | core | `apps/jobs-worker/docs/runbook.md` | path | FC4 | moved | split: generic job DOs, alarms, retries, warm runner, upload keys |
+| `apps/pdf-jobs-worker/eslint.config.js` | core | `apps/jobs-worker/eslint.config.js` | path | FC4 | moved | split: generic job DOs, alarms, retries, warm runner, upload keys |
+| `apps/pdf-jobs-worker/package.json` | core | `apps/jobs-worker/package.json` | path | FC4 | moved | split: generic job DOs, alarms, retries, warm runner, upload keys |
 | `apps/pdf-jobs-worker/runner/runner-image.pin.json` | pdf | `apps/pdf-runner-worker/runner/runner-image.pin.json` | path | FP3 | planned | split: PdfRunner Container host and ops catalog |
 | `apps/pdf-jobs-worker/scripts/push-runner-image.mjs` | pdf | `apps/pdf-runner-worker/scripts/push-runner-image.mjs` | path | FP3 | planned | split: PdfRunner Container host and ops catalog |
-| `apps/pdf-jobs-worker/src/audit.ts` | core | `apps/jobs-worker/src/audit.ts` | path | FC4 | planned | split: generic job DOs, alarms, retries, warm runner, upload keys |
-| `apps/pdf-jobs-worker/src/cron.ts` | core | `apps/jobs-worker/src/cron.ts` | path | FC4 | planned | split: generic job DOs, alarms, retries, warm runner, upload keys |
-| `apps/pdf-jobs-worker/src/deps.ts` | core | `apps/jobs-worker/src/deps.ts` | path | FC4 | planned | split: generic job DOs, alarms, retries, warm runner, upload keys |
-| `apps/pdf-jobs-worker/src/dispatch.ts` | core | `apps/jobs-worker/src/dispatch.ts` | path | FC4 | planned | split: generic job DOs, alarms, retries, warm runner, upload keys |
-| `apps/pdf-jobs-worker/src/drive.ts` | core | `apps/jobs-worker/src/drive.ts` | path | FC4 | planned | split: generic job DOs, alarms, retries, warm runner, upload keys |
-| `apps/pdf-jobs-worker/src/env.ts` | core | `apps/jobs-worker/src/env.ts` | path | FC4 | planned | split: generic job DOs, alarms, retries, warm runner, upload keys |
+| `apps/pdf-jobs-worker/src/audit.ts` | core | `apps/jobs-worker/src/audit.ts` | path | FC4 | moved | split: generic job DOs, alarms, retries, warm runner, upload keys |
+| `apps/pdf-jobs-worker/src/cron.ts` | core | `apps/jobs-worker/src/cron.ts` | path | FC4 | moved | split: generic job DOs, alarms, retries, warm runner, upload keys |
+| `apps/pdf-jobs-worker/src/deps.ts` | core | `apps/jobs-worker/src/deps.ts` | path | FC4 | moved | split: generic job DOs, alarms, retries, warm runner, upload keys |
+| `apps/pdf-jobs-worker/src/dispatch.ts` | core | `apps/jobs-worker/src/dispatch.ts` | path | FC4 | moved | split: generic job DOs, alarms, retries, warm runner, upload keys |
+| `apps/pdf-jobs-worker/src/drive.ts` | core | `apps/jobs-worker/src/drive.ts` | path | FC4 | moved | split: generic job DOs, alarms, retries, warm runner, upload keys |
+| `apps/pdf-jobs-worker/src/env.ts` | core | `apps/jobs-worker/src/env.ts` | path | FC4 | moved | split: generic job DOs, alarms, retries, warm runner, upload keys |
 | `apps/pdf-jobs-worker/src/execute.ts` | pdf | `apps/pdf-runner-worker/src/execute.ts` | path | FP3 | planned | split: PdfRunner Container host and ops catalog |
-| `apps/pdf-jobs-worker/src/http.ts` | core | `apps/jobs-worker/src/http.ts` | path | FC4 | planned | split: generic job DOs, alarms, retries, warm runner, upload keys |
-| `apps/pdf-jobs-worker/src/ids.ts` | core | `apps/jobs-worker/src/ids.ts` | path | FC4 | planned | split: generic job DOs, alarms, retries, warm runner, upload keys |
-| `apps/pdf-jobs-worker/src/index.ts` | core | `apps/jobs-worker/src/index.ts` | path | FC4 | planned | split: generic job DOs, alarms, retries, warm runner, upload keys |
-| `apps/pdf-jobs-worker/src/limits.ts` | core | `apps/jobs-worker/src/limits.ts` | path | FC4 | planned | split: generic job DOs, alarms, retries, warm runner, upload keys |
+| `apps/pdf-jobs-worker/src/http.ts` | core | `apps/jobs-worker/src/http.ts` | path | FC4 | moved | split: generic job DOs, alarms, retries, warm runner, upload keys |
+| `apps/pdf-jobs-worker/src/ids.ts` | core | `apps/jobs-worker/src/ids.ts` | path | FC4 | moved | split: generic job DOs, alarms, retries, warm runner, upload keys |
+| `apps/pdf-jobs-worker/src/index.ts` | core | `apps/jobs-worker/src/index.ts` | path | FC4 | moved | split: generic job DOs, alarms, retries, warm runner, upload keys |
+| `apps/pdf-jobs-worker/src/limits.ts` | core | `apps/jobs-worker/src/limits.ts` | path | FC4 | moved | split: generic job DOs, alarms, retries, warm runner, upload keys |
 | `apps/pdf-jobs-worker/src/pdf-runner.ts` | pdf | `apps/pdf-runner-worker/src/pdf-runner.ts` | path | FP3 | planned | split: PdfRunner Container host and ops catalog |
-| `apps/pdf-jobs-worker/src/public.ts` | core | `apps/jobs-worker/src/public.ts` | path | FC4 | planned | split: generic job DOs, alarms, retries, warm runner, upload keys |
-| `apps/pdf-jobs-worker/src/router.ts` | core | `apps/jobs-worker/src/router.ts` | path | FC4 | planned | split: generic job DOs, alarms, retries, warm runner, upload keys |
-| `apps/pdf-jobs-worker/src/runner.ts` | core | `apps/jobs-worker/src/runner.ts` | path | FC4 | planned | split: generic job DOs, alarms, retries, warm runner, upload keys |
-| `apps/pdf-jobs-worker/tsconfig.json` | core | `apps/jobs-worker/tsconfig.json` | path | FC4 | planned | split: generic job DOs, alarms, retries, warm runner, upload keys |
-| `apps/pdf-jobs-worker/wiring.fixture.json` | core | `apps/jobs-worker/wiring.fixture.json` | path | FC4 | planned | split: generic job DOs, alarms, retries, warm runner, upload keys |
-| `apps/pdf-jobs-worker/wrangler.template.jsonc` | core | `apps/jobs-worker/wrangler.template.jsonc` | path | FC4 | planned | split: generic job DOs, alarms, retries, warm runner, upload keys |
+| `apps/pdf-jobs-worker/src/public.ts` | core | `apps/jobs-worker/src/public.ts` | path | FC4 | moved | split: generic job DOs, alarms, retries, warm runner, upload keys |
+| `apps/pdf-jobs-worker/src/router.ts` | core | `apps/jobs-worker/src/router.ts` | path | FC4 | moved | split: generic job DOs, alarms, retries, warm runner, upload keys |
+| `apps/pdf-jobs-worker/src/runner.ts` | core | `apps/jobs-worker/src/runner.ts` | path | FC4 | moved | split: generic job DOs, alarms, retries, warm runner, upload keys |
+| `apps/pdf-jobs-worker/tsconfig.json` | core | `apps/jobs-worker/tsconfig.json` | path | FC4 | moved | split: generic job DOs, alarms, retries, warm runner, upload keys |
+| `apps/pdf-jobs-worker/wiring.fixture.json` | core | `apps/jobs-worker/wiring.fixture.json` | path | FC4 | moved | split: generic job DOs, alarms, retries, warm runner, upload keys |
+| `apps/pdf-jobs-worker/wrangler.template.jsonc` | core | `apps/jobs-worker/wrangler.template.jsonc` | path | FC4 | moved | split: generic job DOs, alarms, retries, warm runner, upload keys |
 | `apps/policy-worker/component.yaml` | core | = | — | FC1 | verified | Cirrus platform; behaviour unchanged |
 | `apps/policy-worker/docs/architecture.md` | core | = | — | FC1 | verified | Cirrus platform; behaviour unchanged |
 | `apps/policy-worker/docs/overview.md` | core | = | — | FC1 | verified | Cirrus platform; behaviour unchanged |
@@ -1565,15 +1565,15 @@ Rename rules (applied by script, then reviewed): `pagewell-web-bridge` → `frui
 | `tests/notifications-worker/src/router.test.ts` | core | = | — | FC1 | verified | Cirrus platform; behaviour unchanged |
 | `tests/notifications-worker/src/sign-templates.test.ts` | core | = | — | FC1 | verified | Cirrus platform; behaviour unchanged |
 | `tests/notifications-worker/tsconfig.json` | core | = | — | FC1 | verified | Cirrus platform; behaviour unchanged |
-| `tests/pdf-jobs-worker/component.yaml` | core | `tests/jobs-worker/component.yaml` | path | FC4 | planned | split: generic job DOs, alarms, retries, warm runner, upload keys |
-| `tests/pdf-jobs-worker/docs/overview.md` | core | `tests/jobs-worker/docs/overview.md` | path | FC4 | planned | split: generic job DOs, alarms, retries, warm runner, upload keys |
-| `tests/pdf-jobs-worker/docs/runbook.md` | core | `tests/jobs-worker/docs/runbook.md` | path | FC4 | planned | split: generic job DOs, alarms, retries, warm runner, upload keys |
-| `tests/pdf-jobs-worker/eslint.config.js` | core | `tests/jobs-worker/eslint.config.js` | path | FC4 | planned | split: generic job DOs, alarms, retries, warm runner, upload keys |
-| `tests/pdf-jobs-worker/package.json` | core | `tests/jobs-worker/package.json` | path | FC4 | planned | split: generic job DOs, alarms, retries, warm runner, upload keys |
-| `tests/pdf-jobs-worker/src/harness.ts` | core | `tests/jobs-worker/src/harness.ts` | path | FC4 | planned | split: generic job DOs, alarms, retries, warm runner, upload keys |
-| `tests/pdf-jobs-worker/src/jobs.test.ts` | core | `tests/jobs-worker/src/jobs.test.ts` | path | FC4 | planned | split: generic job DOs, alarms, retries, warm runner, upload keys |
-| `tests/pdf-jobs-worker/src/reuse.test.ts` | core | `tests/jobs-worker/src/reuse.test.ts` | path | FC4 | planned | split: generic job DOs, alarms, retries, warm runner, upload keys |
-| `tests/pdf-jobs-worker/tsconfig.json` | core | `tests/jobs-worker/tsconfig.json` | path | FC4 | planned | split: generic job DOs, alarms, retries, warm runner, upload keys |
+| `tests/pdf-jobs-worker/component.yaml` | core | `tests/jobs-worker/component.yaml` | path | FC4 | moved | split: generic job DOs, alarms, retries, warm runner, upload keys |
+| `tests/pdf-jobs-worker/docs/overview.md` | core | `tests/jobs-worker/docs/overview.md` | path | FC4 | moved | split: generic job DOs, alarms, retries, warm runner, upload keys |
+| `tests/pdf-jobs-worker/docs/runbook.md` | core | `tests/jobs-worker/docs/runbook.md` | path | FC4 | moved | split: generic job DOs, alarms, retries, warm runner, upload keys |
+| `tests/pdf-jobs-worker/eslint.config.js` | core | `tests/jobs-worker/eslint.config.js` | path | FC4 | moved | split: generic job DOs, alarms, retries, warm runner, upload keys |
+| `tests/pdf-jobs-worker/package.json` | core | `tests/jobs-worker/package.json` | path | FC4 | moved | split: generic job DOs, alarms, retries, warm runner, upload keys |
+| `tests/pdf-jobs-worker/src/harness.ts` | core | `tests/jobs-worker/src/harness.ts` | path | FC4 | moved | split: generic job DOs, alarms, retries, warm runner, upload keys |
+| `tests/pdf-jobs-worker/src/jobs.test.ts` | core | `tests/jobs-worker/src/jobs.test.ts` | path | FC4 | moved | split: generic job DOs, alarms, retries, warm runner, upload keys |
+| `tests/pdf-jobs-worker/src/reuse.test.ts` | core | `tests/jobs-worker/src/runner.test.ts` | path | FC4 | moved | split: warm-instance reuse is checked in runner.test.ts (FC4) |
+| `tests/pdf-jobs-worker/tsconfig.json` | core | `tests/jobs-worker/tsconfig.json` | path | FC4 | moved | split: generic job DOs, alarms, retries, warm runner, upload keys |
 | `tests/policy-engine/component.yaml` | core | = | — | FC1 | verified | contracts + sdk published as tarballs in FC2 |
 | `tests/policy-engine/docs/architecture.md` | core | = | — | FC1 | verified | contracts + sdk published as tarballs in FC2 |
 | `tests/policy-engine/docs/overview.md` | core | = | — | FC1 | verified | contracts + sdk published as tarballs in FC2 |

@@ -1,0 +1,93 @@
+// Rendered to wrangler.jsonc by tooling/wire/render.mjs (BF6 deploy-time wiring).
+// Resource IDs are NEVER committed: @@wiring(<component>/<env>:<key>)@@ tokens are
+// resolved from the workspace's orun secrets at deploy time (wire-live) or from the
+// committed wiring.fixture.json for offline dry-runs (wire-fixture).
+//
+// jobs-worker: Fruit.work's generic jobs (FC4, from Pagewell's pdf-jobs-worker). D1 for job rows
+// and the app registry, R2 for result files, the drive through FILES_WORKER, one JobRunner
+// Durable Object per job, and one RUNNER_<ID> service binding per app with jobs (the worker its
+// manifest's `bindings.runner` names). Stage binds the sample app's stub runner; fruit-pdf's
+// runner joins as RUNNER_PDF when it exists (FP3). A runner binding whose worker is missing fails
+// the deploy (preDeploy: tooling/deploy/app-bindings.mjs). No public route: api-edge fronts it.
+{
+  "name": "fruit-core-jobs-worker",
+  // Workers Logs: our own structured logs are kept, not the per-request invocation log, which
+  // records full URLs (and any token in them).
+  "observability": {
+    "enabled": true,
+    "logs": { "enabled": true, "invocation_logs": false }
+  },
+  "compatibility_date": "2025-05-01",
+  "compatibility_flags": ["nodejs_compat"],
+  "main": "src/index.ts",
+  "minify": false,
+  "vars": {
+    "ENVIRONMENT": "local"
+  },
+  "durable_objects": {
+    "bindings": [{ "name": "JOB_RUNNER", "class_name": "JobRunner" }]
+  },
+  "migrations": [{ "tag": "v1", "new_sqlite_classes": ["JobRunner"] }],
+  "env": {
+    "dev": {
+      "vars": {
+        "ENVIRONMENT": "dev"
+      }
+    },
+    "stage": {
+      "workers_dev": false,
+      "vars": {
+        "ENVIRONMENT": "stage"
+      },
+      "triggers": { "crons": ["41 * * * *"] },
+      "durable_objects": {
+        "bindings": [{ "name": "JOB_RUNNER", "class_name": "JobRunner" }]
+      },
+      "d1_databases": [
+        {
+          "binding": "PLATFORM_DB",
+          "database_name": "fruit-core-stage",
+          "database_id": "@@wiring(cloudflare-d1/stage:d1_database_id)@@"
+        }
+      ],
+      "r2_buckets": [
+        {
+          "binding": "FILES_BUCKET",
+          "bucket_name": "@@wiring(cloudflare-r2/stage:r2_bucket_name)@@"
+        }
+      ],
+      "services": [
+        { "binding": "FILES_WORKER", "service": "fruit-core-files-worker-stage" },
+        { "binding": "BILLING_WORKER", "service": "fruit-core-billing-worker-stage" },
+        { "binding": "RUNNER_SAMPLE", "service": "fruit-core-stub-runner-worker-stage" }
+      ]
+    },
+    "prod": {
+      "workers_dev": false,
+      "vars": {
+        "ENVIRONMENT": "prod"
+      },
+      "triggers": { "crons": ["41 * * * *"] },
+      "durable_objects": {
+        "bindings": [{ "name": "JOB_RUNNER", "class_name": "JobRunner" }]
+      },
+      "d1_databases": [
+        {
+          "binding": "PLATFORM_DB",
+          "database_name": "fruit-core-prod",
+          "database_id": "@@wiring(cloudflare-d1/prod:d1_database_id)@@"
+        }
+      ],
+      "r2_buckets": [
+        {
+          "binding": "FILES_BUCKET",
+          "bucket_name": "@@wiring(cloudflare-r2/prod:r2_bucket_name)@@"
+        }
+      ],
+      "services": [
+        { "binding": "FILES_WORKER", "service": "fruit-core-files-worker-prod" },
+        { "binding": "BILLING_WORKER", "service": "fruit-core-billing-worker-prod" }
+      ]
+    }
+  }
+}

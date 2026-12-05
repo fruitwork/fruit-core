@@ -103,7 +103,7 @@ describe("ai-worker: asking", () => {
     const first = (await json(await w.ask(ALICE, A, { question: "What is this?", documentIds: [scan.id] }))).data;
     expect(first.withoutText).toEqual([{ documentId: scan.id, documentName: "Scan.pdf" }]);
     expect(first.answer).toMatch(/reading them now/);
-    expect(started).toEqual([{ user: ALICE, body: { operation: "text", documentIds: [scan.id], version: 1, options: { store: true } } }]);
+    expect(started).toEqual([{ user: ALICE, body: { app: "pdf", operation: "text", documentIds: [scan.id], version: 1, options: { store: true } } }]);
     // Asked again straight away: no second job for the same version.
     await w.ask(ALICE, A, { question: "And now?", documentIds: [scan.id] });
     expect(started).toHaveLength(1);

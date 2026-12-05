@@ -1,0 +1,11 @@
+# jobs-worker
+
+Fruit.work's generic jobs (FC4; from Pagewell's `pdf-jobs-worker`). A job is one operation of one app, run in that app's runner on stored versions; its result becomes the next version of its document, new documents beside it, or files kept for a day.
+
+- **API** (behind api-edge's `/v1/organizations/{org}/jobs` facade): `POST /jobs {app, operation, documentIds, version?, options?, output?}` → 202; `GET /jobs[?documentId=]`; `GET /jobs/{job}`; `POST /jobs/{job}/cancel`; `GET /jobs/{job}/files/{name}`. `GET /health` lists the `RUNNER_*` bindings, which the edge passes to the registry so an app without its runner reads as unavailable.
+- **What may run** comes from the app registry (FC3): the app's manifest declares `jobs.operations[]` (`name`, `inputs {min, max}`, `outputs`); the app must be registered and on in the org. Anything else is refused (422, or 404 when the org turned the app off).
+- **Who may run it** is the drive's answer, asked of files-worker as the person: inputs readable, a new version needs write on the document, new documents need write on the folder. Every miss is the same 404.
+- **Where it runs:** the app's runner worker over its `RUNNER_<ID>` service binding (`appBindingName("runner", appId)`), spoken to with the runner protocol (`@fruit/contracts/runner`; apps answer with `@fruit/app-sdk/runner`). Each org's jobs name one warm instance (`org:<orgId>`, PW-99). `RUNNER_URL` stands in for every runner locally.
+- **How it runs:** one `JobRunner` Durable Object per job starts it at once, with an alarm a minute out as the watchdog; a runner that cannot be reached or answers 5xx is retried twice with backoff; a 4xx ends the job with the runner's code. The hourly sweep fails jobs running over 20 minutes and removes result files after a day.
+- **What it keeps:** `jobs_jobs` rows (with `app_id`, migration 308). Options go to the runner as they are and are cleared when the job ends. Documents a job makes are created with an upload key per job and output, so a retried job makes no copies.
+- **Stage:** `RUNNER_SAMPLE` binds the stub runner (`apps/stub-runner-worker`); `tooling/e2e/jobs-stage.mjs` runs the sample app's jobs end to end. fruit-pdf's runner joins as `RUNNER_PDF` (FP3).

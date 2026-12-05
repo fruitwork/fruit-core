@@ -3,7 +3,7 @@
 import { handleAppsRoute, type AppsDeps } from "@config-worker/apps";
 import type { Env } from "@config-worker/env";
 import type { AppsRepository, StoredApp, StoredOrgApp, RegisterAppInput } from "@saas/db/apps";
-import type { AppManifest } from "@fruit/contracts/apps";
+import { CONTRACTS_VERSION, type AppManifest } from "@fruit/contracts/apps";
 
 const ORG = "org_11111111111111111111111111111111";
 const ORG_UUID = "11111111-1111-1111-1111-111111111111";
@@ -21,7 +21,7 @@ const manifest = (over: Partial<AppManifest> = {}): AppManifest => ({
     editor: "https://fruit-pdf-web-{env}.fruitwork.workers.dev/edit/{docId}?org={orgId}",
     pages: [{ id: "envelopes", title: "Envelopes", url: "https://fruit-pdf-web-{env}.fruitwork.workers.dev/envelopes" }],
   },
-  bindings: { app: "fruit-pdf-app-worker-{env}" },
+  bindings: { app: "fruit-pdf-app-worker-{env}", runner: "fruit-pdf-runner-worker-{env}" },
   ...over,
 });
 
@@ -89,7 +89,7 @@ describe("app registry (FC3)", () => {
     expect(first.body.data.changed).toBe(true);
     expect(first.body.data.app.routes.editor).toBe("https://fruit-pdf-web-stage.fruitwork.workers.dev/edit/{docId}?org={orgId}");
     expect(repo.apps.get("pdf")!.registeredBy).toBe(deployer["x-deploy-identity"]);
-    expect(repo.apps.get("pdf")!.contractsVersion).toBe("0.2.0");
+    expect(repo.apps.get("pdf")!.contractsVersion).toBe(CONTRACTS_VERSION);
     expect(repo.fileTypes.get("pdf")).toEqual([{ mime: "application/pdf", extensions: ["pdf"], opens: true, preview: "thumbnail" }]);
 
     const again = await call("PUT", "/v1/admin/apps/pdf/manifest", { body: { ...manifest(), name: "Fruit PDF" }, headers: deployer });
@@ -125,7 +125,10 @@ describe("app registry (FC3)", () => {
     expect(byId.pdf.status).toBe("unavailable");
     expect(byId.pdf.reason).toBe("the edge has no APP_PDF binding in stage");
     expect(byId.sample.status).toBe("available");
-    const bound = await call("GET", "/v1/apps", { headers: { "x-edge-app-bindings": "APP_PDF" } });
+    // FC4: its runner must be bound in jobs-worker too (the edge passes jobs-worker's RUNNER_* names).
+    const noRunner = await call("GET", "/v1/apps", { headers: { "x-edge-app-bindings": "APP_PDF" } });
+    expect(noRunner.body.data.apps.find((a: { id: string }) => a.id === "pdf")).toMatchObject({ status: "unavailable", reason: "jobs-worker has no RUNNER_PDF binding in stage" });
+    const bound = await call("GET", "/v1/apps", { headers: { "x-edge-app-bindings": "APP_PDF,RUNNER_PDF" } });
     expect(bound.body.data.apps.find((a: { id: string }) => a.id === "pdf").status).toBe("available");
     const one = await call("GET", "/v1/apps/pdf");
     expect(one.body.data.app.manifest.id).toBe("pdf");

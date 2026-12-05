@@ -2,16 +2,79 @@
   "manifestVersion": 1,
   "id": "sample",
   "name": "Sample",
-  "fruit": { "icon": "🍐", "color": "#84cc16" },
+  "fruit": {
+    "icon": "🍐",
+    "color": "#84cc16"
+  },
   "fileTypes": [
-    { "mime": "text/plain", "extensions": ["txt"], "opens": true, "preview": "text" }
+    {
+      "mime": "text/plain",
+      "extensions": [
+        "txt"
+      ],
+      "opens": true,
+      "preview": "text"
+    }
   ],
   "routes": {
     "editor": "https://fruit-core-site-{env}.fruitwork.workers.dev/sample/edit?doc={docId}&org={orgId}",
     "pages": [
-      { "id": "about", "title": "About Sample", "url": "https://fruit-core-site-{env}.fruitwork.workers.dev/sample/" }
+      {
+        "id": "about",
+        "title": "About Sample",
+        "url": "https://fruit-core-site-{env}.fruitwork.workers.dev/sample/"
+      }
     ]
   },
-  "bindings": {},
-  "permissions": ["files.read"]
+  "bindings": {
+    "runner": "fruit-core-stub-runner-worker-{env}"
+  },
+  "permissions": [
+    "files.read"
+  ],
+  "jobs": {
+    "operations": [
+      {
+        "name": "echo",
+        "inputs": {
+          "min": 1,
+          "max": 1
+        },
+        "outputs": [
+          "version",
+          "document"
+        ]
+      },
+      {
+        "name": "copies",
+        "inputs": {
+          "min": 1,
+          "max": 5
+        },
+        "outputs": [
+          "document"
+        ]
+      },
+      {
+        "name": "stats",
+        "inputs": {
+          "min": 1,
+          "max": 50
+        },
+        "outputs": [
+          "files"
+        ]
+      },
+      {
+        "name": "fail",
+        "inputs": {
+          "min": 1,
+          "max": 1
+        },
+        "outputs": [
+          "files"
+        ]
+      }
+    ]
+  }
 }

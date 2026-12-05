@@ -1,0 +1,55 @@
+apiVersion: sourceplane.io/v1
+kind: Component
+metadata:
+  name: stub-runner-worker
+  description: The sample app's runner on stage — the generic jobs path's test double, speaking the runner protocol
+spec:
+  type: cloudflare-worker-turbo
+  lifecycle: production
+  owner: fruit-core
+  docs:
+    overview: docs/overview.md
+    pages:
+      - { path: docs/runbook.md, role: runbook, title: Runbook }
+  domain: fruit-core-jobs
+  path: apps/stub-runner-worker
+
+  subscribe:
+    environments:
+      - name: dev
+        profile: verify
+      - name: stage
+        dependencyMode: advisory
+        profile: verify
+        profileRules:
+          - profile: deploy
+            when:
+              triggerRef: github-push-main
+      # Prod verifies only: nothing there binds the stub.
+      - name: prod
+        dependencyMode: advisory
+        profile: verify
+  parameters:
+    nodeVersion: "22"
+    pnpmVersion: "10.12.1"
+    workspaceDir: ../..
+    appDir: .
+    orgName: sourceplane
+    owner: sourceplane
+    repo: fruit-core
+
+    turboFilter: "@saas/stub-runner-worker"
+    wranglerConfig: wrangler.jsonc
+    installCommand: pnpm install --frozen-lockfile
+    buildCommand: pnpm exec turbo run build --filter=@saas/stub-runner-worker
+    typecheckCommand: pnpm exec turbo run typecheck --filter=@saas/stub-runner-worker
+    dryRunCommand: pnpm exec wrangler deploy --dry-run --config wrangler.jsonc --env prod
+    deployCommand: pnpm exec wrangler deploy --config wrangler.jsonc --env prod
+    preDeployCommand: "echo 'No pre-deploy step configured.'"
+    migrationCommand: "echo 'No migrations.'"
+    smokeCommand: "echo 'No public route; exercised through jobs-worker.'"
+  labels:
+    team: fruit-core
+    layer: runtime
+    surface: jobs
+    runtime: cloudflare
