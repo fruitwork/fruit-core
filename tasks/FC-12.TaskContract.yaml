@@ -1,0 +1,23 @@
+apiVersion: orun.io/v1
+kind: TaskContract
+metadata:
+  name: FC-12
+  title: "FC10: prod and close"
+spec:
+  goal: "Fruit's core is proven on prod: the public prod smoke passes after the core/app split, a signed-in smoke runs on prod as a smoke organization's API key, the stage load test passes, Pagewell's OWASP findings still hold and the suite's new surfaces (registry, jobs, MCP gateway, app tokens, live-session relay, credits, site) are reviewed with findings fixed or recorded; the README says Shipped once the paired app epic's prod is up."
+  affects:
+    - "tooling/e2e/**"
+    - ".github/workflows/**"
+    - "apps/**"
+    - "packages/**"
+    - "tests/**"
+    - "specs/epics/fruit-core-suite-platform/**"
+    - "tasks/**"
+    - "ai/context/fruit-core-ledger.md"
+    - "WAITING.md"
+  doneWhen:
+    - "prod smoke passes signed in"
+    - "load-stage passes on stage"
+    - "OWASP review recorded in IMPLEMENTATION-STATUS with every finding fixed or accepted"
+    - "README status ✅ Shipped, epic marked completed"
+  gates: []

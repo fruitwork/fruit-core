@@ -71,7 +71,12 @@ await check("api-edge: org routes need a session (401)", async () => {
   expect(res.status === 401, `status ${res.status}`);
 });
 await check("files-worker: unknown share link is 404", () => reachesWorker(`/v1/l/${BOGUS}`));
-await check("sign-worker: unknown signing link is 404", () => reachesWorker(`/v1/s/${BOGUS}`));
+// Signing moved to fruit-pdf (FP4, through /v1/apps/pdf/*); its smoke is fruit-pdf's. Here: the
+// app registry (FC3) answers publicly with a list.
+await check("config-worker: the app registry lists apps, publicly", async () => {
+  const { res, text } = await get(`${API}/v1/apps`);
+  expect(res.ok && Array.isArray(json(text)?.data?.apps), `status ${res.status}`);
+});
 await check("ai-worker: unknown space link is 404", () => reachesWorker(`/v1/spaces/${BOGUS}`));
 await check("mcp-worker: OAuth metadata names this environment as issuer", async () => {
   const { res, text } = await get(`${API}/.well-known/oauth-authorization-server`);
@@ -101,7 +106,7 @@ await check("console: / and /login render, with security headers", async () => {
 let pkg = null;
 await check("editor: page, health, and the API it pairs with", async () => {
   const { res, text } = await get(`${EDITOR}/edit/local`);
-  expect(res.ok && text.includes("<title>Fruit.work editor</title>"), `status ${res.status}`);
+  expect(res.ok && text.includes("<title>Fruit PDF editor</title>"), `status ${res.status}`);
   expect(text.includes(`content="${API}"`), "the page does not name this environment's API");
   pkg = text.match(/data-pkg="([0-9a-f]+)"/)?.[1] ?? null;
   expect(pkg, "no data-pkg");
@@ -110,7 +115,7 @@ await check("editor: page, health, and the API it pairs with", async () => {
 });
 await check("editor: the engine wasm is served as application/wasm, brotli", async () => {
   expect(pkg, "no package hash (the page check failed)");
-  const res = await fetch(`${EDITOR}/pkg/${pkg}/fruit-core_web_bridge_bg.wasm`, { method: "HEAD", headers: { "accept-encoding": "br" }, signal: AbortSignal.timeout(30_000) });
+  const res = await fetch(`${EDITOR}/pkg/${pkg}/fruit_pdf_bridge_bg.wasm`, { method: "HEAD", headers: { "accept-encoding": "br" }, signal: AbortSignal.timeout(30_000) });
   expect(res.ok, `status ${res.status}`);
   expect((res.headers.get("content-type") ?? "").startsWith("application/wasm"), `content-type ${res.headers.get("content-type")}`);
 });
@@ -119,7 +124,7 @@ await check("editor: an unknown space link page loads (the API decides, not the 
   expect(res.ok && text.includes("<title>"), `status ${res.status}`);
 });
 
-await check("site: landing links this environment's editor and console; pricing states the quotas", async () => {
+await check("site: landing links this environment's editor and console; pricing states the quotas and credits; apps render", async () => {
   const { res, text } = await get(`${SITE}/`);
   expect(res.ok && text.includes("<title>Fruit.work"), `status ${res.status}`);
   expect(text.includes(`href="${EDITOR}/edit/local"`), "the landing page does not link this environment's editor");
@@ -127,7 +132,10 @@ await check("site: landing links this environment's editor and console; pricing 
   expect((res.headers.get("content-security-policy") ?? "").startsWith("default-src 'none'"), "no CSP");
   const pricing = await get(`${SITE}/pricing/`);
   expect(pricing.res.ok && /\d+ questions a day/.test(pricing.text), "pricing has no daily questions");
-  for (const p of ["/docs/", "/docs/security/", "/mcp/", "/compare/"]) expect((await get(SITE + p)).res.ok, `${p} missing`);
+  expect(/[\d,]+ credits a month/.test(pricing.text), "pricing has no monthly credits");
+  const apps = await get(`${SITE}/apps/`);
+  expect(apps.res.ok && apps.text.includes("<h1>Apps</h1>") && !/apps -->|could not be loaded/.test(apps.text), "/apps/ did not render from the registry");
+  for (const p of ["/docs/", "/docs/security/", "/docs/credits/", "/docs/local-copy/", "/mcp/", "/compare/"]) expect((await get(SITE + p)).res.ok, `${p} missing`);
   expect((await get(`${SITE}/mcp/`)).text.includes(`${API}/mcp`), "the MCP page does not name this environment's server");
 });
 

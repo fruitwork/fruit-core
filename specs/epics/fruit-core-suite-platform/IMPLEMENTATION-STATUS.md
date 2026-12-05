@@ -14,7 +14,7 @@ As-built ≠ intent. This file records what actually shipped, and every place th
 | FC7 — live-session relay | ✅ done 2026-12-05 (FC-9): an app's tab registers its tools with the document's DocRoom; `tool_call` relays to it (`target` auto/session/cloud), arguments validated in core, contracts 0.5.0; `apps-stage` green on main (98fca69: session-stage 14, app-tokens-stage 39, mcp-stage 62); fruit-pdf's editor answers since FP5 (fruitwork/fruit-pdf#13) | #16, #17, #18 |
 | FC8 — credits | in progress (FC-10): part 1 (#19, #21), the ledger and jobs: monthly grant per plan, jobs hold their price and settle or get it back, 402 beyond the balance, balance and usage routes, contracts 0.6.0, `credits-stage` on stage; part 2 (#20), the Usage page; part 3 (#22), AI questions and assistant steps paid in credits (after #22 on stage: `apps-stage` green, `spaces-stage` 24/24, `ai-eval` 30/30 citations). Polar top-ups wait on a Polar product (WAITING) | #19, #20, #21, #22 |
 | FC9 — site + docs | ✅ done 2026-12-05 (FC-11): live on stage and prod (912e5ef); stage `/apps/` lists Fruit PDF and Sample from the registry, `/apps/pdf/` has its own canonical and Open Graph URL, `/apps/nope/` is 404, the sitemap lists the app pages; prod pricing shows each plan's credits, prod `/apps/` is empty until fruit-pdf registers there | #23, this PR |
-| FC10 — prod + close | | |
+| FC10 — prod + close | in progress (FC-12): prod smoke 13/13 on prod and stage after the split (signing and the editor are fruit-pdf's); `load-stage` 10/10 on stage; a signed-in smoke (`prod-signed.mjs`, an API key of a smoke org) 15/15 on stage and a `prod-smoke` workflow that runs it on prod once the owner adds the key (WAITING W10); internal workers answer 404 on workers.dev and keep invocation logs off; OWASP review of the suite's new surfaces | this PR |
 
 ## Departures from the design
 
@@ -151,4 +151,10 @@ Part 1 (#19, #21): the ledger and jobs. Part 2 (#20): the Usage page. Part 3: AI
 - **No job prices on app pages.** The registry's public listing has no `prices`; pages say jobs are priced by the app and shown under Usage. Publishing prices would be a contracts change (BACKLOG).
 - **The local-copy page documents download and upload, not a CLI.** The design pointed at the desktop CLI's `mcp --root`; that tool carries a mark the site must not show, so the page covers taking a copy from the drive and bringing it back (an upload is a new document; the editor's Save adds a version). A synced desktop connector stays in BACKLOG.
 - **Prod's registry is empty** until fruit-pdf registers there, so prod's `/apps/` lists no app yet; the smoke check asserts the list rendered, not that it has an entry.
+
+### FC10 — prod and close (FC-12)
+
+- **Prod smoke follows the split.** Pagewell's smoke checked a signing link on core and an editor named "Fruit.work editor" with `fruit-core_web_bridge_bg.wasm`; signing is fruit-pdf's (FP4) and the editor is `Fruit PDF editor` with `fruit_pdf_bridge_bg.wasm`. Core's smoke checks the public app registry instead of signing, the editor by its new names, and the site's credits and `/apps/`; still 13 checks. A signing-link check belongs in fruit-pdf's smoke (FP8).
+- **Signed in on prod as an API key, not a person.** Prod sends sign-in codes only by email, so the signed-in smoke runs as a builder key of a smoke organization the owner creates (WAITING W10), from repository secrets; it leaves the organization as it found it (the document is trashed). On stage it mints its own key (`--mint`).
+- **`load-stage` had imported the editor's fixture** from `apps/editor-web`, which moved to fruit-pdf; core's suites now share `tooling/e2e/fixtures/pdf.mjs`.
 
