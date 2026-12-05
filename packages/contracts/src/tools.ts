@@ -108,6 +108,9 @@ export function searchToolEntries<T extends Pick<ToolEntry, "app" | "name" | "de
 /** How deep validateToolArgs follows nested objects and arrays. */
 const ARGS_MAX_DEPTH = 8;
 
+/** "1 character", "3 characters". */
+const count = (n: number, noun: string) => `${n} ${noun}${n === 1 ? "" : "s"}`;
+
 /**
  * Check a tool call's arguments against its inputSchema before anything runs it (FC7: before a
  * relay to the person's tab; the cloud runner also checks). The JSON Schema subset catalogs use:
@@ -150,8 +153,8 @@ function check(schema: unknown, v: unknown, path: string, depth: number, errors:
     if (typeof schema.maximum === "number" && v > schema.maximum) err(`must be at most ${schema.maximum}`);
   }
   if (typeof v === "string") {
-    if (typeof schema.minLength === "number" && v.length < schema.minLength) err(`must be at least ${schema.minLength} characters`);
-    if (typeof schema.maxLength === "number" && v.length > schema.maxLength) err(`must be at most ${schema.maxLength} characters`);
+    if (typeof schema.minLength === "number" && v.length < schema.minLength) err(`must be at least ${count(schema.minLength, "character")}`);
+    if (typeof schema.maxLength === "number" && v.length > schema.maxLength) err(`must be at most ${count(schema.maxLength, "character")}`);
     if (typeof schema.pattern === "string") {
       let re: RegExp | null = null;
       try {
@@ -163,8 +166,8 @@ function check(schema: unknown, v: unknown, path: string, depth: number, errors:
     }
   }
   if (Array.isArray(v)) {
-    if (typeof schema.minItems === "number" && v.length < schema.minItems) err(`must have at least ${schema.minItems} items`);
-    if (typeof schema.maxItems === "number" && v.length > schema.maxItems) err(`must have at most ${schema.maxItems} items`);
+    if (typeof schema.minItems === "number" && v.length < schema.minItems) err(`must have at least ${count(schema.minItems, "item")}`);
+    if (typeof schema.maxItems === "number" && v.length > schema.maxItems) err(`must have at most ${count(schema.maxItems, "item")}`);
     if (isObject(schema.items)) v.forEach((x, i) => check(schema.items, x, `${path}[${i}]`, depth + 1, errors));
   }
   if (isObject(v)) {
