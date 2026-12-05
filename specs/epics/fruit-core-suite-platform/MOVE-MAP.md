@@ -8,21 +8,21 @@ Rename rules (applied by script, then reviewed): `pagewell-web-bridge` → `frui
 
 | Path | Goes to | New path | Renames | Milestone | Status | Note |
 |---|---|---|---|---|---|---|
-| `vendor/pdfcraft/**` (2018 files) | pdf | `vendor/pdfcraft/**` | — | FP1 | planned | squashed subtree at PDFCRAFT_REF; every file listed in move-map.json |
-| `.cargo/config.toml` | pdf | = | — | FP1 | planned | fruit-core keeps its own small Rust workspace for the fruit-host crate (FC2) |
+| `vendor/pdfcraft/**` (2018 files) | pdf | `vendor/pdfcraft/**` | — | FP1 | moved | squashed subtree at PDFCRAFT_REF; every file listed in move-map.json |
+| `.cargo/config.toml` | pdf | = | — | FP1 | moved | fruit-core keeps its own small Rust workspace for the fruit-host crate (FC2) |
 | `.github/workflows/brand-check.yml` | both-template | = | — | FC1 | verified | each repo keeps its bootstrap's CI; Pagewell's additions ported |
 | `.github/workflows/ci.yml` | both-template | = | — | FC1 | verified | each repo keeps its bootstrap's CI; Pagewell's additions ported |
 | `.github/workflows/editor-e2e.yml` | pdf | = | — | FP1 | planned |  |
 | `.github/workflows/pdf-runner.yml` | pdf | = | — | FP1 | planned |  |
 | `.github/workflows/prod-smoke.yml` | core | = | — | FC10 | planned |  |
-| `.github/workflows/rust.yml` | pdf | = | — | FP1 | planned |  |
+| `.github/workflows/rust.yml` | pdf | = | — | FP1 | moved |  |
 | `.gitignore` | both-template | = | — | FC1 | verified | bootstrap's version kept; additions reconciled (RECONCILE.md) |
 | `.rebrand/values.json` | drop | = | — | FC0 | planned | bootstrap rebrand values of Pagewell's own build |
 | `AGENTS.md` | both-template | = | — | FC0 | planned | rewritten per repo with lineage (FC-2 / FP-2) |
 | `ATTRIBUTION.md` | pdf | = | — | FP0 | planned | PdfCraft fonts under SIL OFL, unchanged |
 | `CONTRIBUTING.md` | both-template | = | — | FC0 | planned | rewritten per repo with lineage (FC-2 / FP-2) |
-| `Cargo.lock` | pdf | = | — | FP1 | planned | fruit-core keeps its own small Rust workspace for the fruit-host crate (FC2) |
-| `Cargo.toml` | pdf | = | — | FP1 | planned | fruit-core keeps its own small Rust workspace for the fruit-host crate (FC2) |
+| `Cargo.lock` | pdf | = | — | FP1 | moved | fruit-core keeps its own small Rust workspace for the fruit-host crate (FC2) |
+| `Cargo.toml` | pdf | = | — | FP1 | moved | fruit-core keeps its own small Rust workspace for the fruit-host crate (FC2) |
 | `LICENSE` | both-template | = | — | FC0 | planned | rewritten per repo with lineage (FC-2 / FP-2) |
 | `NOTICE` | both-template | = | — | FC0 | planned | rewritten per repo with lineage (FC-2 / FP-2) |
 | `README.md` | both-template | = | — | FC0 | planned | rewritten per repo with lineage (FC-2 / FP-2) |
@@ -807,12 +807,12 @@ Rename rules (applied by script, then reviewed): `pagewell-web-bridge` → `frui
 | `containers/pdf-runner/test/fixtures.mjs` | pdf | = | — | FP2 | planned | image recipe unchanged |
 | `containers/pdf-runner/test/operations.test.mjs` | pdf | = | — | FP2 | planned | image recipe unchanged |
 | `containers/pdf-runner/test/run-tests.mjs` | pdf | = | — | FP2 | planned | image recipe unchanged |
-| `crates/pagewell-web-bridge/Cargo.toml` | pdf | `crates/fruit-pdf-bridge/Cargo.toml` | path, crate, worker/script/binding names | FP1 | planned | implements the fruit-host trait |
-| `crates/pagewell-web-bridge/clippy.toml` | pdf | `crates/fruit-pdf-bridge/clippy.toml` | path, crate, worker/script/binding names | FP1 | planned | implements the fruit-host trait |
-| `crates/pagewell-web-bridge/src/brand.rs` | pdf | `crates/fruit-pdf-bridge/src/brand.rs` | path, crate, worker/script/binding names | FP1 | planned | implements the fruit-host trait |
-| `crates/pagewell-web-bridge/src/executor.rs` | pdf | `crates/fruit-pdf-bridge/src/executor.rs` | path, crate, worker/script/binding names | FP1 | planned | implements the fruit-host trait |
-| `crates/pagewell-web-bridge/src/lib.rs` | pdf | `crates/fruit-pdf-bridge/src/lib.rs` | path, crate, worker/script/binding names | FP1 | planned | implements the fruit-host trait |
-| `crates/pagewell-web-bridge/src/web.rs` | pdf | `crates/fruit-pdf-bridge/src/web.rs` | path, crate, worker/script/binding names | FP1 | planned | implements the fruit-host trait |
+| `crates/pagewell-web-bridge/Cargo.toml` | pdf | `crates/fruit-pdf-bridge/Cargo.toml` | path, crate, worker/script/binding names | FP1 | moved | implements the fruit-host trait |
+| `crates/pagewell-web-bridge/clippy.toml` | pdf | `crates/fruit-pdf-bridge/clippy.toml` | path, crate, worker/script/binding names | FP1 | moved | implements the fruit-host trait |
+| `crates/pagewell-web-bridge/src/brand.rs` | pdf | `crates/fruit-pdf-bridge/src/brand.rs` | path, crate, worker/script/binding names | FP1 | moved | implements the fruit-host trait |
+| `crates/pagewell-web-bridge/src/executor.rs` | pdf | `crates/fruit-pdf-bridge/src/executor.rs` | path, crate, worker/script/binding names | FP1 | moved | implements the fruit-host trait |
+| `crates/pagewell-web-bridge/src/lib.rs` | pdf | `crates/fruit-pdf-bridge/src/lib.rs` | path, crate, worker/script/binding names | FP1 | moved | implements the fruit-host trait |
+| `crates/pagewell-web-bridge/src/web.rs` | pdf | `crates/fruit-pdf-bridge/src/web.rs` | path, crate, worker/script/binding names | FP1 | moved | implements the fruit-host trait |
 | `infra/.gitkeep` | both-template | = | — | FC1 | verified | bootstrap wiring kept; R2, Containers lane, deployTokenEnv ported to the right repo |
 | `infra/db-migrate/component.yaml` | both-template | = | — | FC1 | verified | bootstrap wiring kept; R2, Containers lane, deployTokenEnv ported to the right repo |
 | `infra/db-migrate/docs/architecture.md` | both-template | = | — | FC1 | verified | bootstrap wiring kept; R2, Containers lane, deployTokenEnv ported to the right repo |
@@ -1177,8 +1177,8 @@ Rename rules (applied by script, then reviewed): `pagewell-web-bridge` → `frui
 | `packages/webhook-verifier/tsconfig.json` | core | = | — | FC1 | verified | contracts + sdk published as tarballs in FC2 |
 | `pnpm-lock.yaml` | both-template | = | — | FC1 | verified | bootstrap's version kept; additions reconciled (RECONCILE.md) |
 | `pnpm-workspace.yaml` | both-template | = | — | FC1 | verified | bootstrap's version kept; additions reconciled (RECONCILE.md) |
-| `rust-toolchain.toml` | pdf | = | — | FP1 | planned | fruit-core keeps its own small Rust workspace for the fruit-host crate (FC2) |
-| `rustfmt.toml` | pdf | = | — | FP1 | planned | fruit-core keeps its own small Rust workspace for the fruit-host crate (FC2) |
+| `rust-toolchain.toml` | pdf | = | — | FP1 | moved | fruit-core keeps its own small Rust workspace for the fruit-host crate (FC2) |
+| `rustfmt.toml` | pdf | = | — | FP1 | moved | fruit-core keeps its own small Rust workspace for the fruit-host crate (FC2) |
 | `specs/epics/pagewell-pdf-workspace/BACKLOG.md` | pdf | `specs/epics/fruit-pdf-app/inherited/BACKLOG.md` | path, worker/script/binding names | FP0 | planned | history; live status in the new epics |
 | `specs/epics/pagewell-pdf-workspace/GAPS.md` | pdf | `specs/epics/fruit-pdf-app/inherited/GAPS.md` | path, worker/script/binding names | FP0 | planned | history; live status in the new epics |
 | `specs/epics/pagewell-pdf-workspace/IMPLEMENTATION-STATUS.md` | pdf | `specs/epics/fruit-pdf-app/inherited/IMPLEMENTATION-STATUS.md` | path, worker/script/binding names | FP0 | planned | history; live status in the new epics |
@@ -1695,4 +1695,4 @@ Rename rules (applied by script, then reviewed): `pagewell-web-bridge` → `frui
 | `tooling/tsconfig/worker.json` | both-template | = | — | FC1 | verified | copied to both; brand-check also forbids 'Pagewell' |
 | `tooling/wire/render.mjs` | both-template | = | — | FC1 | verified | copied to both; brand-check also forbids 'Pagewell' |
 | `turbo.json` | both-template | = | — | FC1 | verified | bootstrap's version kept; additions reconciled (RECONCILE.md) |
-| `vendor/UPSTREAM-PATCHES.md` | pdf | = | — | FP1 | planned | git subtree add --squash at PDFCRAFT_REF, then P1/P2 re-applied |
+| `vendor/UPSTREAM-PATCHES.md` | pdf | = | — | FP1 | moved | git subtree add --squash at PDFCRAFT_REF, then P1/P2 re-applied |

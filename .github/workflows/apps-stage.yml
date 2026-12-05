@@ -1,0 +1,34 @@
+# The app registry's stage suite (FC3), with a real deploy identity: this workflow's GitHub
+# Actions OIDC token for fruitwork/fruit-core on main (audience fruit-core-stage), which stage's
+# APP_DEPLOYERS lets register the "sample" app. Runs after CI converges on main (stage is then
+# deployed), or by hand.
+name: apps-stage
+
+on:
+  workflow_run:
+    workflows: [CI]
+    types: [completed]
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  id-token: write
+
+concurrency:
+  group: apps-stage
+  cancel-in-progress: false
+
+jobs:
+  registry:
+    name: app registry on stage
+    if: github.event_name == 'workflow_dispatch' || github.event.workflow_run.conclusion == 'success'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+      - name: tooling/e2e/apps-stage.mjs
+        run: node tooling/e2e/apps-stage.mjs --api https://fruit-core-api-edge-stage.fruitwork.workers.dev

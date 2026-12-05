@@ -42,6 +42,9 @@ export const qk = {
   spaceLinks: (orgId: string, spaceId: string) => ["spaceLinks", orgId, spaceId] as const,
   spaceViews: (orgId: string, spaceId: string) => ["spaceViews", orgId, spaceId] as const,
   recentDocuments: (orgId: string) => ["recentDocuments", orgId] as const,
+  // The app registry (FC3).
+  apps: () => ["apps"] as const,
+  orgApps: (orgId: string) => ["orgApps", orgId] as const,
   envelopeEvidence: (orgId: string, envelopeId: string) => ["envelopeEvidence", orgId, envelopeId] as const,
   driveVersions: (orgId: string, docId: string) => ["driveVersions", orgId, docId] as const,
   // Sharing (PW3).

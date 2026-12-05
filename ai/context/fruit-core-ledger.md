@@ -4,7 +4,7 @@ Read first on every resume, then `WAITING.md` (repo root; the owner's Mac also k
 
 ## Status (2026-12-05)
 
-FC0 done. FC1 ✅ (#6 R2 bucket, #7 import, #9 e2e/smoke fixes, #10 site subdomain; stage suites green: drive 44, sharing 47, review 30, mcp 50, conformance 6, ai-eval 30/30, spaces 24). FC2 in review (FC-4: `@fruit/contracts`, `@fruit/sdk`, `@fruit/app-sdk`, `crates/fruit-host`, `release-contracts.yml`). Cloud sessions: the proxy replaces the orun CLI's login for api.orunbase.com, so Orunbase writes (task create, secrets) go to the owner (WAITING W7).
+FC0 done. FC1 ✅ (#6 R2 bucket, #7 import, #9 e2e/smoke fixes, #10 site subdomain; stage suites green: drive 44, sharing 47, review 30, mcp 50, conformance 6, ai-eval 30/30, spaces 24). FC2 merged (#8), awaiting the `contracts-v0.1.0` tag (W1). FC3 in review (FC-5: app registry in config-worker, OIDC deploy identity at the edge, launcher/Open with/nav in the console, contracts 0.2.0). Cloud sessions: the proxy replaces the orun CLI's login for api.orunbase.com, so Orunbase writes (task create, secrets) go to the owner (WAITING W7).
 
 ## Inputs actually used
 
@@ -35,7 +35,8 @@ FC0 `mls_15FQMHZF` · FC1 `mls_4H4KX8BP` · FC2 `mls_8N44PY8T` · FC3 `mls_BE45W
 | FC-1 | FC0 | #3 (91f6f96) | done on merge |
 | FC-2 | FC0 | #4 (c1473a7) | done on merge |
 | FC-3 | FC1 | #6, #7, #9, #10 | done; task not minted (W7) |
-| FC-4 | FC2 | (this PR) | in review; task not minted (W7) |
+| FC-4 | FC2 | #8 | merged; done when the tag's release is green (W1); task not minted (W7) |
+| FC-5 | FC3 | (this PR) | in review; task not minted (W7) |
 
 ## Skill revisions run under (orun skills list, 2026-12-04)
 

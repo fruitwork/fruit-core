@@ -31,6 +31,13 @@ export interface Env {
   // dev/local, where the limiter falls back to the KV path (then fail-open).
   RATE_LIMITER_DO?: DurableObjectNamespace;
   ENVIRONMENT: string;
+  /**
+   * Which repositories may register which app's manifest here (FC3), as JSON:
+   * {"pdf": ["fruitwork/fruit-pdf"]}. Checked against a GitHub Actions OIDC token (./github-oidc.ts).
+   */
+  APP_DEPLOYERS?: string;
+  // APP_<ID> service bindings (APP_PDF → fruit-pdf-app-worker-<env>) are added per app as its
+  // worker exists; the registry reads them by name (./apps-facade.ts).
   CONSOLE_CUSTOM_DOMAIN?: string;
   // M0 / Solo profile switch. "true" runs the single-user B2C profile (see
   // ./solo-mode.ts); absent or any other value keeps the full multi-tenant

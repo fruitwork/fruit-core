@@ -6,8 +6,8 @@ As-built ≠ intent. This file records what actually shipped, and every place th
 |---|---|---|
 | FC0 — the spec | ✅ done (FC-1 spec, FC-2 listing-ready) | #3, this PR |
 | FC1 — import | ✅ done 2026-12-05 (FC-3): stage suites green (see "FC1 stage verification") | #6 (R2 bucket), #7, #9, #10 |
-| FC2 — contracts release | in review (FC-4) | FC-4 PR |
-| FC3 — registry + launcher | | |
+| FC2 — contracts release | merged (FC-4); ✅ once the `contracts-v0.1.0` tag's release run is green (WAITING W1) | #8 |
+| FC3 — registry + launcher | in review (FC-5) | FC-5 PR |
 | FC4 — generic jobs | | |
 | FC5 — MCP gateway | | |
 | FC6 — domain + one session | | |
@@ -64,3 +64,17 @@ Cross-org isolation is asserted in each suite (another org's key/session gets `n
 - **`@fruit/app-sdk/ui` ships the console's design tokens, not its React components.** The console's components are tied to its Tailwind and Radix setup; tokens plus `themeCss()` let app pages match without that weight. Components can join in a minor release when an app needs them.
 - **`fruit-host` has no dependencies.** Tool inputs and outputs cross it as JSON text, so each bridge picks its own JSON library. Its names mirror `@fruit/app-sdk/host` one to one (`HOST_PROTOCOL = 1`).
 - **Consumer check runs on PRs too.** `release-contracts.yml` packs and installs the tarballs locally on any PR that touches them, and from the release URLs on a tag. Integrity is checked against both `SHA256SUMS` and npm's lockfile.
+
+### FC3 — app registry, manifest validation, launcher (FC-5)
+
+- **The registry lives in `config-worker`**, not a new worker: it is configuration, it shares config's D1 access and policy checks, and the edge already routes to it. Tables are `apps_apps`, `apps_file_types` and `apps_org_apps` (migration `307_apps_registry`, context `apps`), named with the context prefix like every other table.
+- **The manifest crosses the wire as JSON.** `fruit-app.yaml` stays the app repo's file; the app's CI parses it, validates it with `validateAppManifest` from `@fruit/contracts` and PUTs the JSON. Core validates again and reports every error at once (`422 validation_failed`, `details.manifest[] {path, message}`); a refused manifest is never stored, so it is never shown.
+- **Deploy identity is a GitHub Actions OIDC token** (issuer `token.actions.githubusercontent.com`, audience `fruit-core-<env>`, RS256 against GitHub's JWKS, `ref` = `refs/heads/main`). `APP_DEPLOYERS` (a wrangler var per env) says which repository may register which app id: stage lets fruit-core register `sample`, prod lists only `pdf`. The edge verifies the token and passes `x-deploy-identity` (`repo:<repo>@<ref>#<sha12>`) to config-worker; a client-sent `x-deploy-identity` is dropped.
+- **`app.registered` / `app.refused` are structured logs, not audit events.** The audit table is org-scoped and registration belongs to no org. Org enable/disable is audited (`app.enabled` / `app.disabled`).
+- **Availability is computed per request.** The edge sends the names of its `APP_*` / `RUNNER_*` bindings (`x-edge-app-bindings`); an app whose declared `bindings.app` is not bound reads `unavailable` with a reason, and the console hides it. The `RUNNER_*` check moves to jobs-worker in FC4.
+- **Apps are on by default per org.** `apps_org_apps` stores only the overrides an admin sets (`PATCH /v1/organizations/{org}/apps/{appId}`).
+- **Open with matches by file extension.** Drive documents carry no MIME type; `appsOpeningFile` matches the name's extension against `fileTypes[].extensions`. It opens the app's editor in a new tab with no token hand-off: the `fwa_` session arrives in FC6.
+- **Launcher is `/orgs/{slug}/apps`** (grid plus the per-org toggles for admins); each app's `routes.pages` become a sidebar section of external links. "Recent across apps" and "New ▸ <app>" are deferred (BACKLOG): they need per-app document kinds, which arrive with fruit-pdf's manifest (FP2).
+- **Contracts 0.2.0.** The registry types join `@fruit/contracts` (`./apps`), so the packages, the crate and `CONTRACTS_VERSION` move to 0.2.0 together (the release check now also reads `CONTRACTS_VERSION`). It is released by its own `contracts-v0.2.0` tag after merge (WAITING W1).
+- **Stage proof runs in GitHub Actions** (`apps-stage.yml`, after CI on `main`, or by hand), because only a workflow can mint the OIDC token: it registers the sample (`tooling/e2e/fixtures/sample-app.json`), checks the refusals, the public listing the launcher and Open with read, and per-org enablement.
+

@@ -55,6 +55,8 @@ jobs:
           if [ "${GITHUB_REF_TYPE}" = tag ]; then
             [ "${GITHUB_REF_NAME}" = "contracts-v$v" ] || { echo "::error::tag ${GITHUB_REF_NAME} does not match version $v"; exit 1; }
           fi
+          kv=$(grep -m1 "export const CONTRACTS_VERSION" packages/contracts/src/apps.ts | cut -d'"' -f2)
+          [ "$kv" = "$v" ] || { echo "::error::CONTRACTS_VERSION is $kv, contracts is $v"; exit 1; }
           echo "version=$v" >> "$GITHUB_OUTPUT"
       - run: pnpm install --frozen-lockfile
       - name: Build and test

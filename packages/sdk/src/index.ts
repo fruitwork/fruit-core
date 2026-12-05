@@ -23,6 +23,7 @@ import { ReviewClient } from "./review.js";
 import { McpClient } from "./mcp.js";
 import { AiClient } from "./ai.js";
 import { SpacesClient } from "./spaces.js";
+import { AppsClient } from "./apps.js";
 import { MeteringClient } from "./metering.js";
 import { NotificationsClient } from "./notifications.js";
 import { OrganizationsClient } from "./organizations.js";
@@ -49,6 +50,8 @@ export class FruitWork {
   readonly ai: AiClient;
   /** Fruit.work's Spaces-lite (PW10). */
   readonly spaces: SpacesClient;
+  /** The app registry (FC3). */
+  readonly apps: AppsClient;
   readonly apiKeys: ApiKeysClient;
   readonly webhooks: WebhooksClient;
   readonly metering: MeteringClient;
@@ -74,6 +77,7 @@ export class FruitWork {
     this.mcp = new McpClient(this.transport);
     this.ai = new AiClient(this.transport);
     this.spaces = new SpacesClient(this.transport);
+    this.apps = new AppsClient(this.transport);
     this.apiKeys = new ApiKeysClient(this.transport);
     this.webhooks = new WebhooksClient(this.transport);
     this.metering = new MeteringClient(this.transport);
@@ -96,6 +100,7 @@ export { ReviewClient } from "./review.js";
 export { McpClient } from "./mcp.js";
 export { AiClient } from "./ai.js";
 export { SpacesClient } from "./spaces.js";
+export { AppsClient } from "./apps.js";
 export { EnvironmentsClient } from "./environments.js";
 export { MembershipsClient } from "./memberships.js";
 export {

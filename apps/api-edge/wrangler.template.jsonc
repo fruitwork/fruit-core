@@ -49,6 +49,9 @@
     "stage": {
       "vars": {
         "ENVIRONMENT": "stage",
+        // FC3: repositories that may register each app's manifest (a GitHub Actions OIDC token for
+        // the repo's main, audience fruit-core-stage). "sample" is the stage suite's fixture.
+        "APP_DEPLOYERS": "{\"pdf\":[\"fruitwork/fruit-pdf\"],\"sample\":[\"fruitwork/fruit-core\"]}",
         "CONSOLE_CUSTOM_DOMAIN": "stage.fruit.work",
         "SOLO_MODE": "false"
       },
@@ -135,6 +138,7 @@
     "prod": {
       "vars": {
         "ENVIRONMENT": "prod",
+        "APP_DEPLOYERS": "{\"pdf\":[\"fruitwork/fruit-pdf\"]}",
         "CONSOLE_CUSTOM_DOMAIN": "prod.fruit.work",
         "SOLO_MODE": "false"
       },

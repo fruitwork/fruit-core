@@ -1,6 +1,6 @@
 {
   "name": "@fruit/app-sdk",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "private": true,
   "type": "module",
   "description": "Helpers for Fruit.work app workers and app pages: core bindings, the console's design tokens (/ui) and the JS side of fruit-host (/host)",
@@ -32,12 +32,24 @@
     "url": "https://github.com/fruitwork/fruit-core.git",
     "directory": "packages/app-sdk"
   },
-  "files": ["dist", "README.md"],
+  "files": [
+    "dist",
+    "README.md"
+  ],
   "publishConfig": {
     "exports": {
-      ".": { "types": "./dist/index.d.ts", "import": "./dist/index.js" },
-      "./ui": { "types": "./dist/ui.d.ts", "import": "./dist/ui.js" },
-      "./host": { "types": "./dist/host.d.ts", "import": "./dist/host.js" }
+      ".": {
+        "types": "./dist/index.d.ts",
+        "import": "./dist/index.js"
+      },
+      "./ui": {
+        "types": "./dist/ui.d.ts",
+        "import": "./dist/ui.js"
+      },
+      "./host": {
+        "types": "./dist/host.d.ts",
+        "import": "./dist/host.js"
+      }
     },
     "types": "./dist/index.d.ts"
   }

@@ -1,6 +1,6 @@
 {
   "name": "@fruit/contracts",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "private": true,
   "type": "module",
   "exports": {
@@ -32,7 +32,8 @@
     "./mcp": "./src/mcp.ts",
     "./ai": "./src/ai.ts",
     "./agent": "./src/agent.ts",
-    "./spaces": "./src/spaces.ts"
+    "./spaces": "./src/spaces.ts",
+    "./apps": "./src/apps.ts"
   },
   "scripts": {
     "build": "tsc --project tsconfig.build.json",
@@ -171,6 +172,10 @@
       "./spaces": {
         "types": "./dist/spaces.d.ts",
         "import": "./dist/spaces.js"
+      },
+      "./apps": {
+        "types": "./dist/apps.d.ts",
+        "import": "./dist/apps.js"
       }
     },
     "types": "./dist/index.d.ts"

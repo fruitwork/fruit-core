@@ -340,5 +340,14 @@ export const manifest: MigrationManifest = {
       description:
         "Fruit.work jobs (PW-108) — the tool operation: one allowed engine tool by name, for MCP's tool_call",
     },
+    {
+      id: "307_apps_registry",
+      context: "apps",
+      path: "307_apps_registry/up.sql",
+      checksum:
+        "61fdece6cb4c91f9cc6639b291e8e27183ab36d4073d8b58555818e8ec2bc01d",
+      description:
+        "Fruit.work app registry (FC3) — apps, the file types they open, per-org enablement",
+    },
   ],
 };
