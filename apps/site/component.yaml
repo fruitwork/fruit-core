@@ -53,7 +53,7 @@ spec:
 
     workerName: fruit-core-site
     environmentAwareWorkerName: true
-    workersDevSubdomain: vijayakrishnan12994
+    workersDevSubdomain: fruitwork
 
     installCommand: pnpm install --frozen-lockfile
     buildCommand: node scripts/build.mjs
