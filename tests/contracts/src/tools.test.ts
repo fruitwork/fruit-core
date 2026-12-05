@@ -57,7 +57,7 @@ describe("tool arguments against the inputSchema (FC7)", () => {
   it("reports each problem with its path", () => {
     expect(paths(stamp, {})).toEqual(["arguments.text is required"]);
     expect(paths(stamp, { text: 7 })).toEqual(["arguments.text must be string"]);
-    expect(paths(stamp, { text: "" })).toEqual(["arguments.text must be at least 1 characters"]);
+    expect(paths(stamp, { text: "" })).toEqual(["arguments.text must be at least 1 character"]);
     expect(paths(stamp, { text: "x".repeat(81) })).toEqual(["arguments.text must be at most 80 characters"]);
     expect(paths(stamp, { text: "ok", extra: 1 })).toEqual(["arguments.extra is not an argument of this tool"]);
     expect(paths(stamp, [])).toEqual(["arguments must be object"]);
@@ -76,7 +76,7 @@ describe("tool arguments against the inputSchema (FC7)", () => {
     };
     expect(validateToolArgs(schema, { mode: "a", pages: [1, 2], box: { w: 1.5 }, id: "doc_00ff", maybe: null })).toEqual([]);
     expect(paths(schema, { mode: "c" })).toEqual(['arguments.mode must be one of "a", "b"']);
-    expect(paths(schema, { pages: [] })).toEqual(["arguments.pages must have at least 1 items"]);
+    expect(paths(schema, { pages: [] })).toEqual(["arguments.pages must have at least 1 item"]);
     expect(paths(schema, { pages: [1, 2.5, 0] })).toEqual(["arguments.pages[1] must be integer", "arguments.pages[2] must be at least 1"]);
     expect(paths(schema, { box: {} })).toEqual(["arguments.box.w is required"]);
     expect(paths(schema, { id: "doc_zz" })).toEqual(["arguments.id must match ^doc_[0-9a-f]{4}$"]);
