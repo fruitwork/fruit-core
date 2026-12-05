@@ -11,6 +11,9 @@
   },
   "main": "src/worker.ts",
   "compatibility_date": "2025-05-01",
+  // The app pages read the registry from api-edge's public URL (FC9); fetch goes out through the
+  // public internet, as a browser's would, not to a Worker on the same zone.
+  "compatibility_flags": ["global_fetch_strictly_public"],
   "assets": {
     "directory": "dist",
     "binding": "ASSETS",

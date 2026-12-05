@@ -10,6 +10,8 @@ import { fileURLToPath } from "node:url";
 const here = dirname(fileURLToPath(import.meta.url));
 const root = resolve(here, "..");
 const contracts = resolve(root, "../../packages/contracts/src");
+const planCatalog = resolve(root, "../billing-worker/src/plan-catalog.ts");
+const aiCredits = resolve(root, "../ai-worker/src/credits.ts");
 
 /** A number from a contracts constant, e.g. quota("ai.ts", "AI_FREE_TIER", "asksDaily"). */
 export function quota(file, constant, key, source = readFileSync(join(contracts, file), "utf8")) {
@@ -46,6 +48,36 @@ export function quotas() {
     TRASH_DAYS: String(constant("files.ts", "TRASH_RETENTION_DAYS")),
     SPACE_LINK_DAYS: String(quota("spaces.ts", "SPACE_LIMITS", "defaultLinkDays")),
     SPACE_ASKS_DAILY: String(quota("spaces.ts", "SPACE_LIMITS", "asksDaily")),
+  };
+}
+
+/** Each plan's display price and monthly credit grant (FC8), from billing's plan catalog. */
+export function plans(source = readFileSync(planCatalog, "utf8")) {
+  const out = {};
+  for (const block of source.split(/\n  \{\n/).slice(1)) {
+    const code = block.match(/\bcode:\s*"([a-z]+)"/)?.[1];
+    const cents = block.match(/\bpriceAmountCents:\s*([0-9]+)/)?.[1];
+    const grant = block.match(/entitlementKey:\s*"credits\.monthly_grant"[^}]*limitValue:\s*(null|[0-9]+)/)?.[1];
+    if (!code || cents === undefined || grant === undefined) throw new Error(`a plan without a code, price or credits grant: ${block.slice(0, 60)}`);
+    out[code] = { cents: Number(cents), grant: grant === "null" ? null : Number(grant) };
+  }
+  for (const c of ["free", "pro", "business", "enterprise"]) if (!out[c]) throw new Error(`plan ${c} not found`);
+  return out;
+}
+
+const fmtCredits = (n) => n.toLocaleString("en-US");
+const fmtDollars = (cents) => `$${cents % 100 ? (cents / 100).toFixed(2) : cents / 100}`;
+
+export function pricing() {
+  const p = plans();
+  const ai = quota("../../../apps/ai-worker/src/credits.ts", "AI_COSTS", "ask", readFileSync(aiCredits, "utf8"));
+  return {
+    GRANT_FREE: fmtCredits(p.free.grant),
+    GRANT_PRO: fmtCredits(p.pro.grant),
+    GRANT_BUSINESS: fmtCredits(p.business.grant),
+    PRICE_PRO: fmtDollars(p.pro.cents),
+    PRICE_BUSINESS: fmtDollars(p.business.cents),
+    AI_CREDITS: String(ai),
   };
 }
 
@@ -168,7 +200,7 @@ export function socialCard() {
 export function build(outDir = join(root, "dist")) {
   const layout = readFileSync(join(root, "layout.html"), "utf8");
   const docsNav = readFileSync(join(root, "docs-nav.html"), "utf8");
-  const values = quotas();
+  const values = { ...quotas(), ...pricing() };
   rmSync(outDir, { recursive: true, force: true });
   mkdirSync(outDir, { recursive: true });
   cpSync(join(root, "public"), outDir, { recursive: true });
@@ -179,8 +211,11 @@ export function build(outDir = join(root, "dist")) {
     const target = rel === "404.html" ? join(outDir, "404.html") : join(outDir, path, "index.html");
     mkdirSync(dirname(target), { recursive: true });
     const page = readFileSync(file, "utf8").replace("<!-- docs-nav -->", docsNav);
-    writeFileSync(target, render(layout, page, path, values));
-    built.push(path);
+    // A template (pages/**/_*.html) is filled by the worker: /apps/_app is each app's page (FC9),
+    // its canonical URL the app's own. Templates are not in the sitemap.
+    const template = /(^|\/)_[a-z]+\.html$/.test(rel);
+    writeFileSync(target, render(layout, page, template ? path.replace(/_[a-z]+\/$/, "__APP_ID__/") : path, values));
+    if (!template) built.push(path);
   }
   writeFileSync(join(outDir, "sitemap.xml"), sitemap(built.sort()));
   writeFileSync(join(outDir, "robots.txt"), ROBOTS);

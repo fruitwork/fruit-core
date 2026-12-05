@@ -19,7 +19,7 @@ Deferred work carried from Pagewell's GAPS/BACKLOG at `d0dcc906`, with Pagewell'
 | BACKLOG | Platform#2 | Ask under concurrency: p95 10.5 s for 8 at once |
 
 | Fruit | Data migration | Move Pagewell orgs/members/documents/versions/threads/spaces to Fruit: needs an export from Pagewell's D1+R2 (org-scoped), an import into core's D1+R2 preserving ids, and a user re-invite flow; e-sign evidence stays in Pagewell. Deferred (FC-K). |
-| Fruit | Synced desktop connector | Local-copy help page documents `pdfcraft-cli mcp --root` instead (FC9). |
+| Fruit | Synced desktop connector | The local-copy help page (FC9) documents download and upload; no desktop CLI is named on the site. |
 | Fruit | integrations-worker inbox-drain tests | 5 tests in `tests/integrations-worker/src/inbound-pipeline.test.ts` fail on `main` as bootstrapped (cirrus v29): the test's fake SQL executor returns no rows for the batched event + audit insert, so `appendEventWithAudit` reports a conflict and the delivery is retried. Baseline test fixture, not product code; found in FC1. |
 | Fruit | `tooling/e2e/load-stage.mjs` | imports its fixture from `apps/editor-web/scripts/fixture.mjs`, which left core with the editor (fruit-pdf). Re-point it at a core fixture before the stage load test (FC10). |
 | Fruit | Spaces visitor page | Pagewell checked Spaces through the editor's visitor page (`tests/editor-e2e` › spaces-live). Core checks the same flow at the API (`tooling/e2e/spaces-stage.mjs`); the visitor page's own check returns with fruit-pdf's web app (FP2/FP6). |
@@ -34,3 +34,4 @@ Deferred work carried from Pagewell's GAPS/BACKLOG at `d0dcc906`, with Pagewell'
 | Fruit | Redeploy workers when a package they bundle changes | A change to `packages/contracts` alone (fruitwork/fruit-core#17) deployed no worker, so mcp-worker on stage kept the old argument messages until its next deploy. The deploy plan should treat bundled workspace packages as inputs of each worker. |
 | Fruit | `credits.*` audit events | The design lists `credits.granted|reserved|settled|released|topped_up`; FC8 keeps the ledger as the record and emits none. Add them (and webhooks) if an org asks for credits in its audit log. |
 | Fruit | A job's output versions have no page count | A version a job saves (FC4) stores no `pageCount`, so a later job on it is charged for 0 input pages (credits, FC8) and the drive shows no count. The runner could report each output's pages. |
+| Fruit | Job prices on app pages | The registry's public listing has no `prices`; app pages (FC9) cannot show what a job costs until it does (a contracts change). |
