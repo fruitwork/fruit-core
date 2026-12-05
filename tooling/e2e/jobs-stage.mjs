@@ -113,7 +113,7 @@ async function runJob(token, base, body) {
 const listed = ((await read(await call(null, "GET", "/v1/apps")))?.data?.apps ?? []).find((a) => a.id === "sample");
 check("the sample is registered (apps-stage.mjs registers it)", Boolean(listed), "not in GET /v1/apps");
 check("the sample is available: jobs-worker binds its runner", listed.status === "available", `${listed.status} ${listed.reason ?? ""}`);
-check("its jobs catalog is published", (listed.jobs ?? []).map((o) => o.name).sort().join() === "copies,echo,fail,stats", JSON.stringify(listed.jobs ?? null));
+check("its jobs catalog is published", (listed.jobs ?? []).map((o) => o.name).sort().join() === "copies,echo,fail,stats,tool", JSON.stringify(listed.jobs ?? null));
 
 const ana = await signIn(`fc4-e2e-a-${run}@example.com`);
 const ben = await signIn(`fc4-e2e-b-${run}@example.com`);
