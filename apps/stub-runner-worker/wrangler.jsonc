@@ -1,0 +1,20 @@
+// stub-runner-worker: the sample app's runner on stage (FC4), bound by jobs-worker as
+// RUNNER_SAMPLE. No resources, no public route. It is not deployed to prod: nothing there binds
+// it, and prod's registry does not let fruit-core register the sample app.
+{
+  "name": "fruit-core-stub-runner-worker",
+  "observability": {
+    "enabled": true,
+    "logs": { "enabled": true, "invocation_logs": false }
+  },
+  "compatibility_date": "2025-05-01",
+  "compatibility_flags": ["nodejs_compat"],
+  "main": "src/index.ts",
+  "minify": false,
+  "workers_dev": false,
+  "env": {
+    "dev": {},
+    "stage": { "workers_dev": false },
+    "prod": { "workers_dev": false }
+  }
+}

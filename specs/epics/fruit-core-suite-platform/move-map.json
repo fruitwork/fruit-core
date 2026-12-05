@@ -3984,7 +3984,7 @@
    ],
    "milestone": "FC4",
    "note": "split: generic job DOs, alarms, retries, warm runner, upload keys",
-   "status": "planned"
+   "status": "moved"
   },
   {
    "path": "apps/pdf-jobs-worker/component.yaml",
@@ -3995,7 +3995,7 @@
    ],
    "milestone": "FC4",
    "note": "split: generic job DOs, alarms, retries, warm runner, upload keys",
-   "status": "planned"
+   "status": "moved"
   },
   {
    "path": "apps/pdf-jobs-worker/docs/overview.md",
@@ -4006,7 +4006,7 @@
    ],
    "milestone": "FC4",
    "note": "split: generic job DOs, alarms, retries, warm runner, upload keys",
-   "status": "planned"
+   "status": "moved"
   },
   {
    "path": "apps/pdf-jobs-worker/docs/runbook.md",
@@ -4017,7 +4017,7 @@
    ],
    "milestone": "FC4",
    "note": "split: generic job DOs, alarms, retries, warm runner, upload keys",
-   "status": "planned"
+   "status": "moved"
   },
   {
    "path": "apps/pdf-jobs-worker/eslint.config.js",
@@ -4028,7 +4028,7 @@
    ],
    "milestone": "FC4",
    "note": "split: generic job DOs, alarms, retries, warm runner, upload keys",
-   "status": "planned"
+   "status": "moved"
   },
   {
    "path": "apps/pdf-jobs-worker/package.json",
@@ -4039,7 +4039,7 @@
    ],
    "milestone": "FC4",
    "note": "split: generic job DOs, alarms, retries, warm runner, upload keys",
-   "status": "planned"
+   "status": "moved"
   },
   {
    "path": "apps/pdf-jobs-worker/runner/runner-image.pin.json",
@@ -4072,7 +4072,7 @@
    ],
    "milestone": "FC4",
    "note": "split: generic job DOs, alarms, retries, warm runner, upload keys",
-   "status": "planned"
+   "status": "moved"
   },
   {
    "path": "apps/pdf-jobs-worker/src/cron.ts",
@@ -4083,7 +4083,7 @@
    ],
    "milestone": "FC4",
    "note": "split: generic job DOs, alarms, retries, warm runner, upload keys",
-   "status": "planned"
+   "status": "moved"
   },
   {
    "path": "apps/pdf-jobs-worker/src/deps.ts",
@@ -4094,7 +4094,7 @@
    ],
    "milestone": "FC4",
    "note": "split: generic job DOs, alarms, retries, warm runner, upload keys",
-   "status": "planned"
+   "status": "moved"
   },
   {
    "path": "apps/pdf-jobs-worker/src/dispatch.ts",
@@ -4105,7 +4105,7 @@
    ],
    "milestone": "FC4",
    "note": "split: generic job DOs, alarms, retries, warm runner, upload keys",
-   "status": "planned"
+   "status": "moved"
   },
   {
    "path": "apps/pdf-jobs-worker/src/drive.ts",
@@ -4116,7 +4116,7 @@
    ],
    "milestone": "FC4",
    "note": "split: generic job DOs, alarms, retries, warm runner, upload keys",
-   "status": "planned"
+   "status": "moved"
   },
   {
    "path": "apps/pdf-jobs-worker/src/env.ts",
@@ -4127,7 +4127,7 @@
    ],
    "milestone": "FC4",
    "note": "split: generic job DOs, alarms, retries, warm runner, upload keys",
-   "status": "planned"
+   "status": "moved"
   },
   {
    "path": "apps/pdf-jobs-worker/src/execute.ts",
@@ -4149,7 +4149,7 @@
    ],
    "milestone": "FC4",
    "note": "split: generic job DOs, alarms, retries, warm runner, upload keys",
-   "status": "planned"
+   "status": "moved"
   },
   {
    "path": "apps/pdf-jobs-worker/src/ids.ts",
@@ -4160,7 +4160,7 @@
    ],
    "milestone": "FC4",
    "note": "split: generic job DOs, alarms, retries, warm runner, upload keys",
-   "status": "planned"
+   "status": "moved"
   },
   {
    "path": "apps/pdf-jobs-worker/src/index.ts",
@@ -4171,7 +4171,7 @@
    ],
    "milestone": "FC4",
    "note": "split: generic job DOs, alarms, retries, warm runner, upload keys",
-   "status": "planned"
+   "status": "moved"
   },
   {
    "path": "apps/pdf-jobs-worker/src/limits.ts",
@@ -4182,7 +4182,7 @@
    ],
    "milestone": "FC4",
    "note": "split: generic job DOs, alarms, retries, warm runner, upload keys",
-   "status": "planned"
+   "status": "moved"
   },
   {
    "path": "apps/pdf-jobs-worker/src/pdf-runner.ts",
@@ -4204,7 +4204,7 @@
    ],
    "milestone": "FC4",
    "note": "split: generic job DOs, alarms, retries, warm runner, upload keys",
-   "status": "planned"
+   "status": "moved"
   },
   {
    "path": "apps/pdf-jobs-worker/src/router.ts",
@@ -4215,7 +4215,7 @@
    ],
    "milestone": "FC4",
    "note": "split: generic job DOs, alarms, retries, warm runner, upload keys",
-   "status": "planned"
+   "status": "moved"
   },
   {
    "path": "apps/pdf-jobs-worker/src/runner.ts",
@@ -4226,7 +4226,7 @@
    ],
    "milestone": "FC4",
    "note": "split: generic job DOs, alarms, retries, warm runner, upload keys",
-   "status": "planned"
+   "status": "moved"
   },
   {
    "path": "apps/pdf-jobs-worker/tsconfig.json",
@@ -4237,7 +4237,7 @@
    ],
    "milestone": "FC4",
    "note": "split: generic job DOs, alarms, retries, warm runner, upload keys",
-   "status": "planned"
+   "status": "moved"
   },
   {
    "path": "apps/pdf-jobs-worker/wiring.fixture.json",
@@ -4248,7 +4248,7 @@
    ],
    "milestone": "FC4",
    "note": "split: generic job DOs, alarms, retries, warm runner, upload keys",
-   "status": "planned"
+   "status": "moved"
   },
   {
    "path": "apps/pdf-jobs-worker/wrangler.template.jsonc",
@@ -4259,7 +4259,7 @@
    ],
    "milestone": "FC4",
    "note": "split: generic job DOs, alarms, retries, warm runner, upload keys",
-   "status": "planned"
+   "status": "moved"
   },
   {
    "path": "apps/policy-worker/component.yaml",
@@ -14041,7 +14041,7 @@
    ],
    "milestone": "FC4",
    "note": "split: generic job DOs, alarms, retries, warm runner, upload keys",
-   "status": "planned"
+   "status": "moved"
   },
   {
    "path": "tests/pdf-jobs-worker/docs/overview.md",
@@ -14052,7 +14052,7 @@
    ],
    "milestone": "FC4",
    "note": "split: generic job DOs, alarms, retries, warm runner, upload keys",
-   "status": "planned"
+   "status": "moved"
   },
   {
    "path": "tests/pdf-jobs-worker/docs/runbook.md",
@@ -14063,7 +14063,7 @@
    ],
    "milestone": "FC4",
    "note": "split: generic job DOs, alarms, retries, warm runner, upload keys",
-   "status": "planned"
+   "status": "moved"
   },
   {
    "path": "tests/pdf-jobs-worker/eslint.config.js",
@@ -14074,7 +14074,7 @@
    ],
    "milestone": "FC4",
    "note": "split: generic job DOs, alarms, retries, warm runner, upload keys",
-   "status": "planned"
+   "status": "moved"
   },
   {
    "path": "tests/pdf-jobs-worker/package.json",
@@ -14085,7 +14085,7 @@
    ],
    "milestone": "FC4",
    "note": "split: generic job DOs, alarms, retries, warm runner, upload keys",
-   "status": "planned"
+   "status": "moved"
   },
   {
    "path": "tests/pdf-jobs-worker/src/harness.ts",
@@ -14096,7 +14096,7 @@
    ],
    "milestone": "FC4",
    "note": "split: generic job DOs, alarms, retries, warm runner, upload keys",
-   "status": "planned"
+   "status": "moved"
   },
   {
    "path": "tests/pdf-jobs-worker/src/jobs.test.ts",
@@ -14107,18 +14107,18 @@
    ],
    "milestone": "FC4",
    "note": "split: generic job DOs, alarms, retries, warm runner, upload keys",
-   "status": "planned"
+   "status": "moved"
   },
   {
    "path": "tests/pdf-jobs-worker/src/reuse.test.ts",
    "dest": "core",
-   "newPath": "tests/jobs-worker/src/reuse.test.ts",
+   "newPath": "tests/jobs-worker/src/runner.test.ts",
    "renames": [
     "path"
    ],
    "milestone": "FC4",
-   "note": "split: generic job DOs, alarms, retries, warm runner, upload keys",
-   "status": "planned"
+   "note": "split: warm-instance reuse is checked in runner.test.ts (FC4)",
+   "status": "moved"
   },
   {
    "path": "tests/pdf-jobs-worker/tsconfig.json",
@@ -14129,7 +14129,7 @@
    ],
    "milestone": "FC4",
    "note": "split: generic job DOs, alarms, retries, warm runner, upload keys",
-   "status": "planned"
+   "status": "moved"
   },
   {
    "path": "tests/policy-engine/component.yaml",

@@ -52,6 +52,7 @@ spec:
     # in advisory mode, so these edges record the dependency without ordering the deploy).
     - component: files-worker
     - component: review-worker
+    - component: jobs-worker
     - component: ai-worker
     - component: mcp-worker
     - component: policy-worker

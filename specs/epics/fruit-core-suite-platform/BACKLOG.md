@@ -25,3 +25,5 @@ Deferred work carried from Pagewell's GAPS/BACKLOG at `d0dcc906`, with Pagewell'
 | Fruit | Spaces visitor page | Pagewell checked Spaces through the editor's visitor page (`tests/editor-e2e` › spaces-live). Core checks the same flow at the API (`tooling/e2e/spaces-stage.mjs`); the visitor page's own check returns with fruit-pdf's web app (FP2/FP6). |
 | Fruit | Launcher: "Recent across apps" and "New ▸ <app>" | need per-app document kinds and a create route in the manifest; add with fruit-pdf's manifest (FP2) or a contracts minor (FC3). |
 | Fruit | Registration audit | `app.registered` / `app.refused` are logs only (no org to scope an audit row); a platform audit stream would hold them (FC3). |
+| Fruit | Jobs on non-PDF types | the drive stores PDFs only, so the stage stub runner returns PDF bytes and `invalid_output` covers anything else. Prove a non-PDF job end to end once the drive takes other types (FC4). |
+| Fruit | Job cost and credits | jobs record `pages` and runner time but nothing is charged; the manifest's `prices` meet credits in FC8. |

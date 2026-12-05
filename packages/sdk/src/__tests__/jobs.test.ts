@@ -18,7 +18,7 @@ const base = `https://api.example.com/v1/organizations/${ORG}/jobs`;
 describe("JobsClient", () => {
   it("starts, reads, lists, cancels and fetches a result file", async () => {
     const { pw, calls } = client((url) => (url.includes("/files/") ? new Response("png") : ok({ job: { id: "job_1", status: "queued" }, jobs: [] }, url.endsWith("/jobs") ? 202 : 200)));
-    await pw.jobs.create(ORG, { operation: "ocr", documentIds: ["doc_1"], options: { force: true } });
+    await pw.jobs.create(ORG, { app: "pdf", operation: "ocr", documentIds: ["doc_1"], options: { force: true } });
     await pw.jobs.get(ORG, "job_1");
     await pw.jobs.list(ORG, { documentId: "doc_1" });
     await pw.jobs.cancel(ORG, "job_1");
@@ -30,7 +30,7 @@ describe("JobsClient", () => {
       `POST ${base}/job_1/cancel`,
       `GET ${base}/job_1/files/page-1.png`,
     ]);
-    expect(JSON.parse(String(calls[0]!.init.body))).toEqual({ operation: "ocr", documentIds: ["doc_1"], options: { force: true } });
+    expect(JSON.parse(String(calls[0]!.init.body))).toEqual({ app: "pdf", operation: "ocr", documentIds: ["doc_1"], options: { force: true } });
   });
 
   it("waits until the job ends", async () => {

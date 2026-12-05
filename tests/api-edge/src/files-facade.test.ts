@@ -265,7 +265,7 @@ describe("text on upload (PW-73)", () => {
     expect(res.status).toBe(201);
     expect(((await res.json()) as { data: { document: { id: string } } }).data.document.id).toBe(DOC);
     await Promise.all(c.waits);
-    expect(jobs.started).toEqual([{ url: `https://jobs.internal/v1/organizations/${ORG}/jobs`, actor: "usr_abc123", body: { operation: "text", documentIds: [DOC], version: 1, options: { store: true } } }]);
+    expect(jobs.started).toEqual([{ url: `https://jobs.internal/v1/organizations/${ORG}/jobs`, actor: "usr_abc123", body: { app: "pdf", operation: "text", documentIds: [DOC], version: 1, options: { store: true } } }]);
   });
 
   it("a new version starts one for that version", async () => {

@@ -1,13 +1,14 @@
 {
   "name": "@fruit/app-sdk",
-  "version": "0.2.0",
+  "version": "0.3.0",
   "private": true,
   "type": "module",
   "description": "Helpers for Fruit.work app workers and app pages: core bindings, the console's design tokens (/ui) and the JS side of fruit-host (/host)",
   "exports": {
     ".": "./src/index.ts",
     "./ui": "./src/ui.ts",
-    "./host": "./src/host.ts"
+    "./host": "./src/host.ts",
+    "./runner": "./src/runner.ts"
   },
   "scripts": {
     "build": "tsc --project tsconfig.build.json",
@@ -49,6 +50,10 @@
       "./host": {
         "types": "./dist/host.d.ts",
         "import": "./dist/host.js"
+      },
+      "./runner": {
+        "types": "./dist/runner.d.ts",
+        "import": "./dist/runner.js"
       }
     },
     "types": "./dist/index.d.ts"

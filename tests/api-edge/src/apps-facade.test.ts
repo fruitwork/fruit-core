@@ -1,7 +1,7 @@
 // The app registry at the edge (FC3): deploy identities are GitHub Actions OIDC tokens for the
 // app's repository on main, with this environment's audience; reads are public and carry the
 // edge's APP_* bindings to config-worker.
-import { handleAppsRoute, isAppsRoute, appBindings } from "@api-edge/apps-facade";
+import { handleAppsRoute, isAppsRoute, appBindings, resetRunnersCache, runnerBindings } from "@api-edge/apps-facade";
 import { parseDeployers, resetJwksCache, verifyDeployIdentity } from "@api-edge/github-oidc";
 import type { Env } from "@api-edge/env";
 
@@ -123,5 +123,24 @@ describe("apps facade", () => {
     expect((await put({ authorization: `Bearer ${await live()}`, "x-deploy-identity": "repo:forged" })).status).toBe(200);
     expect(seen[0]!.headers.get("x-deploy-identity")).toBe("repo:fruitwork/fruit-pdf@refs/heads/main#4e8f6268ce6b");
     expect(await seen[0]!.text()).toBe("{}");
+  });
+
+  it("adds jobs-worker's RUNNER_* bindings (FC4), asked once a minute, and none when it cannot answer", async () => {
+    resetRunnersCache();
+    let asked = 0;
+    let answer: unknown = { data: { runners: ["RUNNER_SAMPLE", "not a binding", 7] } };
+    const jobs = { fetch: async () => (asked++, answer instanceof Error ? Promise.reject(answer) : Response.json(answer)) };
+    const withJobs = { ...env, JOBS_WORKER: jobs } as unknown as Env;
+    seen.length = 0;
+    await handleAppsRoute(new Request("https://api/v1/apps"), withJobs, "req_1", "/v1/apps");
+    expect(seen[0]!.headers.get("x-edge-app-bindings")).toBe("APP_PDF,RUNNER_SAMPLE");
+    await handleAppsRoute(new Request("https://api/v1/apps/sample"), withJobs, "req_1", "/v1/apps/sample");
+    expect(asked).toBe(1);
+    expect(await runnerBindings(withJobs, Date.now() + 61_000)).toEqual(["RUNNER_SAMPLE"]);
+    expect(asked).toBe(2);
+    resetRunnersCache();
+    answer = new Error("down");
+    expect(await runnerBindings(withJobs)).toEqual([]);
+    expect(await runnerBindings(env)).toEqual([]);
   });
 });

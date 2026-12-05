@@ -46,7 +46,7 @@ export async function startTextJob(env: Env, who: Uploader, made: { org: string;
     const res = await env.JOBS_WORKER.fetch(`https://jobs.internal/v1/organizations/${made.org}/jobs`, {
       method: "POST",
       headers,
-      body: JSON.stringify({ operation: "text", documentIds: [made.docId], version: made.version, options: { store: true } }),
+      body: JSON.stringify({ app: "pdf", operation: "text", documentIds: [made.docId], version: made.version, options: { store: true } }),
     });
     if (res.status !== 202) console.warn(JSON.stringify({ level: "warn", msg: "text_on_upload.not_started", status: res.status, requestId }));
   } catch {

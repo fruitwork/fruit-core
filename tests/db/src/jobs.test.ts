@@ -31,7 +31,7 @@ const ok = <T>(r: { ok: true; value: T } | { ok: false; error: unknown }): T => 
   return r.value;
 };
 const newJob = async (org = ORG_A, operation = "ocr") =>
-  ok(await repo.create({ id: id(), orgId: org, operation, inputs: [{ docId: DOC, version: 2 }], options: { force: true }, outputMode: "version", createdBy: "usr_x", actorKind: "user", actorEmail: "x@example.com", now: T0 }));
+  ok(await repo.create({ id: id(), orgId: org, appId: "sample", operation, inputs: [{ docId: DOC, version: 2 }], options: { force: true }, outputMode: "version", createdBy: "usr_x", actorKind: "user", actorEmail: "x@example.com", now: T0 }));
 
 describe("migration 220_jobs_core", () => {
   it("is in the manifest under jobs, with the on-disk checksum", () => {
@@ -39,15 +39,29 @@ describe("migration 220_jobs_core", () => {
     expect(entry?.context).toBe("jobs");
     expect(entry?.checksum).toBe(createHash("sha256").update(readFileSync(resolve(MIGRATIONS_ROOT, "220_jobs_core/up.sql"), "utf8")).digest("hex"));
   });
-  it("refuses an unknown operation or status", () => {
-    expect(() => db.prepare(`INSERT INTO jobs_jobs (id, org_id, operation, inputs_json, output_mode, created_by, actor_kind, created_at) VALUES ('x','o','format_disk','[]','version','u','user','t')`).run()).toThrow();
+});
+
+describe("migration 308_jobs_generic (FC4)", () => {
+  const insert = (operation: string, status = "queued") =>
+    db.prepare(`INSERT INTO jobs_jobs (id, org_id, operation, status, inputs_json, output_mode, created_by, actor_kind, created_at) VALUES (?,'o',?,?,'[]','version','u','user','t')`).run(`j${++seq}`, operation, status);
+  it("is in the manifest under jobs, with the on-disk checksum", () => {
+    const entry = manifest.migrations.find((m) => m.id === "308_jobs_generic");
+    expect(entry?.context).toBe("jobs");
+    expect(entry?.checksum).toBe(createHash("sha256").update(readFileSync(resolve(MIGRATIONS_ROOT, "308_jobs_generic/up.sql"), "utf8")).digest("hex"));
+  });
+  it("takes any app's operation name, defaults the app to pdf, and still refuses an empty or overlong name or an unknown status", () => {
+    insert("stats");
+    expect(db.prepare(`SELECT app_id FROM jobs_jobs WHERE operation = 'stats'`).get()).toEqual({ app_id: "pdf" });
+    expect(() => insert("")).toThrow();
+    expect(() => insert("x".repeat(41))).toThrow();
+    expect(() => insert("echo", "lost")).toThrow();
   });
 });
 
 describe("jobs", () => {
   it("move queued → running → succeeded once each; a second runner gets nothing", async () => {
     const j = await newJob();
-    expect(j).toMatchObject({ status: "queued", attempts: 0, inputs: [{ docId: DOC, version: 2 }], actorEmail: "x@example.com" });
+    expect(j).toMatchObject({ appId: "sample", status: "queued", attempts: 0, inputs: [{ docId: DOC, version: 2 }], actorEmail: "x@example.com" });
     const started = ok(await repo.start(ORG_A, asUuid(j.id), at(1)));
     expect(started).toMatchObject({ status: "running", attempts: 1 });
     expect((await repo.start(ORG_A, asUuid(j.id), at(1))).ok).toBe(false);

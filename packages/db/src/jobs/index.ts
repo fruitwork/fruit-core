@@ -1,7 +1,8 @@
 import type { SqlExecutor, SqlRow } from "../d1/executor.js";
 import type { Uuid } from "../ids/index.js";
 
-// Fruit.work's heavy jobs (PW4). Every statement names org_id except the two housekeeping reads
+// Fruit.work's jobs (PW4; generic since FC4: each job names its app and an operation from that
+// app's manifest). Every statement names org_id except the two housekeeping reads
 // (stale running jobs, expired result files), which work across orgs and hand back rows that
 // carry their org. A job moves queued → running → succeeded | failed (or queued → canceled);
 // each move is conditional on the state it leaves, so two runners never both take a job.
@@ -24,6 +25,8 @@ export interface JobResult {
 export interface Job {
   id: string;
   orgId: string;
+  /** The app whose runner runs it (FC4). */
+  appId: string;
   operation: string;
   status: JobStatus;
   inputs: JobInput[];
@@ -48,6 +51,7 @@ export type JobsResult<T> = { ok: true; value: T } | { ok: false; error: { kind:
 export interface CreateJobInput {
   id: Uuid;
   orgId: Uuid;
+  appId: string;
   operation: string;
   inputs: JobInput[];
   options: Record<string, unknown>;
@@ -98,6 +102,7 @@ function mapJob(r: SqlRow): Job {
   return {
     id: r.id as string,
     orgId: r.org_id as string,
+    appId: (r.app_id as string | null) ?? "pdf",
     operation: r.operation as string,
     status: r.status as JobStatus,
     inputs: parse<JobInput[]>(r.inputs_json, []),
@@ -137,9 +142,9 @@ export function createJobsRepository(executor: SqlExecutor): JobsRepository {
     async create(input) {
       try {
         const row = await one(
-          `INSERT INTO jobs_jobs (id, org_id, operation, inputs_json, options_json, output_mode, created_by, actor_kind, actor_email, created_at)
-           VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10) RETURNING *`,
-          [input.id, input.orgId, input.operation, JSON.stringify(input.inputs), JSON.stringify(input.options), input.outputMode, input.createdBy, input.actorKind, input.actorEmail, iso(input.now)],
+          `INSERT INTO jobs_jobs (id, org_id, app_id, operation, inputs_json, options_json, output_mode, created_by, actor_kind, actor_email, created_at)
+           VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11) RETURNING *`,
+          [input.id, input.orgId, input.appId, input.operation, JSON.stringify(input.inputs), JSON.stringify(input.options), input.outputMode, input.createdBy, input.actorKind, input.actorEmail, iso(input.now)],
         );
         return row ? { ok: true, value: mapJob(row) } : fail("Failed to create job");
       } catch {
@@ -179,14 +184,14 @@ export function createJobsRepository(executor: SqlExecutor): JobsRepository {
       ),
     succeed: (orgId, jobId, result, pages, now, expiresAt) =>
       update(
-        `UPDATE jobs_jobs SET status = 'succeeded', options_json = json_remove(options_json, '$.terms', '$.values', '$.args'), result_json = $3, pages = $4, finished_at = $5, expires_at = $6, error_code = NULL, error_message = NULL
+        `UPDATE jobs_jobs SET status = 'succeeded', options_json = '{}', result_json = $3, pages = $4, finished_at = $5, expires_at = $6, error_code = NULL, error_message = NULL
           WHERE org_id = $1 AND id = $2 AND status = 'running' RETURNING *`,
         [orgId, jobId, JSON.stringify(result), pages, iso(now), expiresAt ? iso(expiresAt) : null],
         "finish job",
       ),
     fail: (orgId, jobId, code, message, now) =>
       update(
-        `UPDATE jobs_jobs SET status = 'failed', options_json = json_remove(options_json, '$.terms', '$.values', '$.args'), error_code = $3, error_message = $4, finished_at = $5
+        `UPDATE jobs_jobs SET status = 'failed', options_json = '{}', error_code = $3, error_message = $4, finished_at = $5
           WHERE org_id = $1 AND id = $2 AND status IN ('queued', 'running') RETURNING *`,
         [orgId, jobId, code.slice(0, 64), message.slice(0, 500), iso(now)],
         "fail job",
@@ -195,7 +200,7 @@ export function createJobsRepository(executor: SqlExecutor): JobsRepository {
       update(`UPDATE jobs_jobs SET status = 'queued' WHERE org_id = $1 AND id = $2 AND status = 'running' RETURNING *`, [orgId, jobId], "requeue job"),
     cancel: (orgId, jobId, now) =>
       update(
-        `UPDATE jobs_jobs SET status = 'canceled', options_json = json_remove(options_json, '$.terms', '$.values', '$.args'), finished_at = $3 WHERE org_id = $1 AND id = $2 AND status = 'queued' RETURNING *`,
+        `UPDATE jobs_jobs SET status = 'canceled', options_json = '{}', finished_at = $3 WHERE org_id = $1 AND id = $2 AND status = 'queued' RETURNING *`,
         [orgId, jobId, iso(now)],
         "cancel job",
       ),

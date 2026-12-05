@@ -22,7 +22,10 @@
 //   node tooling/deploy/fleet-stubs.mjs --root . --env stage --list
 //
 // The targets come from every apps/*/wrangler{.template,}.jsonc: the
-// `services[].service` names of the environment's section. The environment is
+// `services[].service` names of the environment's section, except app
+// workers (APP_* and RUNNER_* bindings, FC4): those belong to the apps' own
+// repositories, and a core deploy that names a missing one must fail, not
+// get a placeholder (tooling/deploy/app-bindings.mjs). The environment is
 // --env, else ORUN_ENVIRONMENT (set by orun on every job). The account and
 // token are CLOUDFLARE_ACCOUNT_ID and CLOUDFLARE_API_TOKEN, as the deploy step
 // has them; CLOUDFLARE_API_BASE_URL overrides the API (tests).
@@ -75,9 +78,13 @@ export function parseJsonc(text) {
   return JSON.parse(out.replace(/,(\s*[}\]])/g, "$1"));
 }
 
+/** An app worker's binding (FC3/FC4): APP_<ID> at the edge, RUNNER_<ID> in jobs-worker. */
+export const isAppBinding = (name) => /^(APP|RUNNER)_[A-Z0-9_]+$/.test(name ?? "");
+
 // Every service-binding target named by the environment's section of any
-// worker config under <root>/apps, sorted and de-duplicated.
-export function bindingTargets(root, env) {
+// worker config under <root>/apps, sorted and de-duplicated; app workers are
+// left out unless `which` is "only" (then only they are listed).
+export function bindingTargets(root, env, which = "skip") {
   const apps = path.join(root, "apps");
   const targets = new Set();
   for (const app of fs.readdirSync(apps).sort()) {
@@ -86,7 +93,10 @@ export function bindingTargets(root, env) {
       if (!fs.existsSync(file)) continue;
       const config = parseJsonc(fs.readFileSync(file, "utf8"));
       const services = [...(config.services ?? []), ...(config.env?.[env]?.services ?? [])];
-      for (const s of services) if (s?.service) targets.add(s.service);
+      for (const s of services) {
+        if (!s?.service) continue;
+        if ((which === "only") === isAppBinding(s.binding)) targets.add(s.service);
+      }
       break; // the template when there is one; the rendered file is its output
     }
   }

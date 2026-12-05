@@ -349,5 +349,14 @@ export const manifest: MigrationManifest = {
       description:
         "Fruit.work app registry (FC3) — apps, the file types they open, per-org enablement",
     },
+    {
+      id: "308_jobs_generic",
+      context: "jobs",
+      path: "308_jobs_generic/up.sql",
+      checksum:
+        "732fc703a63e55ba3827106ae710e1760cf3481c932fe61eebc6b6d20e22d5ff",
+      description:
+        "Fruit.work generic jobs (FC4) — jobs name their app; the PDF operation CHECK goes",
+    },
   ],
 };

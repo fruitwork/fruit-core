@@ -1,0 +1,32 @@
+apiVersion: orun.io/v1
+kind: TaskContract
+metadata:
+  name: FC-6
+  title: "FC4: generic jobs-worker"
+spec:
+  goal: "Jobs name an app and one of the operations its registered manifest declares; jobs-worker runs them in that app's runner over the generic runner protocol, gated by the registry and the drive, and a stage stub runner proves the path without fruit-pdf."
+  affects:
+    - "packages/contracts/**"
+    - "packages/sdk/**"
+    - "packages/app-sdk/**"
+    - "packages/db/**"
+    - "crates/fruit-host/**"
+    - "apps/jobs-worker/**"
+    - "apps/stub-runner-worker/**"
+    - "apps/config-worker/**"
+    - "apps/api-edge/**"
+    - "apps/ai-worker/**"
+    - "tests/**"
+    - "tooling/deploy/**"
+    - "tooling/e2e/**"
+    - "tooling/release/**"
+    - ".github/workflows/**"
+    - "specs/epics/fruit-core-suite-platform/**"
+    - "tasks/**"
+    - "ai/context/fruit-core-ledger.md"
+    - "WAITING.md"
+    - "pnpm-lock.yaml"
+  doneWhen:
+    - "a stub runner's operations run on stage: a new version, new documents, downloadable files, and a refusal carried as the job's error"
+    - "an app whose runner is not bound reads as unavailable, and a deploy that binds a missing app worker fails"
+  gates: []

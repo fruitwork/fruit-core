@@ -90,6 +90,10 @@
           "service": "fruit-core-review-worker-stage"
         },
         {
+          "binding": "JOBS_WORKER",
+          "service": "fruit-core-jobs-worker-stage"
+        },
+        {
           "binding": "MCP_WORKER",
           "service": "fruit-core-mcp-worker-stage"
         },
@@ -175,6 +179,10 @@
         {
           "binding": "REVIEW_WORKER",
           "service": "fruit-core-review-worker-prod"
+        },
+        {
+          "binding": "JOBS_WORKER",
+          "service": "fruit-core-jobs-worker-prod"
         },
         {
           "binding": "MCP_WORKER",

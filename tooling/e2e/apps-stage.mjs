@@ -122,7 +122,7 @@ const listed = ((await read(await call(null, "GET", "/v1/apps")))?.data?.apps ??
 if (!listed) {
   check("the sample is registered (run with a deploy identity once)", false, "not in GET /v1/apps");
 }
-check("the sample is available (it declares no worker binding)", listed.status === "available", listed.status);
+check("the sample is available (jobs-worker binds its runner)", listed.status === "available", `${listed.status} ${listed.reason ?? ""}`);
 check(`its editor is templated for ${ENV}`, listed.routes.editor === sample.routes.editor.replace("{env}", ENV), listed.routes.editor);
 check("its nav page is templated", listed.routes.pages[0]?.url === sample.routes.pages[0].url.replace("{env}", ENV));
 check("it opens .txt from the drive", listed.fileTypes.some((ft) => ft.opens && ft.extensions.includes("txt")));

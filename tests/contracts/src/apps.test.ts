@@ -1,6 +1,7 @@
 import {
   APP_MANIFEST_VERSION,
   appBindingName,
+  appJobOperation,
   appsOpening,
   appsOpeningFile,
   canonicalJson,
@@ -22,8 +23,16 @@ const sample = (): AppManifest => ({
     editor: "https://fruit-core-site-{env}.fruitwork.workers.dev/sample/edit?doc={docId}&org={orgId}",
     pages: [{ id: "about", title: "About Sample", url: "https://fruit-core-site-{env}.fruitwork.workers.dev/sample/" }],
   },
-  bindings: {},
+  bindings: { runner: "fruit-core-stub-runner-worker-{env}" },
   permissions: ["files.read"],
+  jobs: {
+    operations: [
+      { name: "echo", inputs: { min: 1, max: 1 }, outputs: ["version", "document"] },
+      { name: "copies", inputs: { min: 1, max: 5 }, outputs: ["document"] },
+      { name: "stats", inputs: { min: 1, max: 50 }, outputs: ["files"] },
+      { name: "fail", inputs: { min: 1, max: 1 }, outputs: ["files"] },
+    ],
+  },
 });
 
 /** The PDF app's manifest as design §2.3 describes it (fruit-pdf ships the real one, FP2). */
@@ -137,7 +146,29 @@ describe("app manifest contract (FC3)", () => {
     expect(appsOpeningFile(apps, "README")).toEqual([]);
   });
 
+  it("checks the jobs catalog (FC4): names, input ranges, outputs, and a runner to run them", () => {
+    const op = (o: Record<string, unknown>) => ({ ...sample(), jobs: { operations: [{ name: "echo", inputs: { min: 1, max: 1 }, outputs: ["version"], ...o }] } });
+    expect(errorsOf(op({}))).toEqual([]);
+    expect(errorsOf(op({ name: "Echo" }))).toEqual(["jobs.operations[0].name"]);
+    expect(errorsOf(op({ inputs: { min: 2, max: 1 } }))).toEqual(["jobs.operations[0].inputs"]);
+    expect(errorsOf(op({ inputs: { min: 1, max: 51 } }))).toEqual(["jobs.operations[0].inputs"]);
+    expect(errorsOf(op({ outputs: [] }))).toEqual(["jobs.operations[0].outputs"]);
+    expect(errorsOf(op({ outputs: ["files", "files"] }))).toEqual(["jobs.operations[0].outputs"]);
+    expect(errorsOf(op({ outputs: ["pdf"] }))).toEqual(["jobs.operations[0].outputs"]);
+    expect(errorsOf(op({ inputs: { min: 1, max: 2 } }))).toEqual(["jobs.operations[0].outputs"]); // version needs one input
+    expect(errorsOf(op({ extra: true }))).toEqual(["jobs.operations[0].extra"]);
+    const twice = { ...sample(), jobs: { operations: [sample().jobs!.operations[0], sample().jobs!.operations[0]] } };
+    expect(errorsOf(twice)).toEqual(["jobs.operations[1].name"]);
+    expect(errorsOf({ ...sample(), jobs: { operations: [] } })).toEqual(["jobs.operations"]);
+    expect(errorsOf({ ...sample(), jobs: [] })).toEqual(["jobs"]);
+    expect(errorsOf({ ...sample(), bindings: {} })).toEqual(["bindings.runner"]);
+    expect(appJobOperation(sample(), "copies")).toEqual({ name: "copies", inputs: { min: 1, max: 5 }, outputs: ["document"] });
+    expect(appJobOperation(sample(), "nope")).toBeNull();
+    expect(appJobOperation(pdf(), "ocr")).toBeNull();
+  });
+
   it("is re-exported from the package root", () => {
     expect(all.validateAppManifest).toBe(validateAppManifest);
+    expect(all.RUNNER_PROTOCOL).toBe(1);
   });
 });

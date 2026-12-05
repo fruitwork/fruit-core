@@ -1,5 +1,5 @@
 // Stored text for Ask (PW-67): a document never opened in the editor has no text, so Ask asks the
-// jobs service, as the person asking, for a `text` job with store: the pdf-runner extracts the
+// jobs service, as the person asking, for the pdf app's `text` job with store: its runner extracts the
 // text and the jobs service keeps it on the version. The drive takes stored text only from
 // someone who may write the document, so a reader's request extracts nothing for others.
 import type { Env } from "./env.js";
@@ -20,7 +20,7 @@ export function textRequester(env: Env, orgPublic: string, actor: JobsActor, req
     const res = await jobs.fetch(`https://jobs.internal/v1/organizations/${orgPublic}/jobs`, {
       method: "POST",
       headers,
-      body: JSON.stringify({ operation: "text", documentIds: [docId], version, options: { store: true } }),
+      body: JSON.stringify({ app: "pdf", operation: "text", documentIds: [docId], version, options: { store: true } }),
     });
     return res.status === 202;
   };

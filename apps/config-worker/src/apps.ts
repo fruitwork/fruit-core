@@ -66,6 +66,10 @@ export function toPublicApp(app: StoredApp, environment: string, bindings: Set<s
   if (status === "available" && m.bindings.app && !bindings.has(appBindingName("app", m.id))) {
     status = "unavailable";
     reason = `the edge has no ${appBindingName("app", m.id)} binding in ${environment}`;
+  } else if (status === "available" && m.bindings.runner && !bindings.has(appBindingName("runner", m.id))) {
+    // FC4: jobs-worker has no runner for it, so its jobs (and cloud tools) cannot run here.
+    status = "unavailable";
+    reason = `jobs-worker has no ${appBindingName("runner", m.id)} binding in ${environment}`;
   }
   const env = (t: string) => expandAppTemplate(t, { env: environment });
   return {
@@ -77,6 +81,7 @@ export function toPublicApp(app: StoredApp, environment: string, bindings: Set<s
     fileTypes: m.fileTypes,
     routes: { editor: m.routes.editor ? env(m.routes.editor) : null, pages: m.routes.pages.map((p) => ({ ...p, url: env(p.url) })) },
     executors: m.tools?.executors ?? [],
+    jobs: m.jobs?.operations ?? [],
     contractsVersion: app.contractsVersion,
     manifestHash: app.manifestHash,
     updatedAt: app.updatedAt,

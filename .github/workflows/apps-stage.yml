@@ -32,3 +32,5 @@ jobs:
           node-version: "22"
       - name: tooling/e2e/apps-stage.mjs
         run: node tooling/e2e/apps-stage.mjs --api https://fruit-core-api-edge-stage.fruitwork.workers.dev
+      - name: tooling/e2e/jobs-stage.mjs
+        run: node tooling/e2e/jobs-stage.mjs --api https://fruit-core-api-edge-stage.fruitwork.workers.dev

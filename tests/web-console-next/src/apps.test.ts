@@ -9,6 +9,7 @@ const app = (id: string, over: Partial<PublicApp> = {}): PublicApp => ({
   fruit: { icon: id === "pdf" ? "🍑" : "🍐", color: "#e11d48" },
   status: "available",
   reason: null,
+  jobs: [],
   fileTypes: [{ mime: id === "pdf" ? "application/pdf" : "text/plain", extensions: [id === "pdf" ? "pdf" : "txt"], opens: true, preview: "none" }],
   routes: {
     editor: `https://${id}-stage.example.dev/edit/{docId}?org={orgId}`,
