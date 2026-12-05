@@ -81,10 +81,38 @@ export type RoomEvent =
   | { type: "lease"; holder: { id: string; name: string | null } | null; expiresAt: string | null; /** This connection holds it. */ mine: boolean }
   | { type: "thread"; thread: PublicThread }
   | { type: "version"; version: number; by: string | null }
-  | { type: "job"; jobId: string; status: string };
+  | { type: "job"; jobId: string; status: string }
+  // FC7, to one connection only: its live session is registered, or an agent's tool call for it.
+  | { type: "session.registered"; app: string; tools: number }
+  | { type: "session.call"; callId: string; app: string; tool: string; args: Record<string, unknown> };
 
 /** Messages a client sends to the DocRoom. */
-export type RoomCommand = { type: "lease.take" } | { type: "lease.renew" } | { type: "lease.release" } | { type: "lease.break" } | { type: "version"; version: number } | { type: "ping" };
+export type RoomCommand =
+  | { type: "lease.take" }
+  | { type: "lease.renew" }
+  | { type: "lease.release" }
+  | { type: "lease.break" }
+  | { type: "version"; version: number }
+  | { type: "ping" }
+  // FC7: an app's tab offers its session tools for this document (replacing what it offered), and
+  // answers a session.call. A result is the tool's output (any JSON); an error says why it did not run.
+  | { type: "session.register"; app: string; tools: string[] }
+  | { type: "session.result"; callId: string; ok: true; result: unknown }
+  | { type: "session.result"; callId: string; ok: false; error: { code: string; message: string } };
+
+/** The live-session relay's limits (FC7). */
+export const SESSION_MAX_TOOLS = 500;
+/** A session.result, as JSON, at most this many bytes. */
+export const SESSION_RESULT_MAX_BYTES = 256 * 1024;
+/** How long the relay waits for the tab's answer by default, and at most. */
+export const SESSION_CALL_TIMEOUT_MS = 30_000;
+export const SESSION_CALL_MAX_TIMEOUT_MS = 60_000;
+
+/** A live session as the relay lists it (GET …/internal/documents/{doc}/sessions). */
+export interface LiveSession {
+  app: string;
+  tools: string[];
+}
 
 /** POST …/room/ticket: a single-use ticket to open the room's WebSocket within a minute. */
 export interface RoomTicketResponse {

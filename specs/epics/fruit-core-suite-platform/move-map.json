@@ -3185,7 +3185,7 @@
    "newPath": "apps/mcp-worker/src/tools.ts",
    "renames": [],
    "milestone": "FC1",
-   "note": "becomes the multi-app gateway in FC5",
+   "note": "multi-app gateway in FC5; FC7: tool_call target auto/session/cloud, arguments validated in core",
    "status": "verified"
   },
   {
@@ -4803,7 +4803,7 @@
    "newPath": "apps/review-worker/src/room.ts",
    "renames": [],
    "milestone": "FC1",
-   "note": "+ live-session relay in FC7",
+   "note": "FC7: the DocRoom relays tool calls to a registered tab (session.register/call/result)",
    "status": "verified"
   },
   {
@@ -4812,7 +4812,7 @@
    "newPath": "apps/review-worker/src/router.ts",
    "renames": [],
    "milestone": "FC1",
-   "note": "+ live-session relay in FC7",
+   "note": "FC7: internal session relay and live-sessions routes",
    "status": "verified"
   },
   {
@@ -8461,7 +8461,7 @@
    "newPath": "packages/contracts/src/review.ts",
    "renames": [],
    "milestone": "FC1",
-   "note": "contracts + sdk published as tarballs in FC2",
+   "note": "contracts + sdk published as tarballs in FC2; FC7: session.* room events and commands (0.5.0)",
    "status": "verified"
   },
   {

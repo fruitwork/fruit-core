@@ -7,12 +7,14 @@ import { route as mcpRoute, type RouteDeps } from "@mcp-worker/router";
 import type { Principal } from "@mcp-worker/auth";
 import type { Env as McpEnv } from "@mcp-worker/env";
 import { fixturePdf, world as filesWorld, type World as FilesWorld } from "../../files-worker/src/harness.js";
-import { reviewWorld } from "../../review-worker/src/harness.js";
+import { reviewWorld, type ReviewWorld } from "../../review-worker/src/harness.js";
 
 export { fixturePdf };
 
 export interface McpWorld {
   files: FilesWorld;
+  /** The review worker behind it, with its DocRooms (FC7: a fake tab joins one). */
+  review: ReviewWorld;
   env: McpEnv;
   /** API key → the actor identity-worker resolves it to. */
   keys: Map<string, { actorType: string; actorId: string; orgId?: string; email?: string }>;
@@ -54,6 +56,7 @@ export function mcpWorld(opts: { realOAuth?: boolean } = {}): McpWorld {
   let seq = 0;
   const w: McpWorld = {
     files,
+    review,
     env,
     keys,
     oauth,

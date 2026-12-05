@@ -134,7 +134,7 @@ check("the confirmation is single-use", (await tool(key.secret, "doc_share", { d
 const everything = (await tool(key.secret, "tool_search", {}))?.structuredContent;
 const byKey = new Map((everything?.tools ?? []).map((t) => [`${t.app}:${t.name}`, t]));
 check("tool_search lists the drive's tools (core)", JSON.stringify(byKey.get("drive:drive_search")?.executors) === JSON.stringify(["core"]), JSON.stringify(everything ?? {}).slice(0, 200));
-check("tool_search lists the sample app's tools, each with its app and executors", JSON.stringify(byKey.get("sample:sample_stamp")?.executors) === JSON.stringify(["cloud"]) && byKey.get("sample:sample_byte_count")?.readOnly === true, JSON.stringify([...byKey.keys()]).slice(0, 300));
+check("tool_search lists the sample app's tools, each with its app and executors", JSON.stringify(byKey.get("sample:sample_stamp")?.executors) === JSON.stringify(["cloud", "session"]) && byKey.get("sample:sample_byte_count")?.readOnly === true, JSON.stringify([...byKey.keys()]).slice(0, 300));
 const stampSearch = (await tool(key.secret, "tool_search", { query: "stamp line" }))?.structuredContent?.tools ?? [];
 check("a query finds the tool with its input schema", stampSearch[0]?.app === "sample" && stampSearch[0]?.name === "sample_stamp" && stampSearch[0]?.inputSchema?.required?.[0] === "text", JSON.stringify(stampSearch[0] ?? {}).slice(0, 200));
 const counted = (await tool(key.secret, "tool_call", { documentId: invoice.id, name: "sample_byte_count" }))?.structuredContent;

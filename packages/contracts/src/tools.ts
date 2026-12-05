@@ -102,3 +102,78 @@ export function searchToolEntries<T extends Pick<ToolEntry, "app" | "name" | "de
     .slice(0, limit)
     .map((x) => x.t);
 }
+
+// ── Arguments against a tool's inputSchema (FC7) ───────────────────────────────────────────────
+
+/** How deep validateToolArgs follows nested objects and arrays. */
+const ARGS_MAX_DEPTH = 8;
+
+/**
+ * Check a tool call's arguments against its inputSchema before anything runs it (FC7: before a
+ * relay to the person's tab; the cloud runner also checks). The JSON Schema subset catalogs use:
+ * type (object, array, string, number, integer, boolean, null, or a list of them), properties,
+ * required, additionalProperties: false, items, enum, const, minimum, maximum, minLength,
+ * maxLength, minItems, maxItems, pattern. Other keywords are ignored. Returns every error with
+ * its path (empty when valid).
+ */
+export function validateToolArgs(schema: Record<string, unknown>, args: unknown): ToolCatalogError[] {
+  const errors: ToolCatalogError[] = [];
+  check(schema, args, "arguments", 0, errors);
+  return errors.slice(0, 20);
+}
+
+function typeOf(v: unknown): string {
+  if (v === null) return "null";
+  if (Array.isArray(v)) return "array";
+  if (typeof v === "number") return Number.isInteger(v) ? "integer" : "number";
+  return typeof v;
+}
+
+function check(schema: unknown, v: unknown, path: string, depth: number, errors: ToolCatalogError[]): void {
+  if (!isObject(schema) || depth > ARGS_MAX_DEPTH) return;
+  const err = (message: string): void => {
+    errors.push({ path, message });
+  };
+  if (schema.type !== undefined) {
+    const types = (Array.isArray(schema.type) ? schema.type : [schema.type]) as unknown[];
+    const t = typeOf(v);
+    const fits = types.some((x) => x === t || (x === "number" && t === "integer"));
+    if (!fits) {
+      err(`must be ${types.join(" or ")}`);
+      return;
+    }
+  }
+  if (Array.isArray(schema.enum) && !schema.enum.some((e) => JSON.stringify(e) === JSON.stringify(v))) err(`must be one of ${schema.enum.map((e) => JSON.stringify(e)).join(", ")}`);
+  if (schema.const !== undefined && JSON.stringify(schema.const) !== JSON.stringify(v)) err(`must be ${JSON.stringify(schema.const)}`);
+  if (typeof v === "number") {
+    if (typeof schema.minimum === "number" && v < schema.minimum) err(`must be at least ${schema.minimum}`);
+    if (typeof schema.maximum === "number" && v > schema.maximum) err(`must be at most ${schema.maximum}`);
+  }
+  if (typeof v === "string") {
+    if (typeof schema.minLength === "number" && v.length < schema.minLength) err(`must be at least ${schema.minLength} characters`);
+    if (typeof schema.maxLength === "number" && v.length > schema.maxLength) err(`must be at most ${schema.maxLength} characters`);
+    if (typeof schema.pattern === "string") {
+      let re: RegExp | null = null;
+      try {
+        re = new RegExp(schema.pattern, "u");
+      } catch {
+        re = null;
+      }
+      if (re && !re.test(v)) err(`must match ${schema.pattern}`);
+    }
+  }
+  if (Array.isArray(v)) {
+    if (typeof schema.minItems === "number" && v.length < schema.minItems) err(`must have at least ${schema.minItems} items`);
+    if (typeof schema.maxItems === "number" && v.length > schema.maxItems) err(`must have at most ${schema.maxItems} items`);
+    if (isObject(schema.items)) v.forEach((x, i) => check(schema.items, x, `${path}[${i}]`, depth + 1, errors));
+  }
+  if (isObject(v)) {
+    const props = isObject(schema.properties) ? schema.properties : {};
+    if (Array.isArray(schema.required)) for (const k of schema.required) if (typeof k === "string" && !(k in v)) errors.push({ path: `${path}.${k}`, message: "is required" });
+    for (const [k, x] of Object.entries(v)) {
+      if (k in props) check(props[k], x, `${path}.${k}`, depth + 1, errors);
+      else if (schema.additionalProperties === false) errors.push({ path: `${path}.${k}`, message: "is not an argument of this tool" });
+      else if (isObject(schema.additionalProperties)) check(schema.additionalProperties, x, `${path}.${k}`, depth + 1, errors);
+    }
+  }
+}

@@ -4,7 +4,7 @@ Read first on every resume, then `WAITING.md` (repo root; the owner's Mac also k
 
 ## Status (2026-12-05)
 
-FC0 done. FC1 ✅ (#6 R2 bucket, #7 import, #9 e2e/smoke fixes, #10 site subdomain; stage suites green: drive 44, sharing 47, review 30, mcp 50, conformance 6, ai-eval 30/30, spaces 24). FC2 merged (#8), awaiting the `contracts-v0.1.0` tag (W1). FC3 ✅ (#11, FC-5: app registry in config-worker, OIDC deploy identity at the edge, launcher/Open with/nav in the console, contracts 0.2.0; `apps-stage` green on main). FC4 ✅ (#12, FC-6: generic jobs-worker, runner protocol, `RUNNER_<ID>` bindings, stage stub runner, contracts 0.3.0; `apps-stage` + `jobs-stage` green on main). FC5 ✅ (#13, FC-7: tool catalogs in the registry, `tool_search`/`tool_call` over them, `actor: agent:<client>`, contracts 0.4.0; proven with the sample app's catalog, fruit-pdf's joins after its runner deploys; mcp-stage 62, conformance 6, jobs-stage 29 on stage; #14 fixed jobs-stage's op list). FC6 in progress (FC-8: `fwa_` app tokens scoped to an app, org and optional document; console hands any app's tab a token; the `.fruit.work` zone and cookie wait on W8). Cloud sessions: the proxy replaces the orun CLI's login for api.orunbase.com, so Orunbase writes (task create, secrets) go to the owner (WAITING W7).
+FC0 done. FC1 ✅ (#6 R2 bucket, #7 import, #9 e2e/smoke fixes, #10 site subdomain; stage suites green: drive 44, sharing 47, review 30, mcp 50, conformance 6, ai-eval 30/30, spaces 24). FC2 merged (#8), awaiting the `contracts-v0.1.0` tag (W1). FC3 ✅ (#11, FC-5: app registry in config-worker, OIDC deploy identity at the edge, launcher/Open with/nav in the console, contracts 0.2.0; `apps-stage` green on main). FC4 ✅ (#12, FC-6: generic jobs-worker, runner protocol, `RUNNER_<ID>` bindings, stage stub runner, contracts 0.3.0; `apps-stage` + `jobs-stage` green on main). FC5 ✅ (#13, FC-7: tool catalogs in the registry, `tool_search`/`tool_call` over them, `actor: agent:<client>`, contracts 0.4.0; proven with the sample app's catalog, fruit-pdf's joins after its runner deploys; mcp-stage 62, conformance 6, jobs-stage 29 on stage; #14 fixed jobs-stage's op list). FC6 in progress (FC-8: `fwa_` app tokens scoped to an app, org and optional document; console hands any app's tab a token; the `.fruit.work` zone and cookie wait on W8; #15 merged, `app-tokens-stage` green). FC7 in progress (FC-9: tool calls relayed to a live tab through the DocRoom, `tool_call` `target`, arguments validated in core, contracts 0.5.0). Cloud sessions: the proxy replaces the orun CLI's login for api.orunbase.com, so Orunbase writes (task create, secrets) go to the owner (WAITING W7).
 
 ## Inputs actually used
 
@@ -39,7 +39,8 @@ FC0 `mls_15FQMHZF` · FC1 `mls_4H4KX8BP` · FC2 `mls_8N44PY8T` · FC3 `mls_BE45W
 | FC-5 | FC3 | #11 (4c5e043) | done; task not minted (W7) |
 | FC-6 | FC4 | #12 | done; task not minted (W7) |
 | FC-7 | FC5 | #13, #14 | done; task not minted (W7) |
-| FC-8 | FC6 | (this PR: app tokens) | in progress; task not minted (W7) |
+| FC-8 | FC6 | #15 (app tokens) | part 1 merged; the cookie waits on W8; task not minted (W7) |
+| FC-9 | FC7 | (this PR: live-session relay) | in progress; task not minted (W7) |
 
 ## Skill revisions run under (orun skills list, 2026-12-04)
 

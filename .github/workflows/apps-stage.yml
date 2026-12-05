@@ -42,3 +42,6 @@ jobs:
       # FC6: app tokens (fwa_) for the apps' tabs; the sample is registered above, pdf by fruit-pdf.
       - name: tooling/e2e/app-tokens-stage.mjs
         run: node tooling/e2e/app-tokens-stage.mjs --api https://fruit-core-api-edge-stage.fruitwork.workers.dev
+      # FC7: tool calls relayed to a live tab of the app (a scripted WebSocket tab for the sample).
+      - name: tooling/e2e/session-stage.mjs
+        run: node tooling/e2e/session-stage.mjs --api https://fruit-core-api-edge-stage.fruitwork.workers.dev

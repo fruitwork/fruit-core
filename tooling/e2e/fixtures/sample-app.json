@@ -32,7 +32,8 @@
   "tools": {
     "catalog": "https://fruit-core-site-{env}.fruitwork.workers.dev/sample/tools.json",
     "executors": [
-      "cloud"
+      "cloud",
+      "session"
     ]
   },
   "permissions": [

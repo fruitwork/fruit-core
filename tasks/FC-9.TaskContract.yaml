@@ -1,0 +1,26 @@
+apiVersion: orun.io/v1
+kind: TaskContract
+metadata:
+  name: FC-9
+  title: "FC7: live-session relay"
+spec:
+  goal: "An agent's tool_call reaches the app's open tab: the tab registers its tools with the document's DocRoom, core relays the call to the newest live tab of the same person and returns its result, auto falls back to the cloud only when no tab is open, and arguments are validated against the catalog's schema in core before either path."
+  affects:
+    - "packages/contracts/**"
+    - "packages/sdk/package.json"
+    - "packages/app-sdk/package.json"
+    - "crates/fruit-host/Cargo.toml"
+    - "crates/fruit-host/Cargo.lock"
+    - "apps/review-worker/**"
+    - "apps/mcp-worker/**"
+    - "tests/**"
+    - "tooling/e2e/**"
+    - ".github/workflows/**"
+    - "specs/epics/fruit-core-suite-platform/**"
+    - "tasks/**"
+    - "ai/context/fruit-core-ledger.md"
+    - "WAITING.md"
+  doneWhen:
+    - "a tool_call with target session reaches a registered tab of the same person and returns its result (stage, scripted tab for the sample app)"
+    - "no tab: auto runs in the cloud, session answers session_required; a tab closing mid-call answers session_closed; bad arguments never reach the tab"
+  gates: []
