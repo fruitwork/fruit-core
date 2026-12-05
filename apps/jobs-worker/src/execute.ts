@@ -9,6 +9,7 @@ import type { JobLimits } from "./limits.js";
 import { fromPublic, toPublic } from "./ids.js";
 import { RunnerError, type Runner } from "./runner.js";
 import { audit } from "./audit.js";
+import type { JobCredits } from "./credits.js";
 
 // One job, start to finish: take it (queued → running, once), read its inputs from the drive
 // as the person who asked, run the operation in the app's runner, and put the result where it
@@ -25,6 +26,8 @@ export interface ExecuteDeps {
   /** The drive, acting as the job's creator. */
   drive: (job: Job) => Drive;
   limits: (job: Job) => Promise<JobLimits>;
+  /** Credits (FC8): settle a succeeded job by its runner time, release one that failed. */
+  credits?: Pick<JobCredits, "settle" | "release">;
   requestId: string;
   now: () => Date;
 }
@@ -48,8 +51,11 @@ export async function runJob(deps: ExecuteDeps, orgId: Uuid, jobId: Uuid): Promi
   const started = await deps.repo.start(orgId, jobId, deps.now());
   if (!started.ok) return "skipped"; // taken by another runner, canceled, or gone
   const job = started.value;
+  const orgPublic = toPublic("org", orgId);
+  const jobPublic = toPublic("job", jobId);
   const end = async (code: string, message: string): Promise<Outcome> => {
     await deps.repo.fail(orgId, jobId, code, message, deps.now());
+    await deps.credits?.release(orgPublic, jobPublic, deps.now());
     await audit(deps, job, "job.failed", `${job.appId} ${job.operation} failed: ${message}`, { jobId: toPublic("job", jobId), code });
     return "done";
   };
@@ -66,6 +72,8 @@ export async function runJob(deps: ExecuteDeps, orgId: Uuid, jobId: Uuid): Promi
       Promise.all(job.inputs.map((input) => drive.content(toPublic("doc", input.docId), input.version))),
     ]);
 
+    // Runner time is what a job is charged for (credits' runnerSecond).
+    const ranFrom = deps.now().getTime();
     const { outputs, pages } = await runner.run(
       {
         app: job.appId,
@@ -77,6 +85,7 @@ export async function runJob(deps: ExecuteDeps, orgId: Uuid, jobId: Uuid): Promi
       },
       inputs,
     );
+    const runnerSeconds = (deps.now().getTime() - ranFrom) / 1000;
 
     const result: JobResult = { documents: [], files: [] };
     let expiresAt: Date | null = null;
@@ -120,6 +129,7 @@ export async function runJob(deps: ExecuteDeps, orgId: Uuid, jobId: Uuid): Promi
     }
     const done = await deps.repo.succeed(orgId, jobId, result, pages, deps.now(), expiresAt);
     if (!done.ok) return "done";
+    await deps.credits?.settle(orgPublic, jobPublic, runnerSeconds, deps.now());
     await audit(deps, job, "job.succeeded", `${job.appId} ${job.operation} finished${pages ? ` (${pages} pages)` : ""}`, {
       jobId: toPublic("job", jobId),
       pages,

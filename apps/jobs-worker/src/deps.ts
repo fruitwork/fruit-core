@@ -6,6 +6,7 @@ import type { ExecuteDeps } from "./execute.js";
 import { driveFor } from "./drive.js";
 import { toPublic } from "./ids.js";
 import { jobLimits } from "./limits.js";
+import { jobCredits } from "./credits.js";
 import { runnerFor } from "./runner.js";
 
 /** Everything runJob needs, from the Worker's bindings. Dispose the executor afterwards. */
@@ -18,6 +19,7 @@ export function executeDepsFrom(env: Env, requestId: string): { deps: ExecuteDep
     runner: (job) => runnerFor(env, job.appId),
     drive: (job) => driveFor(env, toPublic("org", job.orgId), { subjectId: job.createdBy, subjectType: job.actorKind === "user" ? "user" : "service_principal", email: job.actorEmail }, requestId),
     limits: (job) => jobLimits(env, toPublic("org", job.orgId), requestId),
+    credits: jobCredits(executor, env, requestId),
     requestId,
     now: () => new Date(),
   };

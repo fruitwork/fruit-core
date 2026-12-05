@@ -1,0 +1,32 @@
+apiVersion: orun.io/v1
+kind: TaskContract
+metadata:
+  name: FC-10
+  title: "FC8: credits"
+spec:
+  goal: "Cloud work costs an organization credits: each org has one balance topped up to its plan's monthly grant, a job holds its price (the app manifest's prices) before it exists, is charged what it used when it succeeds and gets everything back when it fails, is canceled or is lost; a job beyond the balance is refused with a clear 402; browser and live-session work never touches credits; the balance and usage by app and member are readable, and Settings → Usage shows them."
+  affects:
+    - "packages/contracts/**"
+    - "packages/db/**"
+    - "packages/sdk/package.json"
+    - "packages/app-sdk/package.json"
+    - "crates/fruit-host/Cargo.toml"
+    - "crates/fruit-host/Cargo.lock"
+    - "apps/jobs-worker/**"
+    - "apps/metering-worker/**"
+    - "apps/billing-worker/**"
+    - "apps/api-edge/**"
+    - "apps/web-console-next/**"
+    - "tests/**"
+    - "tooling/e2e/**"
+    - ".github/workflows/**"
+    - "pnpm-lock.yaml"
+    - "specs/epics/fruit-core-suite-platform/**"
+    - "tasks/**"
+    - "ai/context/fruit-core-ledger.md"
+    - "WAITING.md"
+  doneWhen:
+    - "reservation and settlement tests pass, including refund on failure"
+    - "a job beyond the balance is refused with a clear error; browser/session execution never is"
+    - "Settings → Usage shows per app and per member"
+  gates: []

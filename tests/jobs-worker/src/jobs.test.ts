@@ -115,7 +115,7 @@ describe("running an app's jobs through its runner", () => {
     expect((await w.request("GET", `${A}/jobs/${job.id}/files/nope.json`, { user: ALICE })).status).toBe(404);
 
     const later = new Date(w.files.now.getTime() + 25 * 3_600_000);
-    expect(await sweep(w.env, later)).toEqual({ lost: 0, filesRemoved: 2 });
+    expect(await sweep(w.env, later)).toEqual({ lost: 0, filesRemoved: 2, creditsReleased: 0 });
     expect([...w.files.bucket.objects.keys()].filter((k) => k.includes("/jobs/"))).toHaveLength(0);
   });
 
@@ -296,7 +296,7 @@ describe("limits, failures and retries", () => {
     const doc = await upload(w, "Lost.pdf");
     const job = (await json(await create(w, { operation: "stats", documentIds: [doc.id] }))).data.job;
     w.files.db.prepare(`UPDATE jobs_jobs SET status = 'running', started_at = ?`).run(new Date(w.files.now.getTime() - 3_600_000).toISOString());
-    expect(await sweep(w.env, w.files.now)).toEqual({ lost: 1, filesRemoved: 0 });
+    expect(await sweep(w.env, w.files.now)).toEqual({ lost: 1, filesRemoved: 0, creditsReleased: 0 });
     expect((await jobOf(w, job.id)).error.code).toBe("runner_lost");
   });
 });

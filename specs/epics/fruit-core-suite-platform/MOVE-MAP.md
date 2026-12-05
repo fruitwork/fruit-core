@@ -198,13 +198,13 @@ Rename rules (applied by script, then reviewed): `pagewell-web-bridge` → `frui
 | `apps/editor-web/editor-artifact.pin.json` | pdf | `apps/pdf-web/editor-artifact.pin.json` | path | FP2 | moved |  |
 | `apps/editor-web/package.json` | pdf | `apps/pdf-web/package.json` | path | FP2 | moved |  |
 | `apps/editor-web/public/ask.js` | pdf | `apps/pdf-web/public/ask.js` | path | FP2 | moved |  |
-| `apps/editor-web/public/assistant.js` | pdf | `apps/pdf-web/public/assistant.js` | path | FP2 | moved |  |
+| `apps/editor-web/public/assistant.js` | pdf | `apps/pdf-web/public/assistant.js` | path | FP2 | moved | FP5: an agent's calls in the live session share its history (cards, Undo, confirm) |
 | `apps/editor-web/public/cloud.js` | pdf | `apps/pdf-web/public/cloud.js` | path | FP2 | moved |  |
 | `apps/editor-web/public/editor.css` | pdf | `apps/pdf-web/public/editor.css` | path | FP2 | moved |  |
 | `apps/editor-web/public/editor.html` | pdf | `apps/pdf-web/public/editor.html` | path | FP2 | moved |  |
-| `apps/editor-web/public/editor.js` | pdf | `apps/pdf-web/public/editor.js` | path | FP2 | moved |  |
+| `apps/editor-web/public/editor.js` | pdf | `apps/pdf-web/public/editor.js` | path | FP2 | moved | FP5: starts the live session (public/session.js) |
 | `apps/editor-web/public/favicon.svg` | pdf | `apps/pdf-web/public/favicon.svg` | path | FP2 | moved |  |
-| `apps/editor-web/public/review.js` | pdf | `apps/pdf-web/public/review.js` | path | FP2 | moved |  |
+| `apps/editor-web/public/review.js` | pdf | `apps/pdf-web/public/review.js` | path | FP2 | moved | FP5: the room socket also carries the live session (send, onOpen, onEvent) |
 | `apps/editor-web/public/signing.js` | pdf | `apps/pdf-web/public/signing.js` | path | FP2 | moved |  |
 | `apps/editor-web/public/space.js` | pdf | `apps/pdf-web/public/space.js` | path | FP2 | moved |  |
 | `apps/editor-web/scripts/editor-artifact.mjs` | pdf | `apps/pdf-web/scripts/editor-artifact.mjs` | path | FP2 | moved |  |

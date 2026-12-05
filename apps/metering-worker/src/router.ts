@@ -5,6 +5,7 @@ import { handleIngestBatch } from "./handlers/ingest-batch.js";
 import { handleGetUsageSummary } from "./handlers/get-usage-summary.js";
 import { handleCheckQuota } from "./handlers/check-quota.js";
 import { handleListQuotaViolations } from "./handlers/list-quota-violations.js";
+import { handleGetCreditUsage, handleGetCredits } from "./handlers/credits.js";
 import { errorResponse, notFound, methodNotAllowed } from "./http.js";
 import { generateRequestId, parseOrgPublicId } from "./ids.js";
 
@@ -34,12 +35,16 @@ const USAGE_BATCH_RE = /^\/v1\/organizations\/([^/]+)\/usage\/batch$/;
 const USAGE_SUMMARY_RE = /^\/v1\/organizations\/([^/]+)\/usage\/summary$/;
 const QUOTA_CHECK_RE = /^\/v1\/organizations\/([^/]+)\/quotas\/check$/;
 const QUOTA_VIOLATIONS_RE = /^\/v1\/organizations\/([^/]+)\/quotas\/violations$/;
+const CREDITS_RE = /^\/v1\/organizations\/([^/]+)\/credits$/;
+const CREDITS_USAGE_RE = /^\/v1\/organizations\/([^/]+)\/credits\/usage$/;
 
-type RouteKind = "usage" | "usage_batch" | "usage_summary" | "quota_check" | "quota_violations";
+type RouteKind = "usage" | "usage_batch" | "usage_summary" | "quota_check" | "quota_violations" | "credits" | "credits_usage";
 
 interface MatchedRoute {
   kind: RouteKind;
   orgId: string;
+  /** The org's public id, as the path gave it (credits are kept by it). */
+  orgPublic: string;
 }
 
 function matchRoute(pathname: string): MatchedRoute | null {
@@ -47,35 +52,46 @@ function matchRoute(pathname: string): MatchedRoute | null {
   if (m) {
     const orgId = parseOrgPublicId(m[1]!);
     if (!orgId) return null;
-    return { kind: "usage_batch", orgId };
+    return { kind: "usage_batch", orgId, orgPublic: m[1]! };
   }
 
   m = pathname.match(USAGE_SUMMARY_RE);
   if (m) {
     const orgId = parseOrgPublicId(m[1]!);
     if (!orgId) return null;
-    return { kind: "usage_summary", orgId };
+    return { kind: "usage_summary", orgId, orgPublic: m[1]! };
   }
 
   m = pathname.match(USAGE_RE);
   if (m) {
     const orgId = parseOrgPublicId(m[1]!);
     if (!orgId) return null;
-    return { kind: "usage", orgId };
+    return { kind: "usage", orgId, orgPublic: m[1]! };
   }
 
   m = pathname.match(QUOTA_CHECK_RE);
   if (m) {
     const orgId = parseOrgPublicId(m[1]!);
     if (!orgId) return null;
-    return { kind: "quota_check", orgId };
+    return { kind: "quota_check", orgId, orgPublic: m[1]! };
   }
 
   m = pathname.match(QUOTA_VIOLATIONS_RE);
   if (m) {
     const orgId = parseOrgPublicId(m[1]!);
     if (!orgId) return null;
-    return { kind: "quota_violations", orgId };
+    return { kind: "quota_violations", orgId, orgPublic: m[1]! };
+  }
+
+  for (const [re, kind] of [
+    [CREDITS_RE, "credits"],
+    [CREDITS_USAGE_RE, "credits_usage"],
+  ] as const) {
+    m = pathname.match(re);
+    if (m) {
+      const orgId = parseOrgPublicId(m[1]!);
+      return orgId ? { kind, orgId, orgPublic: m[1]! } : null;
+    }
   }
 
   return null;
@@ -120,6 +136,14 @@ export async function route(request: Request, env: Env): Promise<Response> {
       case "quota_violations":
         if (request.method !== "GET") return methodNotAllowed(requestId);
         return handleListQuotaViolations(request, env, requestId, actor, matched.orgId);
+
+      case "credits":
+        if (request.method !== "GET") return methodNotAllowed(requestId);
+        return handleGetCredits(env, requestId, actor, matched.orgId, matched.orgPublic);
+
+      case "credits_usage":
+        if (request.method !== "GET") return methodNotAllowed(requestId);
+        return handleGetCreditUsage(request, env, requestId, actor, matched.orgId, matched.orgPublic);
     }
   } catch {
     return errorResponse("internal_error", "Internal error", 500, requestId);

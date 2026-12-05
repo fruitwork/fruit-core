@@ -16,7 +16,7 @@ export interface JobLimits {
 
 const CEILING = { pagesPerJob: 2000, concurrent: 20, cpuSecondsPerJob: 300 };
 
-async function limitFor(env: Env, orgPublicId: string, key: string, fallback: number, ceiling: number, requestId: string): Promise<number> {
+export async function limitFor(env: Env, orgPublicId: string, key: string, fallback: number, ceiling: number, requestId: string): Promise<number> {
   if (!env.BILLING_WORKER) return fallback;
   try {
     const res = await env.BILLING_WORKER.fetch("http://billing-worker/v1/internal/billing/entitlements/check", {

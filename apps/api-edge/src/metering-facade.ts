@@ -8,6 +8,13 @@ const ORG_USAGE_BATCH_RE = /^\/v1\/organizations\/[^/]+\/usage\/batch$/;
 const ORG_USAGE_SUMMARY_RE = /^\/v1\/organizations\/[^/]+\/usage\/summary$/;
 const ORG_QUOTA_CHECK_RE = /^\/v1\/organizations\/[^/]+\/quotas\/check$/;
 const ORG_QUOTA_VIOLATIONS_RE = /^\/v1\/organizations\/[^/]+\/quotas\/violations$/;
+// Credits (FC8): the org's balance and what its work was charged. Kept under Solo: one person's
+// jobs spend credits too.
+const ORG_CREDITS_RE = /^\/v1\/organizations\/[^/]+\/credits(?:\/usage)?$/;
+
+export function isCreditsRoute(pathname: string): boolean {
+  return ORG_CREDITS_RE.test(pathname);
+}
 
 const FORWARDED_HEADERS = [
   "content-type",
@@ -22,7 +29,8 @@ export function isMeteringRoute(pathname: string): boolean {
     ORG_USAGE_BATCH_RE.test(pathname) ||
     ORG_USAGE_SUMMARY_RE.test(pathname) ||
     ORG_QUOTA_CHECK_RE.test(pathname) ||
-    ORG_QUOTA_VIOLATIONS_RE.test(pathname)
+    ORG_QUOTA_VIOLATIONS_RE.test(pathname) ||
+    ORG_CREDITS_RE.test(pathname)
   );
 }
 

@@ -1,6 +1,6 @@
 {
   "name": "@fruit/app-sdk",
-  "version": "0.5.0",
+  "version": "0.6.0",
   "private": true,
   "type": "module",
   "description": "Helpers for Fruit.work app workers and app pages: core bindings, the console's design tokens (/ui) and the JS side of fruit-host (/host)",

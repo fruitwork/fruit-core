@@ -10,6 +10,7 @@ import type { Env } from "./env.js";
 import { fail, invalid, methodNotAllowed, notFound, ok, readJson, unavailable } from "./http.js";
 import { fromPublic, generateRequestId, newUuid, toPublic } from "./ids.js";
 import { jobLimits } from "./limits.js";
+import { jobCredits, type JobCredits } from "./credits.js";
 import { boundRunners, runnerAvailable } from "./runner.js";
 import { dispatch as dispatchToRunner } from "./dispatch.js";
 import { lookupOperation, type AppLookup } from "./registry.js";
@@ -39,6 +40,8 @@ export interface RouteDeps {
   dispatch?: (orgId: Uuid, jobId: Uuid) => Promise<boolean>;
   /** The registry lookup (tests replace it). */
   lookup?: (executor: SqlExecutor, orgId: Uuid, appId: string, operation: string) => Promise<AppLookup>;
+  /** Credits (FC8; tests replace it). */
+  credits?: (executor: SqlExecutor, env: Env, requestId: string) => JobCredits;
 }
 
 function resolveActor(request: Request): Actor | null {
@@ -129,8 +132,16 @@ async function createJob(ctx: Ctx, request: Request): Promise<Response> {
   if (!active.ok) return unavailable(ctx.requestId);
   if (active.value >= limits.concurrent) return fail("jobs_busy", `${limits.concurrent} jobs are already running; try again when one finishes`, 429, ctx.requestId);
 
+  // FC8: the job holds its price before it exists; beyond the balance it is refused (402).
+  const jobId = newUuid();
+  const jobPublic = toPublic("job", jobId);
+  const credits = (ctx.deps.credits ?? jobCredits)(ctx.executor, ctx.env, ctx.requestId);
+  const inputPages = docs.reduce((n, d) => n + (d.pageCount ?? 0), 0);
+  const held = await credits.hold({ orgPublic: ctx.orgPublic, jobPublic, appId: app, actor: ctx.actor.subjectId, prices: found.manifest.prices, operation, inputPages, now: ctx.now });
+  if (!held.ok) return fail(held.code, held.message, held.status, ctx.requestId);
+
   const created = await ctx.repo.create({
-    id: newUuid(),
+    id: jobId,
     orgId: ctx.orgId,
     appId: app,
     operation,
@@ -143,13 +154,17 @@ async function createJob(ctx: Ctx, request: Request): Promise<Response> {
     actorEmail: ctx.actor.email,
     now: ctx.now,
   });
-  if (!created.ok) return unavailable(ctx.requestId);
+  if (!created.ok) {
+    if (held.amount) await credits.release(ctx.orgPublic, jobPublic, ctx.now);
+    return unavailable(ctx.requestId);
+  }
   const job = created.value;
   // Hand it to the runner first, then record it (PW-106): the job need not wait for the audit write.
   const handed = await (ctx.deps.dispatch ?? ((o, j) => dispatchToRunner(ctx.env, o, j)))(ctx.orgId, job.id as Uuid);
   await audit({ events: ctx.events, requestId: ctx.requestId, now: () => ctx.now }, job, "job.created", `Started ${app} ${operation} on ${inputs.length} document(s)`, { jobId: toPublic("job", job.id) });
   if (!handed) {
     await ctx.repo.fail(ctx.orgId, job.id as Uuid, "runner_unavailable", "The job could not be started", ctx.now);
+    if (held.amount) await credits.release(ctx.orgPublic, jobPublic, ctx.now);
     return fail("runner_unavailable", "The job could not be started", 503, ctx.requestId);
   }
   return ok({ job: publicJob(job) }, ctx.requestId, 202);
@@ -179,6 +194,7 @@ async function cancelJob(ctx: Ctx, jobId: Uuid): Promise<Response> {
   if (!r.ok || r.value.createdBy !== ctx.actor.subjectId) return notFound(ctx.requestId);
   const c = await ctx.repo.cancel(ctx.orgId, jobId, ctx.now);
   if (!c.ok) return fail("conflict", "The job has already started", 409, ctx.requestId);
+  await (ctx.deps.credits ?? jobCredits)(ctx.executor, ctx.env, ctx.requestId).release(ctx.orgPublic, toPublic("job", jobId), ctx.now);
   await audit({ events: ctx.events, requestId: ctx.requestId, now: () => ctx.now }, c.value, "job.canceled", `Canceled ${c.value.appId} ${c.value.operation}`, { jobId: toPublic("job", jobId) });
   return ok({ job: publicJob(c.value) }, ctx.requestId);
 }

@@ -8,7 +8,7 @@
 // workers, the console, CI and the release's consumer check alike.
 
 /** This contracts release (package.json `version`; the release workflow checks they agree). */
-export const CONTRACTS_VERSION = "0.5.0";
+export const CONTRACTS_VERSION = "0.6.0";
 
 /** The manifest format this contracts release understands. */
 export const APP_MANIFEST_VERSION = 1;

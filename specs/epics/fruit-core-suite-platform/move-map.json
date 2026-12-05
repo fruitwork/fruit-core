@@ -1721,7 +1721,8 @@
     "path"
    ],
    "milestone": "FP2",
-   "status": "moved"
+   "status": "moved",
+   "note": "FP5: an agent's calls in the live session share its history (cards, Undo, confirm)"
   },
   {
    "path": "apps/editor-web/public/cloud.js",
@@ -1761,7 +1762,8 @@
     "path"
    ],
    "milestone": "FP2",
-   "status": "moved"
+   "status": "moved",
+   "note": "FP5: starts the live session (public/session.js)"
   },
   {
    "path": "apps/editor-web/public/favicon.svg",
@@ -1781,7 +1783,8 @@
     "path"
    ],
    "milestone": "FP2",
-   "status": "moved"
+   "status": "moved",
+   "note": "FP5: the room socket also carries the live session (send, onOpen, onEvent)"
   },
   {
    "path": "apps/editor-web/public/signing.js",

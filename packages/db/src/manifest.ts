@@ -376,5 +376,14 @@ export const manifest: MigrationManifest = {
       description:
         "Fruit.work app tokens (FC6) — fwa_ tokens scoped to one app, one org and optionally one document",
     },
+    {
+      id: "311_metering_credits",
+      context: "metering",
+      path: "311_metering_credits/up.sql",
+      checksum:
+        "935c7d7c661e9ebd32ecaa8c96ff88bdbd3cecb63e4051033b0deaee96b11e06",
+      description:
+        "Fruit.work credits (FC8) — one balance per org, an append-only ledger, and reservations for cloud work",
+    },
   ],
 };
