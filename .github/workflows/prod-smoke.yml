@@ -1,0 +1,46 @@
+# Prod smoke (FC10): after CI converges on main (stage and prod are then deployed), every public
+# surface of stage and prod without an account (prod-smoke.mjs), and the product signed in on
+# prod as the smoke organization's API key (prod-signed.mjs). The key and the organization's id
+# are repository secrets the owner adds (WAITING W10); until then the signed-in step says so and
+# passes, so the public checks still gate. Also runs by hand.
+name: prod-smoke
+
+on:
+  workflow_run:
+    workflows: [CI]
+    types: [completed]
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: prod-smoke
+  cancel-in-progress: false
+
+jobs:
+  smoke:
+    name: prod smoke
+    if: github.event_name == 'workflow_dispatch' || github.event.workflow_run.conclusion == 'success'
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+      - name: tooling/e2e/prod-smoke.mjs (stage)
+        run: PW_ENV=stage node tooling/e2e/prod-smoke.mjs
+      - name: tooling/e2e/prod-smoke.mjs (prod)
+        run: node tooling/e2e/prod-smoke.mjs
+      - name: tooling/e2e/prod-signed.mjs (prod, signed in)
+        env:
+          FRUIT_SMOKE_KEY: ${{ secrets.FRUIT_SMOKE_KEY }}
+          FRUIT_SMOKE_ORG: ${{ secrets.FRUIT_SMOKE_ORG }}
+        run: |
+          if [ -z "$FRUIT_SMOKE_KEY" ] || [ -z "$FRUIT_SMOKE_ORG" ]; then
+            echo "::warning::No FRUIT_SMOKE_KEY/FRUIT_SMOKE_ORG secrets yet (WAITING W10): the signed-in prod smoke did not run."
+            exit 0
+          fi
+          node tooling/e2e/prod-signed.mjs --api https://fruit-core-api-edge-prod.fruitwork.workers.dev

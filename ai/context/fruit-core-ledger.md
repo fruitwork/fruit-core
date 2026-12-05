@@ -43,6 +43,7 @@ FC0 `mls_15FQMHZF` · FC1 `mls_4H4KX8BP` · FC2 `mls_8N44PY8T` · FC3 `mls_BE45W
 | FC-9 | FC7 | #16, #17, #18 (live-session relay) | ✅ done; task not minted (W7) |
 | FC-10 | FC8 | #19 (credits: ledger, jobs, reads), #20 (Usage page), #21 (stage fix), #22 (AI in credits) | in progress; Polar top-ups wait (WAITING); task not minted (W7) |
 | FC-11 | FC9 | #23 (suite site: apps from the registry, credits pricing, local-copy and credits help), this PR (records) | ✅ done: live on stage and prod; task not minted (W7) |
+| FC-12 | FC10 | this PR (prod smoke after the split, load-stage fixture, signed-in smoke, prod-smoke workflow) | in progress; signed-in prod waits on W10; task not minted (W7) |
 
 ## Skill revisions run under (orun skills list, 2026-12-04)
 

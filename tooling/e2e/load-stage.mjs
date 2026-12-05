@@ -16,7 +16,7 @@
 //   D. Ask: ASKS questions at once about one document; latency, and every answer cites it.
 // Session tokens stay in this process and are never printed. Exits 1 if any check fails.
 import dns from "node:dns";
-import { fixturePdf } from "../../apps/editor-web/scripts/fixture.mjs";
+import { fixturePdf } from "./fixtures/pdf.mjs";
 
 // This client: prefer IPv4 (some runners have no IPv6 route), and retry a request that never
 // connected. A connect failure happens before anything is sent, so a retry cannot repeat a write;
