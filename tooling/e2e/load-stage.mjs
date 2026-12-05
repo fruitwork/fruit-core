@@ -25,7 +25,7 @@ dns.setDefaultResultOrder("ipv4first");
 let clientRetries = 0;
 const connectFailed = (err) => err instanceof TypeError && /ETIMEDOUT|ECONNREFUSED|ENETUNREACH|EAI_AGAIN|ECONNRESET/.test(String(err.cause?.code ?? err.cause?.errors?.map((e) => e.code).join(",") ?? ""));
 
-const SUB = process.env.PW_SUBDOMAIN || "vijayakrishnan12994";
+const SUB = process.env.PW_SUBDOMAIN || "fruitwork";
 const API = `https://fruit-core-api-edge-stage.${SUB}.workers.dev`;
 const WS = API.replace(/^http/, "ws");
 const USERS = Number(process.env.USERS || 4);
