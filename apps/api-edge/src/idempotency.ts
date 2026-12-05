@@ -337,7 +337,7 @@ function finishGate(
  *
  * Keyed on the RESOLVED principal, not the token, so a retry after a token
  * refresh (CLI access tokens live 15 minutes) still finds its replay. The
- * editor token's scope (PW-51) is part of it: a narrower authority that
+ * app token's scope (FC6; PW-51) is part of it: a narrower authority that
  * should not read a response stored under the person's full session, nor the
  * reverse. Hashed, so no subject id is written into a KV key.
  */
@@ -356,7 +356,7 @@ function principalOf(actor: ActorInfo): string {
   return JSON.stringify([
     actor.subjectType,
     actor.subjectId,
-    // Fruit.work's one narrower authority is the editor token's scope (one org, one document).
+    // Fruit.work's one narrower authority is the app token's scope (one app, one org, maybe one document).
     actor.scope ?? null,
   ]);
 }

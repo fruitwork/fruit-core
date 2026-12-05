@@ -10,8 +10,8 @@ import type {
   CreateAuthIdentityInput,
   CreateLoginChallengeInput,
   CreateSessionInput,
-  EditorToken,
-  CreateEditorTokenInput,
+  AppToken,
+  CreateAppTokenInput,
   CreateSecurityEventInput,
   SecurityEventPageQueryParams,
   SecurityEventPagedResult,
@@ -32,12 +32,12 @@ interface StoredSession extends Session {
   tokenHash: string;
 }
 
-interface StoredEditorToken extends EditorToken {
+interface StoredAppToken extends AppToken {
   tokenHash: string;
 }
 
-function withoutHash(t: StoredEditorToken): EditorToken {
-  return { id: t.id, sessionId: t.sessionId, userId: t.userId, orgId: t.orgId, documentId: t.documentId, expiresAt: t.expiresAt, createdAt: t.createdAt };
+function withoutHash(t: StoredAppToken): AppToken {
+  return { id: t.id, sessionId: t.sessionId, userId: t.userId, appId: t.appId, orgId: t.orgId, documentId: t.documentId, expiresAt: t.expiresAt, createdAt: t.createdAt };
 }
 
 export function createFakeRepository(): IdentityRepository & {
@@ -45,7 +45,9 @@ export function createFakeRepository(): IdentityRepository & {
   _authIdentities: Map<string, AuthIdentity>;
   _challenges: Map<string, StoredChallenge>;
   _sessions: Map<string, StoredSession>;
-  _editorTokens: Map<string, StoredEditorToken>;
+  _appTokens: Map<string, StoredAppToken>;
+  /** FC6: the apps that are on, as `${appId}` (every org) or `${appId}@${orgUuid}` (off in that org). */
+  _apps: Set<string>;
   _securityEvents: SecurityEvent[];
   _apiKeys: Map<string, ApiKey & { keyHash: string }>;
   _servicePrincipals: Map<string, ServicePrincipal>;
@@ -54,7 +56,9 @@ export function createFakeRepository(): IdentityRepository & {
   const authIdentities = new Map<string, AuthIdentity>();
   const challenges = new Map<string, StoredChallenge>();
   const sessions = new Map<string, StoredSession>();
-  const editorTokens = new Map<string, StoredEditorToken>();
+  const appTokens = new Map<string, StoredAppToken>();
+  // Registered and available everywhere unless a test says otherwise; `app@org` turns it off there.
+  const apps = new Set<string>(["pdf", "sample"]);
   const securityEvents: SecurityEvent[] = [];
   const apiKeys = new Map<string, ApiKey & { keyHash: string }>();
   const servicePrincipals = new Map<string, ServicePrincipal>();
@@ -64,7 +68,8 @@ export function createFakeRepository(): IdentityRepository & {
     _authIdentities: Map<string, AuthIdentity>;
     _challenges: Map<string, StoredChallenge>;
     _sessions: Map<string, StoredSession>;
-    _editorTokens: Map<string, StoredEditorToken>;
+    _appTokens: Map<string, StoredAppToken>;
+    _apps: Set<string>;
     _securityEvents: SecurityEvent[];
     _apiKeys: Map<string, ApiKey & { keyHash: string }>;
     _servicePrincipals: Map<string, ServicePrincipal>;
@@ -73,7 +78,8 @@ export function createFakeRepository(): IdentityRepository & {
     _authIdentities: authIdentities,
     _challenges: challenges,
     _sessions: sessions,
-    _editorTokens: editorTokens,
+    _appTokens: appTokens,
+    _apps: apps,
     _securityEvents: securityEvents,
     _apiKeys: apiKeys,
     _servicePrincipals: servicePrincipals,
@@ -212,24 +218,28 @@ export function createFakeRepository(): IdentityRepository & {
       return { ok: false, error: { kind: "not_found" } };
     },
 
-    async createEditorToken(input: CreateEditorTokenInput): Promise<IdentityResult<EditorToken>> {
-      if (editorTokens.has(input.id)) return { ok: false, error: { kind: "conflict", entity: "editor_token" } };
-      const token: StoredEditorToken = { ...input };
-      editorTokens.set(input.id, token);
+    async createAppToken(input: CreateAppTokenInput): Promise<IdentityResult<AppToken>> {
+      if (appTokens.has(input.id)) return { ok: false, error: { kind: "conflict", entity: "app_token" } };
+      const token: StoredAppToken = { ...input };
+      appTokens.set(input.id, token);
       return { ok: true, value: withoutHash(token) };
     },
 
-    async expireEditorToken(id: string, at: Date): Promise<IdentityResult<void>> {
-      const t = editorTokens.get(id);
+    async isAppOpenInOrg(appId: string, orgId: string): Promise<IdentityResult<boolean>> {
+      return { ok: true, value: apps.has(appId) && !apps.has(`${appId}@${orgId}`) };
+    },
+
+    async expireAppToken(id: string, at: Date): Promise<IdentityResult<void>> {
+      const t = appTokens.get(id);
       if (t && t.expiresAt.getTime() > at.getTime()) t.expiresAt = at;
       return { ok: true, value: undefined };
     },
 
-    async getEditorTokenWithUserByTokenHash(
+    async getAppTokenWithUserByTokenHash(
       tokenHash: string,
-    ): Promise<IdentityResult<{ token: EditorToken; session: Session; user: User }>> {
+    ): Promise<IdentityResult<{ token: AppToken; session: Session; user: User }>> {
       // Like getSessionWithUserByTokenHash: no revoked/expired filter here; the service applies them.
-      for (const t of editorTokens.values()) {
+      for (const t of appTokens.values()) {
         if (t.tokenHash !== tokenHash) continue;
         const session = sessions.get(t.sessionId);
         const user = users.get(t.userId);

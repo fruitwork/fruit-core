@@ -7,21 +7,24 @@ export interface ActorInfo {
   subjectType: string;
   email: string;
   orgId?: string;
-  /** An editor token's scope (PW11): the only org and document it may be used for. */
-  scope?: EditorScope;
+  /** An app token's scope (FC6; PW11): the only app, org and (optional) document it may be used for. */
+  scope?: AppScope;
 }
 
-export interface EditorScope {
-  kind: "editor";
+export interface AppScope {
+  kind: "app";
+  appId: string;
   orgId: string;
-  documentId: string;
+  /** The one document it may touch, or null for the app's org-level pages. */
+  documentId: string | null;
 }
 
-function parseScope(raw: unknown): EditorScope | undefined {
+function parseScope(raw: unknown): AppScope | undefined {
   if (!raw || typeof raw !== "object") return undefined;
   const s = raw as Record<string, unknown>;
-  if (s.kind !== "editor" || typeof s.orgId !== "string" || typeof s.documentId !== "string") return undefined;
-  return { kind: "editor", orgId: s.orgId, documentId: s.documentId };
+  if (s.kind !== "app" || typeof s.appId !== "string" || typeof s.orgId !== "string") return undefined;
+  if (s.documentId !== null && typeof s.documentId !== "string") return undefined;
+  return { kind: "app", appId: s.appId, orgId: s.orgId, documentId: s.documentId };
 }
 
 export interface ActorFailure {
@@ -114,7 +117,7 @@ export async function resolveActor(
     };
     const scope = parseScope(actor.scope);
     if (scope) info.scope = scope;
-    // A token that says it is an editor token but resolves without a scope must never act
+    // A token that says it is an app token but resolves without a scope must never act
     // with the user's full access.
     if (token.startsWith("fwa_") && !info.scope) {
       return { error: errorResponse("unauthenticated", "Authentication failed", 401, requestId) };

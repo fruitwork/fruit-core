@@ -367,5 +367,14 @@ export const manifest: MigrationManifest = {
       description:
         "Fruit.work app tool catalogs (FC5) — the tools the MCP gateway offers, per app",
     },
+    {
+      id: "310_identity_app_tokens",
+      context: "identity",
+      path: "310_identity_app_tokens/up.sql",
+      checksum:
+        "44d36027da04d0447ab30a1b89201bf7db9e037ab9f25308010f873d3d39555b",
+      description:
+        "Fruit.work app tokens (FC6) — fwa_ tokens scoped to one app, one org and optionally one document",
+    },
   ],
 };

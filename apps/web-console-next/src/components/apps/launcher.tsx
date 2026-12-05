@@ -12,10 +12,12 @@ import { useQueryClient } from "@tanstack/react-query";
 import { wrap } from "@/lib/api";
 import { useOrgApps } from "@/lib/use-apps";
 import { appNavEntries } from "@/lib/apps";
+import { useOpenInApp } from "@/components/drive/open-in-editor";
 
 /** The app grid: each app's fruit and name, its pages, and what it opens from the drive. */
 export function Launcher({ orgId, orgSlug }: { orgId: string; orgSlug: string }) {
   const { apps, loading } = useOrgApps(orgId);
+  const openInApp = useOpenInApp(orgId);
   if (loading) return <Skeleton className="h-32 w-full" />;
   if (apps.length === 0) {
     return <EmptyState icon={LayoutGrid} title="No apps yet" description="Apps appear here once they are registered and turned on for this organization." />;
@@ -42,7 +44,18 @@ export function Launcher({ orgId, orgSlug }: { orgId: string; orgSlug: string })
                 </p>
               )}
               {(pages.get(app.id) ?? []).map((p) => (
-                <a key={p.id} href={p.href} target="_blank" rel="noopener noreferrer" className="mr-3 inline-flex items-center gap-1 text-sm text-primary hover:underline">
+                <a
+                  key={p.id}
+                  href={p.href}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  // The page's tab gets an app token for this app and org (FC6), with no document.
+                  onClick={(e) => {
+                    if (!openInApp) return;
+                    e.preventDefault();
+                    openInApp({ appId: app.id, href: p.href });
+                  }}
+                  className="mr-3 inline-flex items-center gap-1 text-sm text-primary hover:underline">
                   {p.title}
                   <ExternalLink className="h-3 w-3" />
                 </a>

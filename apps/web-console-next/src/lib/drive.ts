@@ -8,9 +8,10 @@
  * bearer token and the API base: to the editor's origin only, to that window
  * only, once. The token never goes into a URL (no history, no logs, no
  * Referer). Since PW11 (risk PW-N) it is not the console's session but an
- * editor token minted for that one document: the API accepts it only on the
- * editor's routes for that document, for at most 8 hours, and it dies with
- * the session.
+ * app token (`fwa_`, FC6) minted for that one app, org and document: the API
+ * accepts it only on that app's routes for that document, for at most 8
+ * hours, and it dies with the session. Any registered app's tab gets the same
+ * hand-off through Open with (FC6).
  */
 
 import type { AppConfig } from "./app-config";
@@ -65,19 +66,34 @@ export function isEditorHello(event: { origin: string; source: unknown; data: un
   return !!data && typeof data === "object" && data.type === HELLO;
 }
 
-/** The editor token for one document (POST /v1/auth/editor-tokens), or null when it cannot be minted. */
-export async function mintEditorToken(
+/** The app the drive's own Open uses (the console's default editor: Fruit PDF). */
+export const EDITOR_APP_ID = "pdf";
+
+/** The origin of an app page's href (the window the console hands its token to), or null. */
+export function hrefOrigin(href: string): string | null {
+  try {
+    const url = new URL(href);
+    return url.protocol === "https:" || url.hostname === "localhost" ? url.origin : null;
+  } catch {
+    return null;
+  }
+}
+
+/**
+ * An app token (POST /v1/auth/app-tokens, FC6) for one app and org and, when given, one document;
+ * or null when it cannot be minted. Never falls back to the session.
+ */
+export async function mintAppToken(
   apiBase: string,
   sessionToken: string,
-  orgId: string,
-  documentId: string,
+  scope: { appId: string; orgId: string; documentId?: string | null | undefined },
   fetchImpl: typeof fetch = fetch,
 ): Promise<string | null> {
   try {
-    const res = await fetchImpl(`${apiBase.replace(/\/$/, "")}/v1/auth/editor-tokens`, {
+    const res = await fetchImpl(`${apiBase.replace(/\/$/, "")}/v1/auth/app-tokens`, {
       method: "POST",
       headers: { authorization: `Bearer ${sessionToken}`, "content-type": "application/json" },
-      body: JSON.stringify({ orgId, documentId }),
+      body: JSON.stringify({ appId: scope.appId, orgId: scope.orgId, ...(scope.documentId ? { documentId: scope.documentId } : {}) }),
       cache: "no-store",
     });
     if (!res.ok) return null;

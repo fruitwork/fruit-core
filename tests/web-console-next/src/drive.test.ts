@@ -7,7 +7,8 @@ import {
   formatBytes,
   handoffReply,
   isEditorHello,
-  mintEditorToken,
+  hrefOrigin,
+  mintAppToken,
   pdfFiles,
   purgeIn,
   uploadMode,
@@ -117,12 +118,12 @@ describe("the editor token handoff (PW11, risk PW-N)", () => {
       calls.push({ url, init });
       return Response.json({ data: { token: editorToken, expiresAt: "2026-01-01T08:00:00Z" } }, { status: 201 });
     }) as unknown as typeof fetch;
-    const token = await mintEditorToken("https://api.example/", "sps_ses_generated.token", ORG, DOC, fetchImpl);
+    const token = await mintAppToken("https://api.example/", "sps_ses_generated.token", { appId: "pdf", orgId: ORG, documentId: DOC }, fetchImpl);
     expect(token).toBe(editorToken);
     expect(calls).toHaveLength(1);
-    expect(calls[0]!.url).toBe("https://api.example/v1/auth/editor-tokens");
+    expect(calls[0]!.url).toBe("https://api.example/v1/auth/app-tokens");
     expect(new Headers(calls[0]!.init.headers).get("authorization")).toBe("Bearer sps_ses_generated.token");
-    expect(JSON.parse(String(calls[0]!.init.body))).toEqual({ orgId: ORG, documentId: DOC });
+    expect(JSON.parse(String(calls[0]!.init.body))).toEqual({ appId: "pdf", orgId: ORG, documentId: DOC });
     const reply = handoffReply({ origin: EDITOR, source: tab, data: { type: HELLO } }, { origin: EDITOR, window: tab, token: token!, apiBase: "https://api.example", orgId: ORG });
     expect(reply?.token).toBe(editorToken);
     expect(JSON.stringify(reply)).not.toContain("sps_ses_");
@@ -135,7 +136,29 @@ describe("the editor token handoff (PW11, risk PW-N)", () => {
       throw new Error("network");
     }) as unknown as typeof fetch;
     for (const f of [refused, wrongShape, down]) {
-      expect(await mintEditorToken("https://api.example", "sps_ses_generated.token", ORG, DOC, f)).toBeNull();
+      expect(await mintAppToken("https://api.example", "sps_ses_generated.token", { appId: "pdf", orgId: ORG, documentId: DOC }, f)).toBeNull();
     }
+  });
+
+  it("mints an app's org-level token when no document is named (FC6)", async () => {
+    const bodies: unknown[] = [];
+    const fetchImpl = (async (_url: string, init: RequestInit) => {
+      bodies.push(JSON.parse(String(init.body)));
+      return Response.json({ data: { token: `fwa_${"c".repeat(64)}` } }, { status: 201 });
+    }) as unknown as typeof fetch;
+    for (const documentId of [undefined, null]) {
+      expect(await mintAppToken("https://api.example", "sps_ses_generated.token", { appId: "sample", orgId: ORG, documentId }, fetchImpl)).toBe(`fwa_${"c".repeat(64)}`);
+    }
+    expect(bodies).toEqual([{ appId: "sample", orgId: ORG }, { appId: "sample", orgId: ORG }]);
+  });
+});
+
+describe("an app page's origin (FC6)", () => {
+  it("is the https origin of the href, or null", () => {
+    expect(hrefOrigin("https://fruit-pdf-web-stage.fruitwork.workers.dev/edit/doc_1?org=org_1")).toBe(EDITOR);
+    expect(hrefOrigin("http://localhost:8787/edit/x")).toBe("http://localhost:8787");
+    expect(hrefOrigin("http://evil.example/x")).toBeNull();
+    expect(hrefOrigin("javascript:alert(1)")).toBeNull();
+    expect(hrefOrigin("/relative")).toBeNull();
   });
 });

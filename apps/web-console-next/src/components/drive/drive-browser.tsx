@@ -33,7 +33,7 @@ import { useSession } from "@/lib/session";
 import { useApiQuery, qk } from "@/lib/query";
 import { wrap } from "@/lib/api";
 import { formatBytes, pdfFiles, uploadMode, usagePercent } from "@/lib/drive";
-import { useOpenInEditor } from "./open-in-editor";
+import { useOpenInApp, useOpenInEditor } from "./open-in-editor";
 import { useOrgApps } from "@/lib/use-apps";
 import { appEditorHref, openWithApps } from "@/lib/apps";
 import { ShareDialog } from "./share-dialog";
@@ -57,6 +57,7 @@ export function DriveBrowser({ orgId, orgSlug, folderId }: Props) {
   const { client } = useSession();
   const { toast } = useToast();
   const openInEditor = useOpenInEditor(orgId);
+  const openInApp = useOpenInApp(orgId);
   // Open with (FC3): registered apps whose manifests open this file type.
   const { apps } = useOrgApps(orgId);
   const listing = useApiQuery(qk.driveFolder(orgId, folderId), () => wrap(() => client.files.listFolder(orgId, folderId)));
@@ -286,9 +287,11 @@ export function DriveBrowser({ orgId, orgSlug, folderId }: Props) {
                       {openWithApps(apps, item.doc.name).map((app) => (
                         <DropdownMenuItem
                           key={app.id}
+                          disabled={!openInApp}
                           onSelect={() => {
+                            // The app's tab gets an app token for this document (FC6), never the session.
                             const href = appEditorHref(app, orgId, item.doc.id);
-                            if (href) window.open(href, "_blank", "noopener,noreferrer");
+                            if (href) openInApp?.({ appId: app.id, href, documentId: item.doc.id });
                           }}
                         >
                           <span aria-hidden className="mr-2 w-4 text-center">{app.fruit.icon}</span>

@@ -279,10 +279,10 @@ describe("text on upload (PW-73)", () => {
     expect(jobs.started.map((s) => (s.body as { version: number }).version)).toEqual([4]);
   });
 
-  it("starts nothing for an editor token: the editor stores its own text", async () => {
+  it("starts nothing for an app token: the editor stores its own text", async () => {
     const identity = {
       fetch: () =>
-        Promise.resolve(Response.json({ data: { actor: { actorType: "user", actorId: "usr_abc123", email: "user@test.com", scope: { kind: "editor", orgId: ORG, documentId: DOC } } }, meta: { requestId: "r", cursor: null } })),
+        Promise.resolve(Response.json({ data: { actor: { actorType: "user", actorId: "usr_abc123", email: "user@test.com", scope: { kind: "app", appId: "pdf", orgId: ORG, documentId: DOC } } }, meta: { requestId: "r", cursor: null } })),
       connect() {
         throw new Error("not implemented");
       },
