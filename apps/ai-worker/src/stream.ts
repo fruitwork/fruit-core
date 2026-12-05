@@ -12,8 +12,10 @@ export async function streamAnswer<T, R>(
   requestId: string,
   run: (onDelta: (text: string) => Promise<void>) => Promise<T>,
   finish: (out: T) => Promise<R>,
-  failure: (e: unknown, requestId: string) => Response,
+  failure: (e: unknown, requestId: string) => Response | Promise<Response>,
   json: (r: R, requestId: string) => Response,
+  /** Called when the answer stops after its first piece (FC8: the credits hold goes back). */
+  onStreamError?: () => Promise<void>,
 ): Promise<Response> {
   const { readable, writable } = new TransformStream<Uint8Array, Uint8Array>();
   const writer = writable.getWriter();
@@ -39,6 +41,7 @@ export async function streamAnswer<T, R>(
     try {
       await send("done", await finish(await running));
     } catch (e) {
+      await onStreamError?.().catch(() => undefined);
       const unavailable = e instanceof ModelError;
       if (!unavailable) console.error(JSON.stringify({ level: "error", msg: "streamed ask failed", requestId }));
       await send("error", { code: unavailable ? "ai_unavailable" : "internal_error", message: unavailable ? "The assistant stopped answering; try again shortly" : "Something went wrong" }).catch(() => undefined);
