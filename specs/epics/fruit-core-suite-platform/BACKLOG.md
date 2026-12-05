@@ -29,3 +29,6 @@ Deferred work carried from Pagewell's GAPS/BACKLOG at `d0dcc906`, with Pagewell'
 | Fruit | Job cost and credits | jobs record `pages` and runner time but nothing is charged; the manifest's `prices` meet credits in FC8. |
 | Fruit | Check the published catalog against the uploaded one | `tools.catalog` names where an app publishes its catalog, but core stores what the deploy identity uploads (a Worker cannot fetch same-account workers.dev). A scheduled check from CI could compare the two and flag drift. |
 | Fruit | Validate tool_call arguments against the catalog's inputSchema in core | Today the runner checks its own arguments (a bad call ends the job with the runner's code). FC7 validates before a session relay; the cloud path could share that check and answer before a job is made. |
+| Fruit | Drop `identity_editor_tokens` | FC6 stopped reading it (`310_identity_app_tokens` replaces it); drop the table in a later migration once no deploy reads it (FC10). |
+| Fruit | Sidebar app links hand off a token | the launcher's app pages and Open with hand the tab an app token (FC6); the sidebar's app links still open plainly, so the page asks the user to open it from the launcher. |
+| Fruit | Retire `/v1/auth/editor-tokens` | the pre-FC6 alias (mints for `pdf` when no `appId`); remove once fruit-pdf's editor calls `/v1/auth/app-tokens` (FP follow-up to FC6). |

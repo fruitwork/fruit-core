@@ -12,13 +12,17 @@ const AUTH_ROUTES: Record<string, string> = {
   "/v1/auth/resolve": "GET",
   "/v1/auth/logout": "POST",
   "/v1/auth/security-events": "GET",
-  // PW11 (risk PW-N): a document-scoped token for the editor tab, minted from a session.
+  // FC6 (PW11, risk PW-N): an app-scoped `fwa_` token for an app's tab, minted from a session.
+  "/v1/auth/app-tokens": "POST",
+  // PW-91: the app's tab renews its own token before it runs out.
+  "/v1/auth/app-tokens/renew": "POST",
+  // The same two routes under their pre-FC6 names, for apps built before FC6.
   "/v1/auth/editor-tokens": "POST",
-  // PW-91: the editor tab renews its own token before it runs out.
   "/v1/auth/editor-tokens/renew": "POST",
 };
 
-const EDITOR_TOKENS_PATH = "/v1/auth/editor-tokens";
+/** The routes whose responses carry a fresh app token. */
+const APP_TOKEN_PATHS = new Set(["/v1/auth/app-tokens", "/v1/auth/app-tokens/renew", "/v1/auth/editor-tokens", "/v1/auth/editor-tokens/renew"]);
 
 const AUTH_MULTI_METHOD_ROUTES: Record<string, Set<string>> = {
   "/v1/auth/profile": new Set(["GET", "PATCH"]),
@@ -78,8 +82,8 @@ export async function handleAuthRoute(
     return errorResponse("unsupported", "Method not allowed", 405, requestId);
   }
 
-  // An editor token is a secret: never let an Idempotency-Key store its response for replay.
-  if (pathname === EDITOR_TOKENS_PATH && request.headers.has("idempotency-key")) {
+  // An app token is a secret: never let an Idempotency-Key store its response for replay.
+  if (APP_TOKEN_PATHS.has(pathname) && request.headers.has("idempotency-key")) {
     const headers = new Headers(request.headers);
     headers.delete("idempotency-key");
     request = new Request(request, { headers });

@@ -9,8 +9,8 @@ As-built ≠ intent. This file records what actually shipped, and every place th
 | FC2 — contracts release | merged (FC-4); ✅ once the `contracts-v0.1.0` tag's release run is green (WAITING W1) | #8 |
 | FC3 — registry + launcher | ✅ done 2026-12-05 (FC-5): `apps-stage` green on main (4c5e043) | #11 |
 | FC4 — generic jobs | ✅ done 2026-12-05 (FC-6): `apps-stage` and `jobs-stage` green on main (3cec8e4, [run](https://github.com/fruitwork/fruit-core/actions/runs/47498426124)) | #12 |
-| FC5 — MCP gateway | ✅ done 2026-12-05 (FC-7): on stage after #13, `mcp-stage` 62/62 (tool_search lists drive and sample tools with app and executors; tool_call runs both), `mcp-conformance` 6/6, `jobs-stage` 29/29 | #13, this PR |
-| FC6 — domain + one session | | |
+| FC5 — MCP gateway | ✅ done 2026-12-05 (FC-7): on stage after #13, `mcp-stage` 62/62 (tool_search lists drive and sample tools with app and executors; tool_call runs both), `mcp-conformance` 6/6, `jobs-stage` 29/29 | #13, #14 |
+| FC6 — domain + one session | in progress (FC-8): `fwa_` app tokens and the console's hand-off to any app; the `.fruit.work` cookie and hostnames wait for the zone (WAITING W8) | this PR |
 | FC7 — live-session relay | | |
 | FC8 — credits | | |
 | FC9 — site + docs | | |
@@ -73,7 +73,7 @@ Cross-org isolation is asserted in each suite (another org's key/session gets `n
 - **`app.registered` / `app.refused` are structured logs, not audit events.** The audit table is org-scoped and registration belongs to no org. Org enable/disable is audited (`app.enabled` / `app.disabled`).
 - **Availability is computed per request.** The edge sends the names of its `APP_*` / `RUNNER_*` bindings (`x-edge-app-bindings`); an app whose declared `bindings.app` is not bound reads `unavailable` with a reason, and the console hides it. The `RUNNER_*` check moves to jobs-worker in FC4.
 - **Apps are on by default per org.** `apps_org_apps` stores only the overrides an admin sets (`PATCH /v1/organizations/{org}/apps/{appId}`).
-- **Open with matches by file extension.** Drive documents carry no MIME type; `appsOpeningFile` matches the name's extension against `fileTypes[].extensions`. It opens the app's editor in a new tab with no token hand-off: the `fwa_` session arrives in FC6.
+- **Open with matches by file extension.** Drive documents carry no MIME type; `appsOpeningFile` matches the name's extension against `fileTypes[].extensions`. It opens the app's editor in a new tab with no token hand-off: the `fwa_` session arrives in FC6. *FC6: Open with and the launcher's app pages now hand the tab an app token.*
 - **Launcher is `/orgs/{slug}/apps`** (grid plus the per-org toggles for admins); each app's `routes.pages` become a sidebar section of external links. "Recent across apps" and "New ▸ <app>" are deferred (BACKLOG): they need per-app document kinds, which arrive with fruit-pdf's manifest (FP2).
 - **Contracts 0.2.0.** The registry types join `@fruit/contracts` (`./apps`), so the packages, the crate and `CONTRACTS_VERSION` move to 0.2.0 together (the release check now also reads `CONTRACTS_VERSION`). It is released by its own `contracts-v0.2.0` tag after merge (WAITING W1).
 - **Stage proof runs in GitHub Actions** (`apps-stage.yml`, after CI on `main`, or by hand), because only a workflow can mint the OIDC token: it registers the sample (`tooling/e2e/fixtures/sample-app.json`), checks the refusals, the public listing the launcher and Open with read, and per-org enablement.
@@ -93,6 +93,16 @@ Cross-org isolation is asserted in each suite (another org's key/session gets `n
 - **Migration `308_jobs_generic`** rebuilds `jobs_jobs` with `app_id` (existing rows become `pdf`) and a free-form operation (1–40 characters).
 - **Contracts 0.3.0.** Jobs and the runner protocol change the published types, so the packages, the crate and `CONTRACTS_VERSION` move together; released by `contracts-v0.3.0` after merge (WAITING W1).
 - **`reuse.test.ts` folded into `runner.test.ts`** (the warm per-org instance is checked there).
+
+### FC6 — domain and one session (FC-8)
+
+- **No `fruit.work` zone yet, so no shared cookie.** `fruit.work` does not resolve, and workers.dev is a public suffix: a cookie cannot span `fruit-core-web-console-next-stage.fruitwork.workers.dev` and `fruit-pdf-web-stage.fruitwork.workers.dev`. The hostnames and the `HttpOnly; Secure; SameSite=Lax` session cookie on `.fruit.work` wait for the zone (WAITING W8). Until then "sign in once" is the console's hand-off: the app's tab asks the console that opened it and gets an app token, so there is no second sign-in (Pagewell's editor flow, now for every app).
+- **App tokens replace editor tokens, same limits.** `fwa_` tokens are minted from a session only (`POST /v1/auth/app-tokens {appId, orgId, documentId?}`), live at most 8 hours and never past the session, die with it, and are stored as hashes (`identity_app_tokens`, migration `310_identity_app_tokens`). New: each names one app, which must be registered, available and on in the org (404 otherwise; identity reads `apps_apps`/`apps_org_apps` from the same D1), and the document is optional. `identity_editor_tokens` is no longer read; tokens minted before the deploy stop working (at most 8 hours' worth, and Open mints a new one). Security events are `app_token.created` / `app_token.renewed`.
+- **The design's mint route was `POST /v1/organizations/{org}/app-tokens`.** It is `POST /v1/auth/app-tokens` beside the renew route, as the editor tokens were: identity owns both, and the edge's org facades would otherwise need a new identity route. The pre-FC6 `POST /v1/auth/editor-tokens` (and `/renew`) still work; with no `appId` the old route mints for `pdf`, so fruit-pdf's deployed editor keeps working until it moves (fruit-pdf follow-up).
+- **Edge scope adds the app.** A job may name only the token's own app (`app` in the body; no app is a 404 too). A token with a document keeps Pagewell's editor routes for it; a token without one gets the app's org-level routes only: list and create documents, and the app's own jobs. Everything else stays 404.
+- **Revocation latency is the edge's actor cache (30 s)**, as for sessions and Pagewell's editor tokens: sign-out evicts the session token at once, and the app tokens minted from it stop within 30 s. The stage suite waits for it.
+- **The console hands off to any app.** `useOpenInApp` opens the app's page (not `noopener`: the tab's hello comes back through `window.opener`) and replies to its hello with an app token, only to that origin and window. Open with uses it with the document; the launcher's app pages without one. The sidebar's app links still open plainly (BACKLOG).
+- **Tests.** Pagewell's editor-token tests are ported (identity: mint, scope, 8 h, session expiry, sign-out, renewal; edge: routes, bodies, renew; db: storage) and extended with other app, unregistered app, an app turned off in the org, and the document-less scope. `tooling/e2e/app-tokens-stage.mjs` runs them on stage in `apps-stage.yml`.
 
 ### FC5 — MCP gateway (FC-7)
 

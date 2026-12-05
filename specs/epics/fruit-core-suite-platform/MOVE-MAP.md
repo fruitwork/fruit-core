@@ -93,7 +93,7 @@ Rename rules (applied by script, then reviewed): `pagewell-web-bridge` → `frui
 | `apps/api-edge/src/billing-webhooks-facade.ts` | core | = | — | FC1 | verified | Cirrus platform; behaviour unchanged |
 | `apps/api-edge/src/config-facade.ts` | core | = | — | FC1 | verified | Cirrus platform; behaviour unchanged |
 | `apps/api-edge/src/cors.ts` | core | = | — | FC1 | verified | Cirrus platform; behaviour unchanged |
-| `apps/api-edge/src/editor-scope.ts` | core | = | — | FC1 | verified | Cirrus platform; behaviour unchanged |
+| `apps/api-edge/src/editor-scope.ts` | core | `apps/api-edge/src/app-scope.ts` | path | FC1 | moved | FC6: editor tokens became app tokens (one app, one org, optional document) |
 | `apps/api-edge/src/env.ts` | core | = | — | FC1 | verified | Cirrus platform; behaviour unchanged |
 | `apps/api-edge/src/files-facade.ts` | core | = | — | FC1 | verified | Cirrus platform; behaviour unchanged |
 | `apps/api-edge/src/http.ts` | core | = | — | FC1 | verified | Cirrus platform; behaviour unchanged |
@@ -272,7 +272,7 @@ Rename rules (applied by script, then reviewed): `pagewell-web-bridge` → `frui
 | `apps/identity-worker/src/crypto.ts` | core | = | — | FC1 | verified | Cirrus platform; behaviour unchanged |
 | `apps/identity-worker/src/env.ts` | core | = | — | FC1 | verified | Cirrus platform; behaviour unchanged |
 | `apps/identity-worker/src/handlers/api-key-admin.ts` | core | = | — | FC1 | verified | Cirrus platform; behaviour unchanged |
-| `apps/identity-worker/src/handlers/editor-token.ts` | core | = | — | FC1 | verified | Cirrus platform; behaviour unchanged |
+| `apps/identity-worker/src/handlers/editor-token.ts` | core | `apps/identity-worker/src/handlers/app-token.ts` | path | FC1 | moved | FC6: POST /v1/auth/app-tokens (editor-tokens kept as an alias) |
 | `apps/identity-worker/src/handlers/health.ts` | core | = | — | FC1 | verified | Cirrus platform; behaviour unchanged |
 | `apps/identity-worker/src/handlers/login-complete.ts` | core | = | — | FC1 | verified | Cirrus platform; behaviour unchanged |
 | `apps/identity-worker/src/handlers/login-start.ts` | core | = | — | FC1 | verified | Cirrus platform; behaviour unchanged |
@@ -1042,7 +1042,7 @@ Rename rules (applied by script, then reviewed): `pagewell-web-bridge` → `frui
 | `packages/db/src/migrations/270_ai_core/up.sql` | core | = | — | FC1 | verified | contracts + sdk published as tarballs in FC2 |
 | `packages/db/src/migrations/280_jobs_edit_ops/up.sql` | core | = | — | FC1 | verified | contracts + sdk published as tarballs in FC2 |
 | `packages/db/src/migrations/290_spaces_core/up.sql` | core | = | — | FC1 | verified | contracts + sdk published as tarballs in FC2 |
-| `packages/db/src/migrations/300_identity_editor_tokens/up.sql` | core | = | — | FC1 | verified | contracts + sdk published as tarballs in FC2 |
+| `packages/db/src/migrations/300_identity_editor_tokens/up.sql` | core | = | — | FC1 | verified | FC6: superseded by 310_identity_app_tokens; no longer read (drop: BACKLOG) |
 | `packages/db/src/migrations/301_sign_otp_limits/up.sql` | pdf | `packages/pdf-db/src/migrations/301_sign_otp_limits/up.sql` | path | FP4 | planned | envelope tables move to the pdf D1 |
 | `packages/db/src/migrations/302_mcp_confirmation_approval/up.sql` | core | = | — | FC1 | verified | contracts + sdk published as tarballs in FC2 |
 | `packages/db/src/migrations/303_mcp_oauth_code_family/up.sql` | core | = | — | FC1 | verified | contracts + sdk published as tarballs in FC2 |
@@ -1342,7 +1342,7 @@ Rename rules (applied by script, then reviewed): `pagewell-web-bridge` → `frui
 | `tests/api-edge/src/config-facade.test.ts` | core | = | — | FC1 | verified | Cirrus platform; behaviour unchanged |
 | `tests/api-edge/src/cors.test.ts` | core | = | — | FC1 | verified | Cirrus platform; behaviour unchanged |
 | `tests/api-edge/src/edge-timing.test.ts` | core | = | — | FC1 | verified | Cirrus platform; behaviour unchanged |
-| `tests/api-edge/src/editor-scope.test.ts` | core | = | — | FC1 | verified | Cirrus platform; behaviour unchanged |
+| `tests/api-edge/src/editor-scope.test.ts` | core | `tests/api-edge/src/app-scope.test.ts` | path | FC1 | moved | FC6: Pagewell's editor-token scope tests, ported to app tokens |
 | `tests/api-edge/src/files-facade.test.ts` | core | = | — | FC1 | verified | Cirrus platform; behaviour unchanged |
 | `tests/api-edge/src/idempotency-cache.test.ts` | core | = | — | FC1 | verified | Cirrus platform; behaviour unchanged |
 | `tests/api-edge/src/idempotency-edge.test.ts` | core | = | — | FC1 | verified | Cirrus platform; behaviour unchanged |
@@ -1425,7 +1425,7 @@ Rename rules (applied by script, then reviewed): `pagewell-web-bridge` → `frui
 | `tests/db/src/events.test.ts` | core | = | — | FC1 | verified | contracts + sdk published as tarballs in FC2 |
 | `tests/db/src/files-sharing.test.ts` | core | = | — | FC1 | verified | contracts + sdk published as tarballs in FC2 |
 | `tests/db/src/files.test.ts` | core | = | — | FC1 | verified | contracts + sdk published as tarballs in FC2 |
-| `tests/db/src/identity-editor-tokens.test.ts` | core | = | — | FC1 | verified | contracts + sdk published as tarballs in FC2 |
+| `tests/db/src/identity-editor-tokens.test.ts` | core | `tests/db/src/identity-app-tokens.test.ts` | path | FC1 | moved | FC6: on migration 310_identity_app_tokens |
 | `tests/db/src/identity-migration.test.ts` | core | = | — | FC1 | verified | contracts + sdk published as tarballs in FC2 |
 | `tests/db/src/identity.test.ts` | core | = | — | FC1 | verified | contracts + sdk published as tarballs in FC2 |
 | `tests/db/src/integrations-migration.test.ts` | core | = | — | FC1 | verified | contracts + sdk published as tarballs in FC2 |
@@ -1478,7 +1478,7 @@ Rename rules (applied by script, then reviewed): `pagewell-web-bridge` → `frui
 | `tests/identity-worker/package.json` | core | = | — | FC1 | verified | Cirrus platform; behaviour unchanged |
 | `tests/identity-worker/src/api-key-admin.test.ts` | core | = | — | FC1 | verified | Cirrus platform; behaviour unchanged |
 | `tests/identity-worker/src/auth-service.test.ts` | core | = | — | FC1 | verified | Cirrus platform; behaviour unchanged |
-| `tests/identity-worker/src/editor-token.test.ts` | core | = | — | FC1 | verified | Cirrus platform; behaviour unchanged |
+| `tests/identity-worker/src/editor-token.test.ts` | core | `tests/identity-worker/src/app-token.test.ts` | path | FC1 | moved | FC6: Pagewell's editor-token tests, ported to app tokens |
 | `tests/identity-worker/src/envelope.test.ts` | core | = | — | FC1 | verified | Cirrus platform; behaviour unchanged |
 | `tests/identity-worker/src/helpers/fake-repository.ts` | core | = | — | FC1 | verified | Cirrus platform; behaviour unchanged |
 | `tests/identity-worker/src/login-start-notifications.test.ts` | core | = | — | FC1 | verified | Cirrus platform; behaviour unchanged |

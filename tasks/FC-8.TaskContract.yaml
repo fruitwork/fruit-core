@@ -1,0 +1,23 @@
+apiVersion: orun.io/v1
+kind: TaskContract
+metadata:
+  name: FC-8
+  title: "FC6: app tokens and one session"
+spec:
+  goal: "One sign-in reaches every app: fwa_ app tokens, minted from a session for one registered app, one org and optionally one document, replace editor tokens with the same limits (8 h, die with the session, edge-scoped); the console hands any app's tab a token; and, once the fruit.work zone exists, one .fruit.work session cookie and the app hostnames."
+  affects:
+    - "packages/db/**"
+    - "apps/identity-worker/**"
+    - "apps/api-edge/**"
+    - "apps/web-console-next/**"
+    - "tests/**"
+    - "tooling/e2e/**"
+    - ".github/workflows/**"
+    - "specs/epics/fruit-core-suite-platform/**"
+    - "tasks/**"
+    - "ai/context/fruit-core-ledger.md"
+    - "WAITING.md"
+  doneWhen:
+    - "sign in once on the console, open the pdf app with no second sign-in (stage)"
+    - "token scope tests (other org, other app, other doc, expired, after logout) pass; Pagewell's editor-token tests ported and green"
+  gates: []

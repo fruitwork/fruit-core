@@ -1,16 +1,34 @@
 /**
- * Editor tokens (PW11, risk PW-N). The console's Open hands the editor tab a `fwa_` token instead
- * of its session token. The token acts as its user, but only on the routes the editor uses for the
- * one document it names; every other route answers 404, as if it did not exist (tenancy is the
- * boundary: 404, never 403). Downstream workers still apply the user's own permissions.
+ * App tokens (FC6; PW11, risk PW-N). The console's Open hands an app's tab a `fwa_` token instead
+ * of its session token. The token acts as its user, but only for the one app and org it names:
+ * with a document, on the routes an app's editor uses for that document; without one, on the
+ * app's org-level routes (list and create documents, run and read the app's own jobs). Every
+ * other route answers 404, as if it did not exist (tenancy is the boundary: 404, never 403). A
+ * job may name only the token's own app. Downstream workers still apply the user's own permissions.
  */
-import type { EditorScope } from "./resolve-actor";
+import type { AppScope } from "./resolve-actor";
 
-export const EDITOR_TOKEN_PREFIX = "fwa_";
+export const APP_TOKEN_PREFIX = "fwa_";
 
 const ID = "[A-Za-z0-9_-]{1,64}";
 
-/** The editor's routes under /v1/organizations/{org}: [methods, path below the org]. Nothing that
+const GET = new Set(["GET", "HEAD"]);
+
+/** The app's jobs: start one (its own app only: see appScopeAllowsBody), poll it, fetch its result. */
+const JOB_ROUTES: Array<[ReadonlySet<string>, RegExp]> = [
+  [new Set(["POST"]), /^\/jobs$/],
+  [GET, new RegExp(`^/jobs/${ID}$`)],
+  [GET, new RegExp(`^/jobs/${ID}/files/[A-Za-z0-9._-]{1,128}$`)],
+];
+
+/** A token without a document: the app's org-level pages. List and create documents, and jobs. */
+const ORG_ROUTES: Array<[ReadonlySet<string>, RegExp]> = [
+  [GET, /^\/documents$/],
+  [new Set(["POST"]), /^\/documents$/],
+  ...JOB_ROUTES,
+];
+
+/** An app's editor routes under /v1/organizations/{org}: [methods, path below the org]. Nothing that
  *  trashes, renames or reshares the document, and nothing about the org itself. */
 function routes(documentId: string): Array<[ReadonlySet<string>, RegExp]> {
   const doc = `/documents/${documentId.replace(/[^A-Za-z0-9_]/g, "")}`;
@@ -38,37 +56,37 @@ function routes(documentId: string): Array<[ReadonlySet<string>, RegExp]> {
     // The assistant's signature request.
     [new Set(["POST"]), /^\/envelopes$/],
     [new Set(["POST"]), new RegExp(`^/envelopes/${ID}/send$`)],
-    // Print: start a job, poll it, fetch its result.
-    [new Set(["POST"]), /^\/jobs$/],
-    [get, new RegExp(`^/jobs/${ID}$`)],
-    [get, new RegExp(`^/jobs/${ID}/files/[A-Za-z0-9._-]{1,128}$`)],
+    // Print and the app's other operations: start a job, poll it, fetch its result.
+    ...JOB_ROUTES,
   ];
 }
 
-/** Whether an editor token with this scope may make this request. */
-/** The one route outside the org an editor token may call: renewing itself (PW-91). */
-export const EDITOR_RENEW_PATH = "/v1/auth/editor-tokens/renew";
+/** The one route outside the org an app token may call: renewing itself (PW-91), under either name. */
+export const APP_RENEW_PATH = "/v1/auth/app-tokens/renew";
+const RENEW_PATHS = new Set([APP_RENEW_PATH, "/v1/auth/editor-tokens/renew"]);
 
-export function editorScopeAllows(scope: EditorScope, method: string, pathname: string): boolean {
-  if (method === "POST" && pathname === EDITOR_RENEW_PATH) return true;
+/** Whether an app token with this scope may make this request. */
+export function appScopeAllows(scope: AppScope, method: string, pathname: string): boolean {
+  if (method === "POST" && RENEW_PATHS.has(pathname)) return true;
   const prefix = `/v1/organizations/${scope.orgId}`;
   if (!pathname.startsWith(`${prefix}/`)) return false;
   const rest = pathname.slice(prefix.length);
   // No dot segments or encoded slashes: the path is matched as written.
   if (/(^|\/)\.\.?(\/|$)|%2f|%5c/i.test(rest)) return false;
-  return routes(scope.documentId).some(([methods, re]) => methods.has(method) && re.test(rest));
+  const allowed = scope.documentId === null ? ORG_ROUTES : routes(scope.documentId);
+  return allowed.some(([methods, re]) => methods.has(method) && re.test(rest));
 }
 
 /**
- * The POST routes whose JSON body names documents: an editor token may name only its own
- * (review of PW-N, PW-69). The path alone does not say which documents a job, an ask, an agent
+ * The POST routes whose JSON body names documents: a document's app token may name only its own
+ * (review of PW-N, PW-69); a job also names its app, which must be the token's (FC6). The path alone does not say which documents a job, an ask, an agent
  * step or a signature request touches; without this a token for one document could run a text
  * or render job on any other the user can read and download the result.
  */
 const BODY_ROUTES = /^\/(?:jobs|ask|agent|envelopes)$/;
 const BODY_MAX_BYTES = 256 * 1024;
 
-export function editorScopeNeedsBody(scope: EditorScope, method: string, pathname: string): boolean {
+export function appScopeNeedsBody(scope: AppScope, method: string, pathname: string): boolean {
   const prefix = `/v1/organizations/${scope.orgId}`;
   return method === "POST" && pathname.startsWith(`${prefix}/`) && BODY_ROUTES.test(pathname.slice(prefix.length));
 }
@@ -89,8 +107,11 @@ function documentIdsIn(value: unknown, out: string[], depth = 0): void {
   }
 }
 
-/** Whether a body sent with an editor token names its own document, and only it. */
-export function editorScopeAllowsBody(scope: EditorScope, raw: string): boolean {
+/**
+ * Whether a body sent with an app token stays inside its scope: a job names the token's own app;
+ * with a document, the body names that document and only it.
+ */
+export function appScopeAllowsBody(scope: AppScope, raw: string, pathname = ""): boolean {
   if (raw.length > BODY_MAX_BYTES) return false;
   let body: unknown;
   try {
@@ -98,6 +119,9 @@ export function editorScopeAllowsBody(scope: EditorScope, raw: string): boolean 
   } catch {
     return false;
   }
+  if (body === null || typeof body !== "object" || Array.isArray(body)) return false;
+  if (pathname.endsWith("/jobs") && (body as Record<string, unknown>).app !== scope.appId) return false;
+  if (scope.documentId === null) return true;
   const ids: string[] = [];
   documentIdsIn(body, ids);
   return ids.length > 0 && ids.every((id) => id === scope.documentId);

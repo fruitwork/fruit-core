@@ -19,8 +19,8 @@ import type {
   SecurityEventPageQueryParams,
   ServicePrincipal,
   Session,
-  EditorToken,
-  CreateEditorTokenInput,
+  AppToken,
+  CreateAppTokenInput,
   UpdateUserProfileInput,
   User,
 } from "./types.js";
@@ -74,13 +74,14 @@ function mapSession(row: Record<string, unknown>): Session {
   };
 }
 
-function mapEditorToken(row: Record<string, unknown>): EditorToken {
+function mapAppToken(row: Record<string, unknown>): AppToken {
   return {
     id: row.id as string,
     sessionId: row.session_id as string,
     userId: row.user_id as string,
+    appId: row.app_id as string,
     orgId: row.org_id as string,
-    documentId: row.document_id as string,
+    documentId: (row.document_id as string | null) ?? null,
     expiresAt: new Date(row.expires_at as string),
     createdAt: new Date(row.created_at as string),
   };
@@ -403,45 +404,65 @@ export function createIdentityRepository(executor: SqlExecutor): IdentityReposit
       }
     },
 
-    async createEditorToken(input: CreateEditorTokenInput): Promise<IdentityResult<EditorToken>> {
+    async createAppToken(input: CreateAppTokenInput): Promise<IdentityResult<AppToken>> {
       try {
         const result = await executor.execute<Record<string, unknown>>(
-          `INSERT INTO identity_editor_tokens (id, session_id, user_id, token_hash, org_id, document_id, expires_at, created_at)
-           VALUES ($1, $2, $3, $4, $5, $6, $7, $8)
-           RETURNING id, session_id, user_id, org_id, document_id, expires_at, created_at`,
-          [input.id, input.sessionId, input.userId, input.tokenHash, input.orgId, input.documentId, input.expiresAt.toISOString(), input.createdAt.toISOString()],
+          `INSERT INTO identity_app_tokens (id, session_id, user_id, token_hash, app_id, org_id, document_id, expires_at, created_at)
+           VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9)
+           RETURNING id, session_id, user_id, app_id, org_id, document_id, expires_at, created_at`,
+          [input.id, input.sessionId, input.userId, input.tokenHash, input.appId, input.orgId, input.documentId, input.expiresAt.toISOString(), input.createdAt.toISOString()],
         );
-        return { ok: true, value: mapEditorToken(result.rows[0]!) };
+        return { ok: true, value: mapAppToken(result.rows[0]!) };
       } catch (err: unknown) {
         if (isUniqueViolation(err)) {
-          return { ok: false, error: { kind: "conflict", entity: "editor_token" } };
+          return { ok: false, error: { kind: "conflict", entity: "app_token" } };
         }
-        return safeError("Failed to create editor token");
+        return safeError("Failed to create app token");
       }
     },
 
-    async expireEditorToken(id: string, at: Date): Promise<IdentityResult<void>> {
+    async isAppOpenInOrg(appId: string, orgId: string): Promise<IdentityResult<boolean>> {
+      // FC6: an app token is minted only for a registered, available app that the org has not
+      // turned off (apps_org_apps: no row means on). orgId is the org's internal UUID.
       try {
-        await executor.execute(`UPDATE identity_editor_tokens SET expires_at = $2 WHERE id = $1 AND expires_at > $2`, [id, at.toISOString()]);
+        const result = await executor.execute<Record<string, unknown>>(
+          `SELECT a.status AS status, o.enabled AS enabled
+           FROM apps_apps a
+           LEFT JOIN apps_org_apps o ON o.app_id = a.id AND o.org_id = $2
+           WHERE a.id = $1`,
+          [appId, orgId],
+        );
+        const row = result.rows[0];
+        if (!row) return { ok: true, value: false };
+        const enabled = row.enabled === null || row.enabled === undefined || Number(row.enabled) === 1;
+        return { ok: true, value: row.status === "available" && enabled };
+      } catch {
+        return safeError("Failed to read the app registry");
+      }
+    },
+
+    async expireAppToken(id: string, at: Date): Promise<IdentityResult<void>> {
+      try {
+        await executor.execute(`UPDATE identity_app_tokens SET expires_at = $2 WHERE id = $1 AND expires_at > $2`, [id, at.toISOString()]);
         return { ok: true, value: undefined };
       } catch {
-        return safeError("Failed to expire editor token");
+        return safeError("Failed to expire app token");
       }
     },
 
-    async getEditorTokenWithUserByTokenHash(
+    async getAppTokenWithUserByTokenHash(
       tokenHash: string,
-    ): Promise<IdentityResult<{ token: EditorToken; session: Session; user: User }>> {
+    ): Promise<IdentityResult<{ token: AppToken; session: Session; user: User }>> {
       try {
         const result = await executor.execute<Record<string, unknown>>(
           `SELECT
              t.id AS token_id, t.session_id AS token_session_id, t.user_id AS token_user_id,
-             t.org_id AS token_org_id, t.document_id AS token_document_id,
+             t.app_id AS token_app_id, t.org_id AS token_org_id, t.document_id AS token_document_id,
              t.expires_at AS token_expires_at, t.created_at AS token_created_at,
              s.expires_at AS session_expires_at, s.revoked_at AS session_revoked_at,
              s.created_at AS session_created_at, s.last_seen_at AS session_last_seen_at,
              u.*
-           FROM identity_editor_tokens t
+           FROM identity_app_tokens t
            JOIN identity_sessions s ON s.id = t.session_id
            JOIN identity_users u ON u.id = t.user_id
            WHERE t.token_hash = $1 AND s.revoked_at IS NULL`,
@@ -451,10 +472,11 @@ export function createIdentityRepository(executor: SqlExecutor): IdentityReposit
           return { ok: false, error: { kind: "not_found" } };
         }
         const row = result.rows[0]!;
-        const token = mapEditorToken({
+        const token = mapAppToken({
           id: row.token_id,
           session_id: row.token_session_id,
           user_id: row.token_user_id,
+          app_id: row.token_app_id,
           org_id: row.token_org_id,
           document_id: row.token_document_id,
           expires_at: row.token_expires_at,
@@ -474,7 +496,7 @@ export function createIdentityRepository(executor: SqlExecutor): IdentityReposit
         }
         return { ok: true, value: { token, session, user: mapUser(row) } };
       } catch {
-        return safeError("Failed to get editor token");
+        return safeError("Failed to get app token");
       }
     },
 

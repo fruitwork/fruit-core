@@ -762,11 +762,13 @@
   {
    "path": "apps/api-edge/src/editor-scope.ts",
    "dest": "core",
-   "newPath": "apps/api-edge/src/editor-scope.ts",
-   "renames": [],
+   "newPath": "apps/api-edge/src/app-scope.ts",
+   "renames": [
+    "path"
+   ],
    "milestone": "FC1",
-   "note": "Cirrus platform; behaviour unchanged",
-   "status": "verified"
+   "note": "FC6: editor tokens became app tokens (one app, one org, optional document)",
+   "status": "moved"
   },
   {
    "path": "apps/api-edge/src/env.ts",
@@ -2395,11 +2397,13 @@
   {
    "path": "apps/identity-worker/src/handlers/editor-token.ts",
    "dest": "core",
-   "newPath": "apps/identity-worker/src/handlers/editor-token.ts",
-   "renames": [],
+   "newPath": "apps/identity-worker/src/handlers/app-token.ts",
+   "renames": [
+    "path"
+   ],
    "milestone": "FC1",
-   "note": "Cirrus platform; behaviour unchanged",
-   "status": "verified"
+   "note": "FC6: POST /v1/auth/app-tokens (editor-tokens kept as an alias)",
+   "status": "moved"
   },
   {
    "path": "apps/identity-worker/src/handlers/health.ts",
@@ -9282,7 +9286,7 @@
    "newPath": "packages/db/src/migrations/300_identity_editor_tokens/up.sql",
    "renames": [],
    "milestone": "FC1",
-   "note": "contracts + sdk published as tarballs in FC2",
+   "note": "FC6: superseded by 310_identity_app_tokens; no longer read (drop: BACKLOG)",
    "status": "verified"
   },
   {
@@ -12014,11 +12018,13 @@
   {
    "path": "tests/api-edge/src/editor-scope.test.ts",
    "dest": "core",
-   "newPath": "tests/api-edge/src/editor-scope.test.ts",
-   "renames": [],
+   "newPath": "tests/api-edge/src/app-scope.test.ts",
+   "renames": [
+    "path"
+   ],
    "milestone": "FC1",
-   "note": "Cirrus platform; behaviour unchanged",
-   "status": "verified"
+   "note": "FC6: Pagewell's editor-token scope tests, ported to app tokens",
+   "status": "moved"
   },
   {
    "path": "tests/api-edge/src/files-facade.test.ts",
@@ -12761,11 +12767,13 @@
   {
    "path": "tests/db/src/identity-editor-tokens.test.ts",
    "dest": "core",
-   "newPath": "tests/db/src/identity-editor-tokens.test.ts",
-   "renames": [],
+   "newPath": "tests/db/src/identity-app-tokens.test.ts",
+   "renames": [
+    "path"
+   ],
    "milestone": "FC1",
-   "note": "contracts + sdk published as tarballs in FC2",
-   "status": "verified"
+   "note": "FC6: on migration 310_identity_app_tokens",
+   "status": "moved"
   },
   {
    "path": "tests/db/src/identity-migration.test.ts",
@@ -13251,11 +13259,13 @@
   {
    "path": "tests/identity-worker/src/editor-token.test.ts",
    "dest": "core",
-   "newPath": "tests/identity-worker/src/editor-token.test.ts",
-   "renames": [],
+   "newPath": "tests/identity-worker/src/app-token.test.ts",
+   "renames": [
+    "path"
+   ],
    "milestone": "FC1",
-   "note": "Cirrus platform; behaviour unchanged",
-   "status": "verified"
+   "note": "FC6: Pagewell's editor-token tests, ported to app tokens",
+   "status": "moved"
   },
   {
    "path": "tests/identity-worker/src/envelope.test.ts",

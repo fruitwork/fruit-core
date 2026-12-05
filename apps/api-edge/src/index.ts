@@ -28,7 +28,7 @@ import {
   handleIntegrationsIngressRoute,
 } from "./integrations-facade";
 import { isSoloMode, isSoloSuppressed } from "./solo-mode";
-import { EDITOR_TOKEN_PREFIX, editorScopeAllows, editorScopeAllowsBody, editorScopeNeedsBody } from "./editor-scope";
+import { APP_TOKEN_PREFIX, appScopeAllows, appScopeAllowsBody, appScopeNeedsBody } from "./app-scope";
 import { resolveActor } from "./resolve-actor";
 import { bearerToken } from "./actor-cache";
 
@@ -51,23 +51,23 @@ export default {
 
     let response: Response;
 
-    // An editor token (PW11) reaches only the editor's routes for its one document; anything else
-    // reads as not found. Resolved once here (the facades' own resolution hits the edge cache).
-    const editorToken = bearerToken(request.headers.get("authorization"));
-    let editorDenied: Response | null = null;
-    if (editorToken?.startsWith(EDITOR_TOKEN_PREFIX)) {
+    // An app token (FC6; PW11) reaches only its app's routes in its one org (and for its one
+    // document, when it names one); anything else reads as not found. Resolved once here (the facades' own resolution hits the edge cache).
+    const appToken = bearerToken(request.headers.get("authorization"));
+    let appDenied: Response | null = null;
+    if (appToken?.startsWith(APP_TOKEN_PREFIX)) {
       const actor = await resolveActor(request, env, requestId);
-      if ("error" in actor) editorDenied = actor.error;
-      else if (!actor.scope || !editorScopeAllows(actor.scope, request.method, url.pathname)) editorDenied = notFound(requestId, url.pathname);
+      if ("error" in actor) appDenied = actor.error;
+      else if (!actor.scope || !appScopeAllows(actor.scope, request.method, url.pathname)) appDenied = notFound(requestId, url.pathname);
       // Jobs, asks, agent steps and signature requests name their documents in the body: only
       // this token's own. Read from a clone, so the facade still gets the body.
-      else if (editorScopeNeedsBody(actor.scope, request.method, url.pathname) && !editorScopeAllowsBody(actor.scope, await request.clone().text())) {
-        editorDenied = notFound(requestId, url.pathname);
+      else if (appScopeNeedsBody(actor.scope, request.method, url.pathname) && !appScopeAllowsBody(actor.scope, await request.clone().text(), url.pathname)) {
+        appDenied = notFound(requestId, url.pathname);
       }
     }
 
-    if (editorDenied) {
-      response = editorDenied;
+    if (appDenied) {
+      response = appDenied;
     } else if (url.pathname === "/health") {
       response = await handleHealth(env);
     } else if (isSoloMode(env) && isSoloSuppressed(url.pathname, request.method)) {

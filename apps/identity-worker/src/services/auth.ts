@@ -1,3 +1,4 @@
+import { hexToUuid } from "@saas/db/ids";
 import type { IdentityRepository, IdentityResult, User } from "@saas/db/identity";
 import { hashSha256 } from "../crypto.js";
 import {
@@ -95,8 +96,8 @@ export interface ResolveBearerResult {
   actorType: "user" | "service_principal";
   actorId: string;
   orgId?: string;
-  /** Set for an editor token: the only org and document it may be used for (the edge enforces it). */
-  scope?: { kind: "editor"; orgId: string; documentId: string };
+  /** Set for an app token (FC6): the only app, org and (optional) document it may be used for (the edge enforces it). */
+  scope?: { kind: "app"; appId: string; orgId: string; documentId: string | null };
   projectId?: string | null;
   displayName?: string | null;
   email?: string | null;
@@ -104,24 +105,26 @@ export interface ResolveBearerResult {
   user?: { id: string; email: string; displayName: string | null };
 }
 
-export interface MintEditorTokenResult {
+export interface MintAppTokenResult {
   token: string;
   expiresAt: Date;
 }
 
-export interface MintEditorTokenError {
-  error: "unauthenticated" | "validation_failed" | "internal_error";
+export interface MintAppTokenError {
+  error: "unauthenticated" | "validation_failed" | "not_found" | "internal_error";
   message: string;
 }
 
-/** An editor token lives at most this long, and never past the session it was minted from. */
-export const EDITOR_TOKEN_TTL_MS = 8 * 60 * 60 * 1000;
-/** How long a renewed editor token still works, so requests already in flight finish (PW-91). */
-export const EDITOR_RENEW_GRACE_MS = 60_000;
-export const EDITOR_TOKEN_PREFIX = "fwa_";
+/** An app token lives at most this long, and never past the session it was minted from. */
+export const APP_TOKEN_TTL_MS = 8 * 60 * 60 * 1000;
+/** How long a renewed app token still works, so requests already in flight finish (PW-91). */
+export const APP_RENEW_GRACE_MS = 60_000;
+export const APP_TOKEN_PREFIX = "fwa_";
 const ORG_PUBLIC_ID = /^org_[0-9a-f]{32}$/;
 const DOC_PUBLIC_ID = /^doc_[0-9a-f]{32}$/;
-const EDITOR_TOKEN_SHAPE = /^fwa_[0-9a-f]{64}$/;
+/** An app id, as @fruit/contracts' APP_ID_RE has it. */
+const APP_ID = /^[a-z][a-z0-9-]{1,30}$/;
+const APP_TOKEN_SHAPE = /^fwa_[0-9a-f]{64}$/;
 
 export interface ResolveBearerError {
   error: "unauthenticated";
@@ -559,15 +562,23 @@ export function createAuthService(deps: AuthServiceDeps) {
     },
 
     /**
-     * Mint an editor token (PW11, risk PW-N): the console's Open hands this to the editor tab
-     * instead of its own session. Only a session can mint one (not an API key, not another editor
-     * token); it names one org and one document, and dies with the session.
+     * Mint an app token (FC6; PW11, risk PW-N): the console's Open hands this to an app's tab
+     * instead of its own session. Only a session can mint one (not an API key, not another app
+     * token); it names one registered app that is on in the org, one org and optionally one
+     * document, and dies with the session.
      */
-    async mintEditorToken(sessionToken: string, orgId: unknown, documentId: unknown): Promise<MintEditorTokenResult | MintEditorTokenError> {
+    async mintAppToken(
+      sessionToken: string,
+      input: { appId?: unknown; orgId?: unknown; documentId?: unknown },
+    ): Promise<MintAppTokenResult | MintAppTokenError> {
       const parsed = parseSessionToken(sessionToken);
-      if (!parsed) return { error: "unauthenticated", message: "An editor token can only be minted from a session" };
+      if (!parsed) return { error: "unauthenticated", message: "An app token can only be minted from a session" };
+      const { appId, orgId, documentId } = input;
+      if (typeof appId !== "string" || !APP_ID.test(appId)) return { error: "validation_failed", message: "appId must be an app id" };
       if (typeof orgId !== "string" || !ORG_PUBLIC_ID.test(orgId)) return { error: "validation_failed", message: "orgId must be an organization id" };
-      if (typeof documentId !== "string" || !DOC_PUBLIC_ID.test(documentId)) return { error: "validation_failed", message: "documentId must be a document id" };
+      if (documentId !== undefined && documentId !== null && (typeof documentId !== "string" || !DOC_PUBLIC_ID.test(documentId))) {
+        return { error: "validation_failed", message: "documentId must be a document id" };
+      }
 
       const found = await repo.getSessionWithUserByTokenHash(await hashSha256(parsed.secret));
       if (!found.ok) return { error: "unauthenticated", message: "Session not found" };
@@ -576,82 +587,90 @@ export function createAuthService(deps: AuthServiceDeps) {
       if (session.revokedAt !== null || session.expiresAt.getTime() <= at.getTime()) {
         return { error: "unauthenticated", message: "Session is not active" };
       }
+      const orgUuid = hexToUuid(orgId.slice(4));
+      if (!orgUuid) return { error: "validation_failed", message: "orgId must be an organization id" };
+      const open = await repo.isAppOpenInOrg(appId, orgUuid);
+      if (!open.ok) return { error: "internal_error", message: "Failed to read the app registry" };
+      if (!open.value) return { error: "not_found", message: "No such app in this organization" };
 
-      const token = `${EDITOR_TOKEN_PREFIX}${generateTokenSecret()}`;
-      const expiresAt = new Date(Math.min(at.getTime() + EDITOR_TOKEN_TTL_MS, session.expiresAt.getTime()));
-      const created = await repo.createEditorToken({
+      const doc = typeof documentId === "string" ? documentId : null;
+      const token = `${APP_TOKEN_PREFIX}${generateTokenSecret()}`;
+      const expiresAt = new Date(Math.min(at.getTime() + APP_TOKEN_TTL_MS, session.expiresAt.getTime()));
+      const created = await repo.createAppToken({
         id: crypto.randomUUID(),
         sessionId: session.id,
         userId: session.userId,
         tokenHash: await hashSha256(token),
+        appId,
         orgId,
-        documentId,
+        documentId: doc,
         expiresAt,
         createdAt: at,
       });
-      if (!created.ok) return { error: "internal_error", message: "Failed to create editor token" };
+      if (!created.ok) return { error: "internal_error", message: "Failed to create app token" };
       await repo.recordSecurityEvent({
         ...eventBase(),
-        eventType: "editor_token.created",
+        eventType: "app_token.created",
         outcome: "success",
         userId: session.userId,
         sessionId: session.id,
-        metadata: { orgId, documentId, expiresAt: expiresAt.toISOString() },
+        metadata: { appId, orgId, documentId: doc, expiresAt: expiresAt.toISOString() },
       });
       return { token, expiresAt };
     },
 
     /**
-     * Renew an editor token from the editor tab (PW-91): a fresh token for the same session,
+     * Renew an app token from the app's tab (PW-91): a fresh token for the same session, app,
      * organization and document, never past the session, and the old one retired a minute later
-     * (so requests already in flight finish). Only a live editor token can renew itself.
+     * (so requests already in flight finish). Only a live app token can renew itself.
      */
-    async renewEditorToken(editorToken: string): Promise<MintEditorTokenResult | MintEditorTokenError> {
-      if (!editorToken.startsWith(EDITOR_TOKEN_PREFIX) || !EDITOR_TOKEN_SHAPE.test(editorToken)) {
-        return { error: "unauthenticated", message: "Only an editor token can be renewed" };
+    async renewAppToken(appToken: string): Promise<MintAppTokenResult | MintAppTokenError> {
+      if (!appToken.startsWith(APP_TOKEN_PREFIX) || !APP_TOKEN_SHAPE.test(appToken)) {
+        return { error: "unauthenticated", message: "Only an app token can be renewed" };
       }
-      const found = await repo.getEditorTokenWithUserByTokenHash(await hashSha256(editorToken));
-      if (!found.ok) return { error: "unauthenticated", message: "Invalid editor token" };
+      const found = await repo.getAppTokenWithUserByTokenHash(await hashSha256(appToken));
+      if (!found.ok) return { error: "unauthenticated", message: "Invalid app token" };
       const { token: old, session } = found.value;
       const at = now();
       if (session.revokedAt !== null || session.expiresAt.getTime() <= at.getTime() || old.expiresAt.getTime() <= at.getTime()) {
-        return { error: "unauthenticated", message: "Editor token has expired" };
+        return { error: "unauthenticated", message: "App token has expired" };
       }
-      const token = `${EDITOR_TOKEN_PREFIX}${generateTokenSecret()}`;
-      const expiresAt = new Date(Math.min(at.getTime() + EDITOR_TOKEN_TTL_MS, session.expiresAt.getTime()));
-      const created = await repo.createEditorToken({
+      const token = `${APP_TOKEN_PREFIX}${generateTokenSecret()}`;
+      const expiresAt = new Date(Math.min(at.getTime() + APP_TOKEN_TTL_MS, session.expiresAt.getTime()));
+      const created = await repo.createAppToken({
         id: crypto.randomUUID(),
         sessionId: session.id,
         userId: session.userId,
         tokenHash: await hashSha256(token),
+        appId: old.appId,
         orgId: old.orgId,
         documentId: old.documentId,
         expiresAt,
         createdAt: at,
       });
-      if (!created.ok) return { error: "internal_error", message: "Failed to create editor token" };
-      await repo.expireEditorToken(old.id, new Date(at.getTime() + EDITOR_RENEW_GRACE_MS));
+      if (!created.ok) return { error: "internal_error", message: "Failed to create app token" };
+      await repo.expireAppToken(old.id, new Date(at.getTime() + APP_RENEW_GRACE_MS));
       await repo.recordSecurityEvent({
         ...eventBase(),
-        eventType: "editor_token.renewed",
+        eventType: "app_token.renewed",
         outcome: "success",
         userId: session.userId,
         sessionId: session.id,
-        metadata: { orgId: old.orgId, documentId: old.documentId, expiresAt: expiresAt.toISOString() },
+        metadata: { appId: old.appId, orgId: old.orgId, documentId: old.documentId, expiresAt: expiresAt.toISOString() },
       });
       return { token, expiresAt };
     },
 
     async resolveBearer(token: string): Promise<ResolveBearerResult | ResolveBearerError> {
-      // An editor token: its user, narrowed to one org and document (the edge enforces the scope).
-      if (token.startsWith(EDITOR_TOKEN_PREFIX)) {
-        if (!EDITOR_TOKEN_SHAPE.test(token)) return { error: "unauthenticated", message: "Invalid bearer token" };
-        const found = await repo.getEditorTokenWithUserByTokenHash(await hashSha256(token));
+      // An app token: its user, narrowed to one app, one org and optionally one document (the edge enforces the scope).
+      if (token.startsWith(APP_TOKEN_PREFIX)) {
+        if (!APP_TOKEN_SHAPE.test(token)) return { error: "unauthenticated", message: "Invalid bearer token" };
+        const found = await repo.getAppTokenWithUserByTokenHash(await hashSha256(token));
         if (!found.ok) return { error: "unauthenticated", message: "Invalid bearer token" };
         const { token: row, session, user } = found.value;
         const t = now().getTime();
         if (session.revokedAt !== null || session.expiresAt.getTime() <= t || row.expiresAt.getTime() <= t) {
-          return { error: "unauthenticated", message: "Editor token has expired" };
+          return { error: "unauthenticated", message: "App token has expired" };
         }
         const publicUser = { id: userPublicId(user.id), email: user.email, displayName: user.displayName };
         return {
@@ -660,7 +679,7 @@ export function createAuthService(deps: AuthServiceDeps) {
           email: user.email,
           displayName: user.displayName,
           user: publicUser,
-          scope: { kind: "editor", orgId: row.orgId, documentId: row.documentId },
+          scope: { kind: "app", appId: row.appId, orgId: row.orgId, documentId: row.documentId },
         };
       }
 
