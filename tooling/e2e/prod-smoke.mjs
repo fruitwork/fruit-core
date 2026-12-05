@@ -12,11 +12,11 @@
 // sends no mail (example.com is reserved) and is rate limited like any other.
 
 const ENV = process.env.PW_ENV || "prod";
-const SUB = process.env.PW_SUBDOMAIN || "vijayakrishnan12994";
+const SUB = process.env.PW_SUBDOMAIN || "fruitwork";
 const url = (app) => `https://fruit-core-${app}-${ENV}.${SUB}.workers.dev`;
 const API = url("api-edge");
 const CONSOLE = url("web-console-next");
-const EDITOR = url("editor-web");
+const EDITOR = `https://fruit-pdf-web-${ENV}.${SUB}.workers.dev`;
 const SITE = url("site");
 const BOGUS = "A".repeat(32);
 

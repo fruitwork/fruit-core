@@ -10,7 +10,7 @@ FC-1: this doc set and `MOVE-MAP.md` / `move-map.json` with `tools/move-map/gene
 - `task_get FC-1` and `FC-2` read `done`
 - `MOVE-MAP.md` lists 100% of Pagewell's 3,705 tracked files (0 unmatched)
 
-## FC1 — import
+## FC1 — import ✅
 
 FC-3…: on `orun/FC-3-import`, copy every `core` and `both-template` row of the move map, apply the rename rules, keep the bootstrap's own wiring (`intent.yaml` identity, CI lane pins, `.orun/`, `@@wiring(...)@@`) and port Pagewell's additions into it by hand, listing each in `import/RECONCILE.md`. PDF-specific code stays out; what core will later get from the registry is stubbed (the agent step catalog, job ops, envelope pages). Import commit names `vijayakrishnans/pagewell@d0dcc906…`. R2 buckets `fruit-core-files-{stage,prod}` added. The import may land as more than one PR only where a part must be live before the next (e.g. the R2 bucket component before the files-worker that binds it).
 
