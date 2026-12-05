@@ -5,6 +5,7 @@ import { handleLoginComplete } from "./handlers/login-complete.js";
 import { handleSession } from "./handlers/session.js";
 import { handleResolveBearer } from "./handlers/resolve-bearer.js";
 import { handleLogout } from "./handlers/logout.js";
+import { handleRenewEditorToken, handleEditorToken } from "./handlers/editor-token.js";
 import { handleSecurityEvents } from "./handlers/security-events.js";
 import { handleProfile } from "./handlers/profile.js";
 import { handleOAuthProviders } from "./handlers/oauth-providers.js";
@@ -18,6 +19,7 @@ const ORG_API_KEY_ID_RE = /^\/v1\/organizations\/[^/]+\/api-keys\/[^/]+$/;
 const OAUTH_START_RE = /^\/v1\/auth\/oauth\/[^/]+\/start$/;
 const OAUTH_CALLBACK_RE = /^\/v1\/auth\/oauth\/[^/]+\/callback$/;
 import { generateRequestId } from "./ids.js";
+import { handleUsersLookup } from "./handlers/users-lookup.js";
 
 const REQUEST_ID_RE = /^[\w-]{1,128}$/;
 
@@ -54,6 +56,19 @@ export async function route(request: Request, env: Env): Promise<Response> {
     if (url.pathname === "/v1/auth/resolve") {
       if (request.method !== "GET") return methodNotAllowed(requestId);
       return handleResolveBearer(request, env, requestId);
+    }
+
+    if (url.pathname === "/v1/auth/editor-tokens/renew") {
+      if (request.method !== "POST") return methodNotAllowed(requestId);
+      return handleRenewEditorToken(request, env, requestId);
+    }
+    // Internal (PW-89): names and emails for user ids, asked by api-edge for an authorized members list.
+    if (url.pathname === "/v1/internal/users/lookup") {
+      return handleUsersLookup(request, env, requestId);
+    }
+    if (url.pathname === "/v1/auth/editor-tokens") {
+      if (request.method !== "POST") return methodNotAllowed(requestId);
+      return handleEditorToken(request, env, requestId);
     }
 
     if (url.pathname === "/v1/auth/logout") {

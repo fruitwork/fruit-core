@@ -6,6 +6,13 @@ import { handlePreflight, applyCorsHeaders } from "./cors";
 import { isAuthRoute, handleAuthRoute } from "./auth-facade";
 import { isOrgRoute, handleOrgRoute } from "./org-facade";
 import { isProjectRoute, handleProjectRoute } from "./project-facade";
+import { isFilesRoute, handleFilesRoute, isShareLinkRoute, handleShareLinkRoute } from "./files-facade";
+import { isJobsRoute, handleJobsRoute } from "./jobs-facade";
+import { applySecurityHeaders } from "./security-headers";
+import { isReviewRoute, handleReviewRoute, isRoomRoute, handleRoomRoute } from "./review-facade";
+import { isMcpRoute, handleMcpRoute } from "./mcp-facade";
+import { isAiRoute, handleAiRoute } from "./ai-facade";
+import { isSpacesRoute, handleSpacesRoute } from "./spaces-facade";
 import { isAuditRoute, handleAuditRoute } from "./audit-facade";
 import { isConfigRoute, handleConfigRoute } from "./config-facade";
 import { isWebhooksRoute, handleWebhooksRoute } from "./webhooks-facade";
@@ -20,6 +27,9 @@ import {
   handleIntegrationsIngressRoute,
 } from "./integrations-facade";
 import { isSoloMode, isSoloSuppressed } from "./solo-mode";
+import { EDITOR_TOKEN_PREFIX, editorScopeAllows, editorScopeAllowsBody, editorScopeNeedsBody } from "./editor-scope";
+import { resolveActor } from "./resolve-actor";
+import { bearerToken } from "./actor-cache";
 
 // Durable Object class backing the PERF5 Stage B rate-limit counters. Must be
 // exported from the Worker entry so the runtime can instantiate it for the
@@ -27,16 +37,37 @@ import { isSoloMode, isSoloSuppressed } from "./solo-mode";
 export { RateLimiterDO } from "./rate-limit-do";
 
 export default {
-  async fetch(request: Request, env: Env): Promise<Response> {
+  async fetch(request: Request, env: Env, ctx?: ExecutionContext): Promise<Response> {
     const preflight = handlePreflight(request, env);
     if (preflight) return preflight;
 
     const url = new URL(request.url);
     const requestId = resolveRequestId(request);
 
+    // The DocRoom WebSocket (PW5): passed straight through. A 101 response must not be re-wrapped
+    // by the CORS or security-header steps, or the socket is lost.
+    if (isRoomRoute(url.pathname)) return handleRoomRoute(request, env, requestId, url.pathname);
+
     let response: Response;
 
-    if (url.pathname === "/health") {
+    // An editor token (PW11) reaches only the editor's routes for its one document; anything else
+    // reads as not found. Resolved once here (the facades' own resolution hits the edge cache).
+    const editorToken = bearerToken(request.headers.get("authorization"));
+    let editorDenied: Response | null = null;
+    if (editorToken?.startsWith(EDITOR_TOKEN_PREFIX)) {
+      const actor = await resolveActor(request, env, requestId);
+      if ("error" in actor) editorDenied = actor.error;
+      else if (!actor.scope || !editorScopeAllows(actor.scope, request.method, url.pathname)) editorDenied = notFound(requestId, url.pathname);
+      // Jobs, asks, agent steps and signature requests name their documents in the body: only
+      // this token's own. Read from a clone, so the facade still gets the body.
+      else if (editorScopeNeedsBody(actor.scope, request.method, url.pathname) && !editorScopeAllowsBody(actor.scope, await request.clone().text())) {
+        editorDenied = notFound(requestId, url.pathname);
+      }
+    }
+
+    if (editorDenied) {
+      response = editorDenied;
+    } else if (url.pathname === "/health") {
       response = await handleHealth(env);
     } else if (isSoloMode(env) && isSoloSuppressed(url.pathname, request.method)) {
       // M0 / Solo profile: org/team/project and platform-plumbing surfaces are
@@ -68,6 +99,26 @@ export default {
       response = await handleMeteringRoute(request, env, requestId, url.pathname);
     } else if (isBillingRoute(url.pathname)) {
       response = await handleBillingRoute(request, env, requestId, url.pathname);
+    } else if (isShareLinkRoute(url.pathname)) {
+      // Public share links (no session): the token is the key, checked in files-worker.
+      response = await handleShareLinkRoute(request, env, requestId, url.pathname);
+    } else if (isMcpRoute(url.pathname)) {
+      // Remote MCP (PW7): mcp-worker authenticates the bearer (an API key or its own OAuth token).
+      response = await handleMcpRoute(request, env, requestId, url.pathname);
+    } else if (isSpacesRoute(url.pathname)) {
+      // Spaces (PW10): owners signed in; visitors with a link and no account.
+      response = await handleSpacesRoute(request, env, requestId, url.pathname);
+    } else if (isAiRoute(url.pathname)) {
+      // Chat with documents (PW8).
+      response = await handleAiRoute(request, env, requestId, url.pathname);
+    // Envelope and signing routes are fruit-pdf's (FP4), reached through /v1/apps/pdf/* (FC3).
+    } else if (isReviewRoute(url.pathname)) {
+      // Before the files facade: review's document sub-routes share its /documents prefix.
+      response = await handleReviewRoute(request, env, requestId, url.pathname);
+    } else if (isJobsRoute(url.pathname)) {
+      response = await handleJobsRoute(request, env, requestId, url.pathname);
+    } else if (isFilesRoute(url.pathname)) {
+      response = await handleFilesRoute(request, env, requestId, url.pathname, ctx);
     } else if (isProjectRoute(url.pathname)) {
       response = await handleProjectRoute(request, env, requestId, url.pathname);
     } else if (isOrgRoute(url.pathname)) {
@@ -76,7 +127,7 @@ export default {
       response = notFound(requestId, url.pathname);
     }
 
-    return applyCorsHeaders(response, request, env);
+    return applySecurityHeaders(applyCorsHeaders(response, request, env));
   },
 } satisfies ExportedHandler<Env>;
 

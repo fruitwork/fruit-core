@@ -1,10 +1,10 @@
 # fruit-core ledger
 
-Read first on every resume, then `fruit-factory-notes.md` and `WAITING.md` (beside the checkouts, outside the repo), `orun task epic show fruit-core-suite-platform`, `specs/epics/fruit-core-suite-platform/IMPLEMENTATION-STATUS.md`, `MOVE-MAP.md`, and `gh pr list --state all`. The paired app's ledger is fruitwork/fruit-pdf `ai/context/fruit-pdf-ledger.md`.
+Read first on every resume, then `WAITING.md` (repo root; the owner's Mac also keeps notes outside the repo), `orun task epic show fruit-core-suite-platform`, `specs/epics/fruit-core-suite-platform/IMPLEMENTATION-STATUS.md`, `MOVE-MAP.md`, and `gh pr list --state all`. The paired app's ledger is fruitwork/fruit-pdf `ai/context/fruit-pdf-ledger.md`.
 
 ## Status (2026-12-04)
 
-Phase A done: workspace `fruit-core` = `ws_M2C17MFJ` under `openproduct-k3vfwcch` (`ws_K3VFWCCH`); cirrus-baseline v29 bootstrapped (PR #1, #2); stage and prod healthy. Epic EP-3 minted with FC0–FC10; FC-1 (this PR) and FC-2 open.
+FC0 done (FC-1 #3, FC-2 #4). FC1 in review: FC-3 imports Pagewell's platform (three-way merge onto v29; PDF parts out or stubbed; see `specs/epics/fruit-core-suite-platform/import/RECONCILE.md`). Stage for FC1 waits on W5 (brokered `CLOUDFLARE_R2_TOKEN`). Session 2026-12-04 (cloud): orun CLI not yet signed in; the Orunbase MCP connector in this session sees both workspaces as owner (read-only tools).
 
 ## Inputs actually used
 
@@ -33,7 +33,8 @@ FC0 `mls_15FQMHZF` · FC1 `mls_4H4KX8BP` · FC2 `mls_8N44PY8T` · FC3 `mls_BE45W
 | Key | Milestone | PR | Rung |
 |---|---|---|---|
 | FC-1 | FC0 | #3 (91f6f96) | done on merge |
-| FC-2 | FC0 | (this PR) | |
+| FC-2 | FC0 | #4 (c1473a7) | done on merge |
+| FC-3 | FC1 | (this PR) | in review |
 
 ## Skill revisions run under (orun skills list, 2026-12-04)
 
@@ -58,6 +59,10 @@ FC0 `mls_15FQMHZF` · FC1 `mls_4H4KX8BP` · FC2 `mls_8N44PY8T` · FC3 `mls_BE45W
 - 2026-12-04: Orunbase writes go through the orun CLI as `admin@fruit.work`; the session's remote MCP connector is another identity (FC-I).
 
 ## Build notes
+
+- FC1 import recipe (re-runnable): renames (`MOVE-MAP.md` header, plus `PagewellError`/`PagewellFactory` → `FruitWork…`, `PAGEWELL_` → `FRUIT_CORE_`) applied to Pagewell at `ef64264` (base) and at the ref (theirs), then `git merge-file <ours> <base> <theirs>` per FC1 row. 922 identical, 330 new, 57 bootstrap-kept, 96 merged, 6 hand-resolved.
+- Config tests in `tests/api-edge` read the rendered `apps/*/wrangler.jsonc`: run `pnpm wire:fixture` in each app first (CI does).
+- `tests/integrations-worker` inbound-pipeline: 5 failures pre-existing on `main` (baseline test fake), BACKLOG.
 
 - The bootstrap needs an orun newer than the latest release (v2.96.0): baseline v29's `orun.integrations/reconcile` hook passes a `secrets` list that exists only on sourceplane/orun `main`. Built from main (12d3a55) with `ORUN_BACKEND_URL=https://api.orunbase.com` (source builds default to the oruncloud workers.dev backend).
 - The GitHub org runs ~5 Actions jobs at once: the first convergence deadlocked (prod lanes polling for prod wiring held every slot while the prod D1 job waited). Fix: cancel, re-run the D1 job alone, then `gh run rerun --failed`.

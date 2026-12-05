@@ -20,3 +20,4 @@ Deferred work carried from Pagewell's GAPS/BACKLOG at `d0dcc906`, with Pagewell'
 
 | Fruit | Data migration | Move Pagewell orgs/members/documents/versions/threads/spaces to Fruit: needs an export from Pagewell's D1+R2 (org-scoped), an import into core's D1+R2 preserving ids, and a user re-invite flow; e-sign evidence stays in Pagewell. Deferred (FC-K). |
 | Fruit | Synced desktop connector | Local-copy help page documents `pdfcraft-cli mcp --root` instead (FC9). |
+| Fruit | integrations-worker inbox-drain tests | 5 tests in `tests/integrations-worker/src/inbound-pipeline.test.ts` fail on `main` as bootstrapped (cirrus v29): the test's fake SQL executor returns no rows for the batched event + audit insert, so `appendEventWithAudit` reports a conflict and the delivery is retried. Baseline test fixture, not product code; found in FC1. |

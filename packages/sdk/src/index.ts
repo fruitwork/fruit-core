@@ -18,10 +18,16 @@ import { ConfigClient } from "./config.js";
 import { EnvironmentsClient } from "./environments.js";
 import { EventsClient } from "./events.js";
 import { MembershipsClient } from "./memberships.js";
+import { JobsClient } from "./jobs.js";
+import { ReviewClient } from "./review.js";
+import { McpClient } from "./mcp.js";
+import { AiClient } from "./ai.js";
+import { SpacesClient } from "./spaces.js";
 import { MeteringClient } from "./metering.js";
 import { NotificationsClient } from "./notifications.js";
 import { OrganizationsClient } from "./organizations.js";
 import { ProjectsClient } from "./projects.js";
+import { FilesClient } from "./files.js";
 import { SecurityEventsClient } from "./securityEvents.js";
 import { WebhooksClient } from "./webhooks.js";
 import { Transport, type ClientOptions } from "./transport.js";
@@ -29,8 +35,20 @@ import { Transport, type ClientOptions } from "./transport.js";
 export class FruitWork {
   readonly organizations: OrganizationsClient;
   readonly projects: ProjectsClient;
+  /** Fruit.work's drive. */
+  readonly files: FilesClient;
   readonly environments: EnvironmentsClient;
   readonly memberships: MembershipsClient;
+  /** Fruit.work's heavy jobs (PW4). */
+  readonly jobs: JobsClient;
+  /** Fruit.work's review (PW5). */
+  readonly review: ReviewClient;
+  /** Fruit.work's remote MCP server (PW7): OAuth consent for MCP clients. */
+  readonly mcp: McpClient;
+  /** Fruit.work's chat with documents (PW8). */
+  readonly ai: AiClient;
+  /** Fruit.work's Spaces-lite (PW10). */
+  readonly spaces: SpacesClient;
   readonly apiKeys: ApiKeysClient;
   readonly webhooks: WebhooksClient;
   readonly metering: MeteringClient;
@@ -48,8 +66,14 @@ export class FruitWork {
     this.transport = new Transport(options);
     this.organizations = new OrganizationsClient(this.transport);
     this.projects = new ProjectsClient(this.transport);
+    this.files = new FilesClient(this.transport);
     this.environments = new EnvironmentsClient(this.transport);
     this.memberships = new MembershipsClient(this.transport);
+    this.jobs = new JobsClient(this.transport);
+    this.review = new ReviewClient(this.transport);
+    this.mcp = new McpClient(this.transport);
+    this.ai = new AiClient(this.transport);
+    this.spaces = new SpacesClient(this.transport);
     this.apiKeys = new ApiKeysClient(this.transport);
     this.webhooks = new WebhooksClient(this.transport);
     this.metering = new MeteringClient(this.transport);
@@ -66,6 +90,12 @@ export class FruitWork {
 // Resource clients (also reachable via `client.<resource>`).
 export { OrganizationsClient } from "./organizations.js";
 export { ProjectsClient } from "./projects.js";
+export { FilesClient } from "./files.js";
+export { JobsClient } from "./jobs.js";
+export { ReviewClient } from "./review.js";
+export { McpClient } from "./mcp.js";
+export { AiClient } from "./ai.js";
+export { SpacesClient } from "./spaces.js";
 export { EnvironmentsClient } from "./environments.js";
 export { MembershipsClient } from "./memberships.js";
 export {

@@ -20,6 +20,7 @@ import { SOLO_MODE } from "../../lib/solo-mode";
 const SOLO_SUPPRESSED_PATHS = [
   "/members",
   "/invitations",
+  "/guests",
   "/api-keys",
   "/webhooks",
   "/integrations",
@@ -79,6 +80,13 @@ export function buildSettingsNav(orgSlug: string, soloMode: boolean = SOLO_MODE)
           description: "Pending invites",
         },
         {
+          // Fruit.work (PW3): people outside the org that something was shared with.
+          href: `${base}/guests`,
+          label: "Guests",
+          icon: "UserRoundPlus",
+          description: "People you shared files with",
+        },
+        {
           href: `${base}/notifications`,
           label: "Notifications",
           icon: "Bell",
@@ -107,6 +115,20 @@ export function buildSettingsNav(orgSlug: string, soloMode: boolean = SOLO_MODE)
           label: "API keys",
           icon: "KeyRound",
           description: "Programmatic access tokens",
+        },
+        {
+          // Fruit.work (PW7): connect Claude, Cursor and other agents over MCP.
+          href: `${base}/mcp`,
+          label: "MCP",
+          icon: "Bot",
+          description: "Connect AI agents",
+        },
+        {
+          // Fruit.work (PW-93): AI on or off for the organization.
+          href: `${base}/ai`,
+          label: "AI",
+          icon: "Sparkles",
+          description: "Ask and the assistant",
         },
         {
           href: `${base}/webhooks`,

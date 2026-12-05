@@ -1,11 +1,16 @@
 import path from "node:path";
 import { fileURLToPath } from "node:url";
+import { SECURITY_HEADERS } from "./security-headers.mjs";
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 
 /** @type {import('next').NextConfig} */
 const nextConfig = {
   reactStrictMode: true,
+  // Security headers on every route (OWASP A05, PW-26): ./security-headers.mjs.
+  async headers() {
+    return [{ source: "/:path*", headers: SECURITY_HEADERS }];
+  },
   // `@saas/sdk` is a workspace-source package: its `package.json` exports
   // point at `./src/index.ts` and the file uses TS NodeNext-style `./*.js`
   // import specifiers that resolve to the sibling `.ts` source. Next's
@@ -38,10 +43,10 @@ const nextConfig = {
   },
   env: {
     NEXT_PUBLIC_DEPLOY_ENV: process.env.NEXT_PUBLIC_DEPLOY_ENV ?? "",
-    // M0 / Solo profile (FruitWork ships single-user). Build with
-    // NEXT_PUBLIC_SOLO_MODE=false to restore the full multi-tenant baseline.
-    // See specs/profiles/solo-m0.md.
-    NEXT_PUBLIC_SOLO_MODE: process.env.NEXT_PUBLIC_SOLO_MODE ?? "true",
+    // Fruit.work runs the team profile (PW-18): orgs with members, roles and
+    // invitations. NEXT_PUBLIC_SOLO_MODE=true builds the M0/Solo profile instead,
+    // and must match api-edge, identity-worker and membership-worker.
+    NEXT_PUBLIC_SOLO_MODE: process.env.NEXT_PUBLIC_SOLO_MODE ?? "false",
   },
 };
 

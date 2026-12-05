@@ -10,6 +10,16 @@ export interface Env {
   BILLING_WORKER?: Fetcher;
   NOTIFICATIONS_WORKER?: Fetcher;
   INTEGRATIONS_WORKER?: Fetcher;
+  /** Fruit.work's drive (PW2). */
+  FILES_WORKER?: Fetcher;
+  /** Fruit.work's heavy jobs (PW4). */
+  JOBS_WORKER?: Fetcher;
+  /** Fruit.work's review and DocRoom (PW5). */
+  REVIEW_WORKER?: Fetcher;
+  /** Fruit.work's remote MCP server (PW7): POST /mcp. */
+  MCP_WORKER?: Fetcher;
+  /** Fruit.work's chat with documents (PW8): POST /v1/organizations/{org}/ask. */
+  AI_WORKER?: Fetcher;
   // Optional KV binding backing the Stripe-style idempotency replay store
   // (Task 0095). Absent on `dev` (no live worker) and absent on the older
   // verify-only stages. When unbound, `replayOrExecute` degrades to a

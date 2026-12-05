@@ -38,7 +38,10 @@ apps/notifications-worker/wrangler.jsonc
 apps/admin-worker/wrangler.jsonc
 apps/integrations-worker/wrangler.jsonc
 apps/webhooks-worker/wrangler.jsonc
+
+# Fruit.work (from Pagewell PW-2): never commit secrets, local env, build output or documents
 .env*
+!.env.example
 .dev.vars*
 *values*.yaml
 target/
@@ -46,5 +49,9 @@ target/
 *.wasm.br
 *.pem
 *.p12
+*.pfx
 *.key
 containers/**/out/
+# PDFs only from the generator; real documents never enter the repo
+*.pdf
+!**/fixtures/generated/**/*.pdf

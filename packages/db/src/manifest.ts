@@ -183,5 +183,162 @@ export const manifest: MigrationManifest = {
       description:
         "Connection pointer on the inbound-delivery inbox (nullable connection_id + partial index) — lets the per-connection delivery log scope precisely; attributed by the IG2 cron drain",
     },
+    {
+      id: "200_files_core",
+      context: "files",
+      path: "200_files_core/up.sql",
+      checksum:
+        "1fffe73d722cd5b468335937f09c1ebf5486f8fa25a5d126fe6344a675bee423",
+      description:
+        "Fruit.work drive foundation (PW2) — org-scoped folders, documents, versions (numbers from the primary key) and in-flight multipart uploads, with a 30-day soft-delete trash",
+    },
+    {
+      id: "210_files_sharing",
+      context: "files",
+      path: "210_files_sharing/up.sql",
+      checksum:
+        "ea772f506d347e8ec9108dd1662011cfb67a37dd0396b253943f817b08bdc429",
+      description:
+        "Fruit.work drive sharing (PW3) — member and guest grants on folders and documents (inherited down the folder tree at read time), share links stored as token hashes with optional PBKDF2 passwords and expiry, link opens (hashed), and guests matched by verified email",
+    },
+    {
+      id: "220_jobs_core",
+      context: "jobs",
+      path: "220_jobs_core/up.sql",
+      checksum:
+        "f20ec174c9b18623711143ee0bcaf830fc3daf295c894416a34e74623c072dc4",
+      description:
+        "Fruit.work heavy jobs (PW4) — one org-scoped row per operation an app's runner performs: inputs (documents at fixed versions), options, status, the versions, documents or day-long result files it made, bounded errors",
+    },
+    {
+      id: "230_files_link_lockout",
+      context: "files",
+      path: "230_files_link_lockout/up.sql",
+      checksum:
+        "9078902fc3fe0dddc56ef3cd3d81ae58c93bb6d580a337520b693f3d9c7141ad",
+      description:
+        "Share-link password lockout (PW-26) — wrong-password count and a lock time on files_links: 10 wrong passwords in a row lock a link for 15 minutes",
+    },
+    {
+      id: "240_review_core",
+      context: "review",
+      path: "240_review_core/up.sql",
+      checksum:
+        "b3821671f3d7997ccb411ad6baa4dd93946089f9c6e4fc87469c5fc162eebe50",
+      description:
+        "Fruit.work review (PW5) — comment threads anchored on a page of a version (carried forward or marked outdated), their comments with mentions, review requests and their reviewers",
+    },
+    // 250_sign_core and 251_sign_sender (Pagewell's e-sign tables) are not core's: they moved to
+    // fruit-pdf's own D1 (packages/pdf-db). Their numbers stay reserved so the order of the rest
+    // matches Pagewell's. Do not reuse 250, 251 or 301.
+    {
+      id: "260_mcp_core",
+      context: "mcp",
+      path: "260_mcp_core/up.sql",
+      checksum:
+        "f86dd25707dafea145368e7bb33242bd76db53145791f56424b646cac814f85e",
+      description:
+        "Fruit.work remote MCP (PW7) — single-use confirmations (hashed) for destructive tools, bound to one principal, tool and arguments",
+    },
+    {
+      id: "261_mcp_oauth",
+      context: "mcp",
+      path: "261_mcp_oauth/up.sql",
+      checksum:
+        "ccda7a95b75ac7c53772062bb1cde51b09ed0b195c419df059b641baf1401464",
+      description:
+        "Fruit.work remote MCP (PW7) — OAuth 2.1 for MCP clients: registered public clients, single-use PKCE codes, access and rotating refresh tokens by family (all hashed)",
+    },
+    {
+      id: "262_mcp_key_settings",
+      context: "mcp",
+      path: "262_mcp_key_settings/up.sql",
+      checksum:
+        "66362be97120024529ce4bfe19583234efff7baf856b52ec7afa3e5da0bb4dbe",
+      description:
+        "Fruit.work remote MCP (PW7) — per-API-key settings: whether a key's destructive tools ask for a confirmation (on by default)",
+    },
+    {
+      id: "270_ai_core",
+      context: "ai",
+      path: "270_ai_core/up.sql",
+      checksum:
+        "bd7c156cb8684f2f22fc25a4d3d463282bc0797b6b66030ea4284a2209d334d4",
+      description:
+        "Fruit.work chat with documents (PW8) — the search index: per document version and model, page chunks with 8-bit quantized embeddings, and each version's index state",
+    },
+    {
+      id: "280_jobs_edit_ops",
+      context: "jobs",
+      path: "280_jobs_edit_ops/up.sql",
+      checksum:
+        "97601b7eb5642826b491409868622415120fbb74a3f44c053e81dbc7b48ccfdc",
+      description:
+        "Fruit.work edit by chat (PW9) — job operations move and fill: the jobs table rebuilt with the wider operation check, rows copied",
+    },
+    {
+      id: "290_spaces_core",
+      context: "spaces",
+      path: "290_spaces_core/up.sql",
+      checksum:
+        "cb934e9be7af87705f5afe4d6a4705f51d47cf4d79d51e14aef36422d7c95346",
+      description:
+        "Fruit.work Spaces-lite (PW10) — spaces with an assistant prompt and summary, their documents, share links (hashed tokens), and what visitors opened and asked about",
+    },
+    {
+      id: "300_identity_editor_tokens",
+      context: "identity",
+      path: "300_identity_editor_tokens/up.sql",
+      checksum:
+        "b796f8a52c7a75cce7cf69632a50efea6502f0b5b5158b58507508d5c4384aa6",
+      description:
+        "Fruit.work editor tokens (PW11, risk PW-N) — short-lived tokens scoped to one org and one document, minted from a session, hashed",
+    },
+    // 301_sign_otp_limits moved to fruit-pdf with 250/251 (see above); 301 stays reserved.
+    {
+      id: "302_mcp_confirmation_approval",
+      context: "mcp",
+      path: "302_mcp_confirmation_approval/up.sql",
+      checksum:
+        "46cf84d96b64d70fb0e3f1f14e6cc77c2c17a64cefbe5bba740bb75ff5938d83",
+      description:
+        "Fruit.work MCP (PW11, PW-58) — confirmations approved by a person in the console: approval id, the call's arguments, the decision",
+    },
+    {
+      id: "303_mcp_oauth_code_family",
+      context: "mcp",
+      path: "303_mcp_oauth_code_family/up.sql",
+      checksum:
+        "ca4a4bcc33d8060eef4c9d6d8a963cc0416cefb8ea6b95b2e70da7fb81f8d48b",
+      description:
+        "Fruit.work MCP OAuth (PW11, PW-60) — a code remembers its grant, so reusing it ends the grant",
+    },
+    {
+      id: "304_spaces_view_time",
+      context: "spaces",
+      path: "304_spaces_view_time/up.sql",
+      checksum:
+        "6cb3b83dfdfd6e491d25a6aab6ea23ccd84625645f77d82e618c439fe85d37cf",
+      description:
+        "Fruit.work spaces (PW-97) — seconds each visitor spent on each page of each document",
+    },
+    {
+      id: "305_files_upload_keys",
+      context: "files",
+      path: "305_files_upload_keys/up.sql",
+      checksum:
+        "85bcebdf286b2328d9f5064cb8e35e6d41f6c8a8047b75e60ec1c103d91d1be1",
+      description:
+        "Fruit.work drive (PW-104) — an upload key makes its document once; a retry returns it",
+    },
+    {
+      id: "306_jobs_tool_op",
+      context: "jobs",
+      path: "306_jobs_tool_op/up.sql",
+      checksum:
+        "e6c57a4fd252bd37bef624b0520b72674f5faa0628e45f07ef97420ac52db9b0",
+      description:
+        "Fruit.work jobs (PW-108) — the tool operation: one allowed engine tool by name, for MCP's tool_call",
+    },
   ],
 };

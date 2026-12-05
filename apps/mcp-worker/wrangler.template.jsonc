@@ -1,0 +1,82 @@
+// Rendered to wrangler.jsonc by tooling/wire/render.mjs (BF6 deploy-time wiring).
+// Resource IDs are NEVER committed: @@wiring(<component>/<env>:<key>)@@ tokens are
+// resolved from the workspace's orun secrets at deploy time (wire-live) or from the
+// committed wiring.fixture.json for offline dry-runs (wire-fixture).
+//
+// mcp-worker: Fruit.work's remote MCP server (PW7), MCP over Streamable HTTP at /mcp. No public
+// route: api-edge fronts it. D1 for confirmations, the audit log and metering; the tools reach
+// files- and review-worker as the session's principal (jobs-worker joins in FC4).
+{
+  "name": "fruit-core-mcp-worker",
+  // Workers Logs (review #10): our own structured logs are kept, but not the per-request
+  // invocation log, which records the full request URL, and with it any link, space, signing
+  // or room token in a path or query. Our logs name route families, never paths.
+  "observability": {
+    "enabled": true,
+    "logs": { "enabled": true, "invocation_logs": false }
+  },
+  "compatibility_date": "2025-05-01",
+  "compatibility_flags": ["nodejs_compat"],
+  "main": "src/index.ts",
+  "minify": false,
+  "vars": {
+    "ENVIRONMENT": "local"
+  },
+  "env": {
+    "dev": {
+      "vars": {
+        "ENVIRONMENT": "dev"
+      }
+    },
+    "stage": {
+      "workers_dev": false,
+      "vars": {
+        "ENVIRONMENT": "stage",
+        // The origin MCP is served on (api-edge's), for the OAuth resource metadata URL.
+        "PUBLIC_URL": "https://fruit-core-api-edge-stage.fruitwork.workers.dev",
+        // OAuth's consent page lives in the console: <CONSOLE_URL>/mcp/authorize.
+        "CONSOLE_URL": "https://fruit-core-web-console-next-stage.fruitwork.workers.dev"
+      },
+      "d1_databases": [
+        {
+          "binding": "PLATFORM_DB",
+          "database_name": "fruit-core-stage",
+          "database_id": "@@wiring(cloudflare-d1/stage:d1_database_id)@@"
+        }
+      ],
+      "services": [
+        { "binding": "IDENTITY_WORKER", "service": "fruit-core-identity-worker-stage" },
+        { "binding": "FILES_WORKER", "service": "fruit-core-files-worker-stage" },
+        { "binding": "REVIEW_WORKER", "service": "fruit-core-review-worker-stage" },
+        { "binding": "MEMBERSHIP_WORKER", "service": "fruit-core-membership-worker-stage" },
+        { "binding": "POLICY_WORKER", "service": "fruit-core-policy-worker-stage" },
+        { "binding": "AI_WORKER", "service": "fruit-core-ai-worker-stage" }
+      ]
+    },
+    "prod": {
+      "workers_dev": false,
+      "vars": {
+        "ENVIRONMENT": "prod",
+        // The origin MCP is served on (api-edge's), for the OAuth resource metadata URL.
+        "PUBLIC_URL": "https://fruit-core-api-edge-prod.fruitwork.workers.dev",
+        // OAuth's consent page lives in the console: <CONSOLE_URL>/mcp/authorize.
+        "CONSOLE_URL": "https://fruit-core-web-console-next-prod.fruitwork.workers.dev"
+      },
+      "d1_databases": [
+        {
+          "binding": "PLATFORM_DB",
+          "database_name": "fruit-core-prod",
+          "database_id": "@@wiring(cloudflare-d1/prod:d1_database_id)@@"
+        }
+      ],
+      "services": [
+        { "binding": "IDENTITY_WORKER", "service": "fruit-core-identity-worker-prod" },
+        { "binding": "FILES_WORKER", "service": "fruit-core-files-worker-prod" },
+        { "binding": "REVIEW_WORKER", "service": "fruit-core-review-worker-prod" },
+        { "binding": "MEMBERSHIP_WORKER", "service": "fruit-core-membership-worker-prod" },
+        { "binding": "POLICY_WORKER", "service": "fruit-core-policy-worker-prod" },
+        { "binding": "AI_WORKER", "service": "fruit-core-ai-worker-prod" }
+      ]
+    }
+  }
+}

@@ -1,0 +1,68 @@
+apiVersion: sourceplane.io/v1
+kind: Component
+metadata:
+  name: site
+  description: Fruit.work's public site (Workers + Static Assets) — landing, pricing, help docs, the MCP page and a comparison
+spec:
+  type: cloudflare-workers-assets-turbo
+  lifecycle: experimental
+  owner: platform
+  docs:
+    overview: docs/overview.md
+  domain: fruit-core-site
+  path: apps/site
+  # PRs verify; merges to main deploy stage, then prod (intent.yaml promotion).
+  subscribe:
+    environments:
+      - name: dev
+        profile: verify
+      - name: stage
+        profile: verify
+        profileRules:
+          - profile: deploy
+            when:
+              triggerRef: github-push-main
+      - name: prod
+        profile: verify
+        profileRules:
+          - profile: deploy
+            when:
+              triggerRef: github-push-main
+  # The pricing page reads the free-tier quotas from the contracts at build time.
+  change:
+    inputs:
+      - apps/site/**
+      - packages/contracts/src/files.ts
+      - packages/contracts/src/ai.ts
+      - packages/contracts/src/agent.ts
+      - packages/contracts/src/jobs.ts
+      - packages/contracts/src/sign.ts
+      - packages/contracts/src/spaces.ts
+  parameters:
+    nodeVersion: "22"
+    pnpmVersion: "10.12.1"
+
+    workspaceDir: ../..
+    appDir: .
+
+    turboFilter: "@fruit-core/site"
+    wranglerConfig: wrangler.jsonc
+
+    workerEntrypoint: src/worker.ts
+    assetsDir: dist
+
+    workerName: fruit-core-site
+    environmentAwareWorkerName: true
+    workersDevSubdomain: vijayakrishnan12994
+
+    installCommand: pnpm install --frozen-lockfile
+    buildCommand: node scripts/build.mjs
+
+    # The landing page names this environment's editor, and the health route answers. Bodies are
+    # buffered and matched with here-strings; the first fetch retries a fresh workers.dev 404.
+    smokeCommand: "page=$(curl -sfL --retry 6 --retry-all-errors --retry-delay 5 \"${DEPLOYED_URL}/\") && grep -q '<title>Fruit.work' <<< \"${page}\" && grep -q 'fruit-core-editor-web-' <<< \"${page}\" && health=$(curl -sf \"${DEPLOYED_URL}/health\") && grep -q '\"ok\":true' <<< \"${health}\" && pricing=$(curl -sfL \"${DEPLOYED_URL}/pricing/\") && grep -q 'questions a day' <<< \"${pricing}\""
+  labels:
+    team: platform
+    layer: delivery
+    surface: site
+    runtime: cloudflare

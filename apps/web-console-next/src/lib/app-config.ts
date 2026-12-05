@@ -21,6 +21,10 @@ export interface AppConfig {
   workersDevSubdomain: string;
   /** api-edge worker name without its `-<env>` suffix. */
   apiWorkerPrefix: string;
+  /** The PDF editor's worker name (fruit-pdf apps/pdf-web) without its `-<env>` suffix. */
+  editorWorkerPrefix: string;
+  /** Fruit.work's public site and help pages (apps/site) worker name without its `-<env>` suffix. */
+  siteWorkerPrefix: string;
   /** Namespace prefix for console localStorage keys. */
   storagePrefix: string;
   /** Sales contact surfaced by the billing upgrade UX. */
@@ -39,10 +43,12 @@ const BUILD_DEPLOY_ENV: string | undefined =
 
 /** This tree's own identity: what a deploy with no runtime `vars` serves. */
 export const DEFAULT_APP_CONFIG: AppConfig = {
-  productName: "fruit-core",
+  productName: "Fruit.work",
   productDescription: "Next-gen control plane for your projects, environments, and entitlements.",
   workersDevSubdomain: "fruitwork",
   apiWorkerPrefix: "fruit-core-api-edge",
+  editorWorkerPrefix: "fruit-pdf-web",
+  siteWorkerPrefix: "fruit-core-site",
   storagePrefix: "fruit-core.next",
   salesEmail: "sales@sourceplane.ai",
   deployEnv: BUILD_DEPLOY_ENV,
@@ -54,6 +60,8 @@ export const RUNTIME_KEYS: Record<keyof AppConfig, string> = {
   productDescription: "CONSOLE_PRODUCT_DESCRIPTION",
   workersDevSubdomain: "CONSOLE_WORKERS_DEV_SUBDOMAIN",
   apiWorkerPrefix: "CONSOLE_API_WORKER_PREFIX",
+  editorWorkerPrefix: "CONSOLE_EDITOR_WORKER_PREFIX",
+  siteWorkerPrefix: "CONSOLE_SITE_WORKER_PREFIX",
   storagePrefix: "CONSOLE_STORAGE_PREFIX",
   salesEmail: "CONSOLE_SALES_EMAIL",
   deployEnv: "CONSOLE_DEPLOY_ENV",
@@ -95,6 +103,8 @@ export function resolveAppConfig(
     productDescription: pick("productDescription") ?? defaults.productDescription,
     workersDevSubdomain: pick("workersDevSubdomain") ?? defaults.workersDevSubdomain,
     apiWorkerPrefix: pick("apiWorkerPrefix") ?? defaults.apiWorkerPrefix,
+    editorWorkerPrefix: pick("editorWorkerPrefix") ?? defaults.editorWorkerPrefix,
+    siteWorkerPrefix: pick("siteWorkerPrefix") ?? defaults.siteWorkerPrefix,
     storagePrefix: pick("storagePrefix") ?? defaults.storagePrefix,
     salesEmail: pick("salesEmail") ?? defaults.salesEmail,
     deployEnv: pick("deployEnv") ?? defaults.deployEnv ?? environmentFromHost(host),
@@ -139,4 +149,11 @@ export function consoleTitle(config: AppConfig = appConfig()): string {
 /** api-edge workers.dev URL for a given environment name. */
 export function apiEdgeWorkersDevUrl(environment: string, config: AppConfig = appConfig()): string {
   return `https://${config.apiWorkerPrefix}-${environment}.${config.workersDevSubdomain}.workers.dev`;
+}
+
+/** The help pages on Fruit.work's site (apps/site), for this deploy's environment (prod when unknown). */
+export function helpUrl(page: "" | "editor" | "drive-and-sharing" | "comments" | "e-signatures" | "ask-and-assistant" | "spaces" | "security" | "mcp" = "", config: AppConfig = appConfig()): string {
+  const environment = config.deployEnv ?? "prod";
+  const base = `https://${config.siteWorkerPrefix}-${environment}.${config.workersDevSubdomain}.workers.dev`;
+  return page === "mcp" ? `${base}/mcp/` : `${base}/docs/${page ? `${page}.html` : ""}`;
 }
