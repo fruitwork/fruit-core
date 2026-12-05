@@ -37,6 +37,16 @@ export interface RegisterAppInput {
   now: Date;
 }
 
+export interface StoredToolCatalog {
+  appId: string;
+  /** The validated catalog ({catalogVersion, app, tools}); the worker types it with @fruit/contracts/tools. */
+  catalog: unknown;
+  catalogHash: string;
+  toolCount: number;
+  registeredBy: string;
+  updatedAt: string;
+}
+
 export interface AppsRepository {
   listApps(): Promise<StoredApp[]>;
   getApp(id: string): Promise<StoredApp | null>;
@@ -44,7 +54,24 @@ export interface AppsRepository {
   registerApp(input: RegisterAppInput): Promise<StoredApp>;
   listOrgApps(orgId: string): Promise<StoredOrgApp[]>;
   setOrgApp(input: { orgId: string; appId: string; enabled: boolean; updatedBy: string; now: Date }): Promise<StoredOrgApp>;
+  /** FC5 (migration 309): the app's tool catalog, or null before one is uploaded. */
+  getToolCatalog(appId: string): Promise<StoredToolCatalog | null>;
+  listToolCatalogs(): Promise<StoredToolCatalog[]>;
+  putToolCatalog(input: { appId: string; catalog: unknown; catalogHash: string; toolCount: number; registeredBy: string; now: Date }): Promise<StoredToolCatalog>;
 }
+
+function mapCatalog(row: Record<string, unknown>): StoredToolCatalog {
+  return {
+    appId: row.app_id as string,
+    catalog: parseJsonColumn<unknown>(row.catalog_json, null),
+    catalogHash: row.catalog_hash as string,
+    toolCount: Number(row.tool_count),
+    registeredBy: row.registered_by as string,
+    updatedAt: row.updated_at as string,
+  };
+}
+
+const CATALOG_COLUMNS = "app_id, catalog_json, catalog_hash, tool_count, registered_by, updated_at";
 
 function mapApp(row: Record<string, unknown>): StoredApp {
   return {
@@ -119,6 +146,27 @@ export function createAppsRepository(db: SqlExecutor): AppsRepository {
         [orgId, appId, enabled ? 1 : 0, updatedBy, at],
       );
       return { orgId, appId, enabled, updatedBy, updatedAt: at };
+    },
+
+    async getToolCatalog(appId) {
+      const r = await db.execute(`SELECT ${CATALOG_COLUMNS} FROM apps_tool_catalogs WHERE app_id = $1`, [appId]);
+      return r.rows[0] ? mapCatalog(r.rows[0]) : null;
+    },
+
+    async listToolCatalogs() {
+      const r = await db.execute(`SELECT ${CATALOG_COLUMNS} FROM apps_tool_catalogs ORDER BY app_id`);
+      return r.rows.map(mapCatalog);
+    },
+
+    async putToolCatalog({ appId, catalog, catalogHash, toolCount, registeredBy, now }) {
+      const at = now.toISOString();
+      await db.execute(
+        `INSERT INTO apps_tool_catalogs (app_id, catalog_json, catalog_hash, tool_count, registered_by, updated_at) VALUES ($1, $2, $3, $4, $5, $6)
+         ON CONFLICT (app_id) DO UPDATE SET catalog_json = excluded.catalog_json, catalog_hash = excluded.catalog_hash,
+           tool_count = excluded.tool_count, registered_by = excluded.registered_by, updated_at = excluded.updated_at`,
+        [appId, JSON.stringify(catalog), catalogHash, toolCount, registeredBy, at],
+      );
+      return { appId, catalog, catalogHash, toolCount, registeredBy, updatedAt: at };
     },
   };
 }

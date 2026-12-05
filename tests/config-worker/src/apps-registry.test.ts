@@ -2,7 +2,7 @@
 // refused manifests never stored, per-org enablement for org admins.
 import { handleAppsRoute, type AppsDeps } from "@config-worker/apps";
 import type { Env } from "@config-worker/env";
-import type { AppsRepository, StoredApp, StoredOrgApp, RegisterAppInput } from "@saas/db/apps";
+import type { AppsRepository, StoredApp, StoredOrgApp, StoredToolCatalog, RegisterAppInput } from "@saas/db/apps";
 import { CONTRACTS_VERSION, type AppManifest } from "@fruit/contracts/apps";
 
 const ORG = "org_11111111111111111111111111111111";
@@ -25,14 +25,27 @@ const manifest = (over: Partial<AppManifest> = {}): AppManifest => ({
   ...over,
 });
 
-function memoryRepo(): AppsRepository & { apps: Map<string, StoredApp>; fileTypes: Map<string, RegisterAppInput["fileTypes"]>; org: StoredOrgApp[] } {
+function memoryRepo(): AppsRepository & { apps: Map<string, StoredApp>; fileTypes: Map<string, RegisterAppInput["fileTypes"]>; org: StoredOrgApp[]; catalogs: Map<string, StoredToolCatalog> } {
   const apps = new Map<string, StoredApp>();
+  const catalogs = new Map<string, StoredToolCatalog>();
   const fileTypes = new Map<string, RegisterAppInput["fileTypes"]>();
   const org: StoredOrgApp[] = [];
   return {
     apps,
     fileTypes,
     org,
+    catalogs,
+    async getToolCatalog(appId) {
+      return catalogs.get(appId) ?? null;
+    },
+    async listToolCatalogs() {
+      return [...catalogs.values()];
+    },
+    async putToolCatalog(i) {
+      const row = { appId: i.appId, catalog: i.catalog, catalogHash: i.catalogHash, toolCount: i.toolCount, registeredBy: i.registeredBy, updatedAt: i.now.toISOString() };
+      catalogs.set(i.appId, row);
+      return row;
+    },
     async listApps() {
       return [...apps.values()];
     },
@@ -153,5 +166,40 @@ describe("app registry (FC3)", () => {
     expect(after.body.data.apps[0].enabled).toBe(false);
     expect((await call("PATCH", `/v1/organizations/${ORG}/apps/nope`, { actor: admin, body: { enabled: true } })).status).toBe(404);
     expect((await call("GET", `/v1/organizations/org_22222222222222222222222222222222/apps`, { actor: member })).status).toBe(404);
+  });
+
+  it("stores an app's tool catalog (FC5): deploy identity, manifest first, tools declared, every error, idempotent", async () => {
+    const { repo, call } = setup();
+    const tool = { name: "page_rotate", readOnly: false, description: "Rotate pages.", inputSchema: { type: "object", properties: { degrees: { type: "integer" } } } };
+    const catalog = { catalogVersion: 1, app: "pdf", tools: [tool] };
+    expect((await call("PUT", "/v1/admin/apps/pdf/catalog", { body: catalog })).status).toBe(401);
+    expect((await call("PUT", "/v1/admin/apps/pdf/catalog", { body: catalog, headers: deployer })).status).toBe(404);
+    await call("PUT", "/v1/admin/apps/pdf/manifest", { body: manifest(), headers: deployer });
+    const noTools = await call("PUT", "/v1/admin/apps/pdf/catalog", { body: catalog, headers: deployer });
+    expect(noTools.status).toBe(409);
+    expect(noTools.body.error.code).toBe("conflict");
+
+    const withTools = manifest({
+      tools: { catalog: "https://fruit-pdf-web-{env}.fruitwork.workers.dev/tools.json", executors: ["cloud"] },
+      jobs: { operations: [{ name: "tool", inputs: { min: 1, max: 1 }, outputs: ["files", "version", "document"] }] },
+    });
+    expect((await call("PUT", "/v1/admin/apps/pdf/manifest", { body: withTools, headers: deployer })).status).toBe(200);
+    const bad = await call("PUT", "/v1/admin/apps/pdf/catalog", { body: { ...catalog, app: "sample", tools: [{ ...tool, name: "Rotate" }] }, headers: deployer });
+    expect(bad.status).toBe(422);
+    expect(bad.body.error.details.catalog.map((e: { path: string }) => e.path).sort()).toEqual(["app", "tools[0].name"]);
+    expect((await call("PUT", "/v1/admin/apps/pdf/catalog", { body: "{", headers: deployer })).status).toBe(400);
+    expect(repo.catalogs.size).toBe(0);
+
+    const first = await call("PUT", "/v1/admin/apps/pdf/catalog", { body: catalog, headers: deployer });
+    expect(first.status).toBe(201);
+    expect(first.body.data).toMatchObject({ changed: true, catalog: { appId: "pdf", tools: 1 } });
+    expect(repo.catalogs.get("pdf")!.registeredBy).toBe(deployer["x-deploy-identity"]);
+    const again = await call("PUT", "/v1/admin/apps/pdf/catalog", { body: { tools: [tool], app: "pdf", catalogVersion: 1 }, headers: deployer });
+    expect(again.status).toBe(200);
+    expect(again.body.data.changed).toBe(false);
+    const changed = await call("PUT", "/v1/admin/apps/pdf/catalog", { body: { ...catalog, tools: [tool, { ...tool, name: "page_delete" }] }, headers: deployer });
+    expect(changed.status).toBe(200);
+    expect(changed.body.data).toMatchObject({ changed: true, catalog: { tools: 2 } });
+    expect((await call("GET", "/v1/admin/apps/pdf/catalog", { headers: deployer })).status).toBe(405);
   });
 });

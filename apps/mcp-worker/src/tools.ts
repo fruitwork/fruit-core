@@ -1,4 +1,4 @@
-import { ENGINE_TOOLS, type EngineTool } from "@fruit/contracts/engine-tools";
+import { APP_TOOL_OPERATION, searchToolEntries, type ToolEntry } from "@fruit/contracts/tools";
 import type { Principal } from "./auth.js";
 import { PlatformError, type Platform } from "./platform.js";
 
@@ -14,6 +14,8 @@ import { PlatformError, type Platform } from "./platform.js";
 export interface ToolContext {
   principal: Principal;
   platform: Platform;
+  /** The apps' tools this principal's org can use (catalogs.ts, FC5). */
+  appTools(): Promise<ToolEntry[]>;
 }
 
 export class ToolInputError extends Error {}
@@ -261,51 +263,73 @@ export const TOOLS: Tool[] = [
   },
   {
     name: "tool_search",
-    title: "Find an app tool",
+    title: "Find a tool",
     description:
-      "Search the tools that Fruit.work's apps can run on a stored document. With a query, the best matches with their full input schema; without one, every tool's name. Run one with tool_call.",
-    inputSchema: object({ query: { type: "string", maxLength: 200 }, limit: { type: "integer", minimum: 1, maximum: 20 } }, []),
+      "Search every tool you can use here: the drive's (call those directly) and the tools Fruit.work's apps can run on a stored document (run those with tool_call). Each result names its app and where it runs (core, cloud, or session: the person's open editor). With a query, the best matches with their full input schema; without one, every tool's name.",
+    inputSchema: object({ query: { type: "string", maxLength: 200 }, app: { type: "string", maxLength: 31 }, limit: { type: "integer", minimum: 1, maximum: 20 } }, []),
     annotations: RO,
-    async run(_ctx, args) {
+    async run(ctx, args) {
       const query = str(args, "query", 200, { optional: true });
-      if (!query) return { count: ENGINE_TOOLS.length, tools: ENGINE_TOOLS.map((t) => ({ name: t.name, readOnly: t.readOnly })) };
+      const app = str(args, "app", 31, { optional: true });
+      const all = [...coreToolEntries(), ...(await ctx.appTools())].filter((t) => !app || t.app === app);
+      if (!query) return { count: all.length, tools: all.map((t) => ({ app: t.app, name: t.name, readOnly: t.readOnly, executors: t.executors })) };
       const limit = int(args, "limit", 1, 20, 8);
-      return { tools: searchTools(query, limit).map((t) => ({ name: t.name, readOnly: t.readOnly, description: t.description, inputSchema: t.inputSchema })) };
+      return { tools: searchToolEntries(all, query, limit).map((t) => ({ app: t.app, name: t.name, readOnly: t.readOnly, executors: t.executors, description: t.description, inputSchema: t.inputSchema })) };
     },
   },
   {
     name: "tool_call",
     title: "Run an app tool",
     description:
-      "Run one tool from tool_search on a stored document, with args matching its inputSchema (the document is set for you). A tool that changes the document saves a new version (the old one is kept), or a new document with output \"document\"; a read-only tool returns its result. Waits up to 20 seconds; a longer run returns the job, to poll with job_status.",
+      "Run one app tool from tool_search on a stored document, with arguments matching its inputSchema (the document is set for you). Name the app when two apps have a tool of that name. A tool that changes the document saves a new version (the old one is kept), or a new document with output \"document\"; a read-only tool returns its result. Waits up to 20 seconds; a longer run returns the job, to poll with job_status.",
     inputSchema: object(
       {
         documentId: { type: "string", pattern: "^doc_[0-9a-f]{32}$" },
-        tool: { type: "string", maxLength: 64 },
-        args: { type: "object" },
+        name: { type: "string", maxLength: 64, description: "The tool's name from tool_search." },
+        app: { type: "string", maxLength: 31, description: "The tool's app from tool_search (needed only when the name is in more than one app)." },
+        arguments: { type: "object", description: "The tool's arguments, matching its inputSchema." },
         output: { type: "string", enum: ["version", "document"] },
+        // Pagewell's names, still accepted.
+        tool: { type: "string", maxLength: 64, description: "Same as name." },
+        args: { type: "object", description: "Same as arguments." },
       },
-      ["documentId", "tool"],
+      ["documentId"],
     ),
     annotations: { readOnlyHint: false, destructiveHint: false, idempotentHint: false, openWorldHint: false },
-    async run({ platform }, args) {
+    async run(ctx, args) {
       const documentId = id(args, "documentId", "doc")!;
-      const tool = typeof args.tool === "string" ? ENGINE_TOOL_BY_NAME.get(args.tool) : undefined;
-      if (!tool) throw new ToolInputError("tool must be a tool name from tool_search");
-      const toolArgs = args.args ?? {};
-      if (typeof toolArgs !== "object" || toolArgs === null || Array.isArray(toolArgs) || JSON.stringify(toolArgs).length > 30_000) throw new ToolInputError("args must be an object (at most 30 KB)");
+      const name = args.name ?? args.tool;
+      if (typeof name !== "string" || name.length === 0) throw new ToolInputError("name is required: a tool from tool_search");
+      if (CORE_TOOL_NAMES.has(name)) throw new ToolInputError(`${name} is a drive tool: call it directly, not through tool_call`);
+      const app = str(args, "app", 31, { optional: true });
+      const matches = (await ctx.appTools()).filter((t) => t.name === name && (!app || t.app === app));
+      if (matches.length === 0) throw new ToolInputError(`${app ? `${app} has no tool` : "no app here has a tool"} named ${name}; find one with tool_search`);
+      if (matches.length > 1) throw new ToolInputError(`${name} is in more than one app (${matches.map((t) => t.app).join(", ")}): name the app`);
+      const tool = matches[0]!;
+      const toolArgs = args.arguments ?? args.args ?? {};
+      if (typeof toolArgs !== "object" || toolArgs === null || Array.isArray(toolArgs) || JSON.stringify(toolArgs).length > 30_000) throw new ToolInputError("arguments must be an object (at most 30 KB)");
       const output = args.output === undefined ? undefined : oneOf(args, "output", ["version", "document"] as const);
       if (output && tool.readOnly) throw new ToolInputError(`${tool.name} only reads; output does not apply`);
-      const created = await platform.json<{ job: { id: string } & Record<string, unknown> }>("jobs", "POST", "/jobs", { operation: "tool", documentIds: [documentId], options: { tool: tool.name, args: toolArgs }, ...(output ? { output } : {}) });
+      // FC5 runs app tools in the cloud (jobs → the app's runner); the live-session relay is FC7.
+      if (!tool.executors.includes("cloud")) {
+        throw new PlatformError(409, "session_required", `${tool.app}'s ${tool.name} runs only in the person's open editor, which this gateway cannot reach yet`);
+      }
+      const created = await ctx.platform.json<{ job: { id: string } & Record<string, unknown> }>("jobs", "POST", "/jobs", {
+        app: tool.app,
+        operation: APP_TOOL_OPERATION,
+        documentIds: [documentId],
+        options: { tool: tool.name, args: toolArgs },
+        output: tool.readOnly ? "files" : (output ?? "version"),
+      });
       // Wait a little: most tools take a few seconds, and an answer beats a job id to poll.
       let job: Record<string, unknown> = created.job;
       for (let i = 0; i < TOOL_WAIT_POLLS && (job.status === "queued" || job.status === "running"); i++) {
         await new Promise((r) => setTimeout(r, TOOL_WAIT_MS));
-        job = (await platform.json<{ job: Record<string, unknown> }>("jobs", "GET", `/jobs/${created.job.id}`)).job;
+        job = (await ctx.platform.json<{ job: Record<string, unknown> }>("jobs", "GET", `/jobs/${created.job.id}`)).job;
       }
-      if (job.status !== "succeeded" || !tool.readOnly) return { job };
-      const result = await platform.json<unknown>("jobs", "GET", `/jobs/${created.job.id}/files/result.json`);
-      return { job, result: clipResult(result) };
+      if (job.status !== "succeeded" || !tool.readOnly) return { app: tool.app, tool: tool.name, job };
+      const result = await ctx.platform.json<unknown>("jobs", "GET", `/jobs/${created.job.id}/files/result.json`);
+      return { app: tool.app, tool: tool.name, job, result: clipResult(result) };
     },
   },
   {
@@ -325,27 +349,18 @@ export const TOOLS: Tool[] = [
 export const TOOL_BY_NAME = new Map(TOOLS.map((t) => [t.name, t]));
 
 
-// ── app tools (PW-108; the catalog comes from the app registry in FC5) ────────────────────────────────────────────────────
+// ── app tools (FC5: the catalogs come from the app registry, catalogs.ts) ────────────────────
 
-const ENGINE_TOOL_BY_NAME = new Map(ENGINE_TOOLS.map((t) => [t.name, t]));
 const TOOL_WAIT_POLLS = 20;
 const TOOL_WAIT_MS = 1000;
 const RESULT_MAX = 60_000;
 
-/** The tools that best match a query: every word counts, a name match most. */
-export function searchTools(query: string, limit: number): EngineTool[] {
-  const words = query.toLowerCase().split(/[^a-z0-9]+/).filter((w) => w.length > 1);
-  if (!words.length) return [];
-  return ENGINE_TOOLS.map((t) => {
-    const name = t.name.toLowerCase();
-    const text = t.description.toLowerCase();
-    const score = words.reduce((n, w) => n + (name.includes(w) ? 3 : 0) + (text.includes(w) ? 1 : 0), 0);
-    return { t, score };
-  })
-    .filter((x) => x.score > 0)
-    .sort((a, b) => b.score - a.score || a.t.name.localeCompare(b.t.name))
-    .slice(0, limit)
-    .map((x) => x.t);
+/** The drive's own tools (not tool_search / tool_call themselves), as tool_search lists them. */
+const COMPACT = new Set(["tool_search", "tool_call"]);
+export const CORE_TOOL_NAMES = new Set(TOOLS.map((t) => t.name).filter((n) => !COMPACT.has(n)));
+
+export function coreToolEntries(): ToolEntry[] {
+  return TOOLS.filter((t) => !COMPACT.has(t.name)).map((t) => ({ app: "drive", executors: ["core"], name: t.name, readOnly: t.annotations.readOnlyHint, description: t.description, inputSchema: t.inputSchema }));
 }
 
 /** A tool's result for the agent, cut down when it is very large (the job keeps the whole file for a day). */

@@ -8,7 +8,7 @@
 // workers, the console, CI and the release's consumer check alike.
 
 /** This contracts release (package.json `version`; the release workflow checks they agree). */
-export const CONTRACTS_VERSION = "0.3.0";
+export const CONTRACTS_VERSION = "0.4.0";
 
 /** The manifest format this contracts release understands. */
 export const APP_MANIFEST_VERSION = 1;
@@ -267,6 +267,14 @@ export function validateAppManifest(input: unknown): AppManifestResult {
       });
       if (!isObject(m.bindings) || m.bindings.runner === undefined) err("bindings.runner", "is required when the app declares jobs");
     }
+  }
+
+  // FC5: cloud tools run as the app's `tool` job operation, on one document.
+  if (isObject(m.tools) && Array.isArray(m.tools.executors) && m.tools.executors.includes("cloud")) {
+    const ops = isObject(m.jobs) && Array.isArray(m.jobs.operations) ? m.jobs.operations : [];
+    const tool = ops.find((op) => isObject(op) && op.name === "tool") as { inputs?: { min?: unknown; max?: unknown } } | undefined;
+    if (!tool) err("jobs.operations", 'must declare the "tool" operation for the cloud executor');
+    else if (!isObject(tool.inputs) || tool.inputs.min !== 1 || tool.inputs.max !== 1) err("jobs.operations", 'the "tool" operation takes exactly one input');
   }
 
   if (m.prices !== undefined) {

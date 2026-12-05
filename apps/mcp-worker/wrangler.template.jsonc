@@ -50,7 +50,9 @@
         { "binding": "REVIEW_WORKER", "service": "fruit-core-review-worker-stage" },
         { "binding": "MEMBERSHIP_WORKER", "service": "fruit-core-membership-worker-stage" },
         { "binding": "POLICY_WORKER", "service": "fruit-core-policy-worker-stage" },
-        { "binding": "AI_WORKER", "service": "fruit-core-ai-worker-stage" }
+        { "binding": "AI_WORKER", "service": "fruit-core-ai-worker-stage" },
+        // tool_call and job_status (FC5): app tools run as jobs, through the generic jobs-worker.
+        { "binding": "JOBS_WORKER", "service": "fruit-core-jobs-worker-stage" }
       ]
     },
     "prod": {
@@ -75,7 +77,9 @@
         { "binding": "REVIEW_WORKER", "service": "fruit-core-review-worker-prod" },
         { "binding": "MEMBERSHIP_WORKER", "service": "fruit-core-membership-worker-prod" },
         { "binding": "POLICY_WORKER", "service": "fruit-core-policy-worker-prod" },
-        { "binding": "AI_WORKER", "service": "fruit-core-ai-worker-prod" }
+        { "binding": "AI_WORKER", "service": "fruit-core-ai-worker-prod" },
+        // tool_call and job_status (FC5): app tools run as jobs, through the generic jobs-worker.
+        { "binding": "JOBS_WORKER", "service": "fruit-core-jobs-worker-prod" }
       ]
     }
   }

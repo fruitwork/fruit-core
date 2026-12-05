@@ -1,6 +1,6 @@
 [package]
 name = "fruit-host"
-version = "0.3.0"
+version = "0.4.0"
 edition = "2021"
 license = "Apache-2.0"
 description = "The trait every Fruit.work app bridge implements, so core's console can host the app's editor"

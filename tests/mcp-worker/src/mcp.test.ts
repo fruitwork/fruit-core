@@ -1,6 +1,9 @@
 import { toPublic } from "@mcp-worker/ids";
 import type { Principal } from "@mcp-worker/auth";
 import { TOOLS } from "@mcp-worker/tools";
+import { resetCatalogCaches } from "@mcp-worker/catalogs";
+import { createAppsRepository } from "@saas/db/apps";
+import { createSqlExecutor } from "@saas/db/d1";
 import { fixturePdf, mcpWorld, type McpWorld } from "./harness.js";
 
 // Fruit.work's remote MCP server (PW7) through mcp-worker's router, against the real files,
@@ -319,14 +322,151 @@ describe("mcp-worker: isolation, audit and metering", () => {
 });
 
 
-describe("app tools before the registry (FC1: the catalog comes from the app registry in FC5)", () => {
-  it("tool_search finds nothing, tool_call refuses every name, and job_status says jobs are unavailable", async () => {
+/** A jobs-worker double: its /health names the runners, POST /jobs records the job and finishes it at once. */
+function fakeJobs(runners: string[], answer: (body: Json) => Json = () => ({ status: "succeeded", result: { documents: [], files: [{ name: "result.json" }] } })) {
+  const created: Array<{ path: string; body: Json; actor: string | null }> = [];
+  const jobs = new Map<string, Json>();
+  const fetcher = {
+    async fetch(input: string | Request, init?: RequestInit) {
+      const req = input instanceof Request ? input : new Request(input, init);
+      const url = new URL(req.url);
+      if (url.pathname === "/health") return Response.json({ data: { ok: true, runners } });
+      if (req.method === "POST" && url.pathname.endsWith("/jobs")) {
+        const body = (await req.json()) as Json;
+        const id = `job_${String(created.length + 1).padStart(32, "0")}`;
+        created.push({ path: url.pathname, body, actor: req.headers.get("x-actor-subject-id") });
+        jobs.set(id, { id, app: body.app, operation: body.operation, ...answer(body) });
+        return Response.json({ data: { job: { id, status: "queued" } } }, { status: 202 });
+      }
+      const m = url.pathname.match(/\/jobs\/(job_[0-9a-f]{32})(\/files\/result\.json)?$/);
+      if (m && jobs.has(m[1]!)) return m[2] ? Response.json({ bytes: 42, lines: 3 }) : Response.json({ data: { job: jobs.get(m[1]!) } });
+      return Response.json({ error: { code: "not_found" } }, { status: 404 });
+    },
+  };
+  return { fetcher: fetcher as unknown as Fetcher, created };
+}
+
+const SAMPLE_MANIFEST = {
+  manifestVersion: 1,
+  id: "sample",
+  name: "Sample",
+  fruit: { icon: "🍐", color: "#84cc16" },
+  fileTypes: [{ mime: "text/plain", extensions: ["txt"], opens: true, preview: "text" }],
+  routes: { editor: "https://x-{env}.dev/edit?doc={docId}", pages: [] },
+  bindings: { runner: "fruit-core-stub-runner-worker-{env}" },
+  tools: { catalog: "https://x-{env}.dev/tools.json", executors: ["cloud"] },
+  jobs: { operations: [{ name: "tool", inputs: { min: 1, max: 1 }, outputs: ["files", "version", "document"] }] },
+};
+const SAMPLE_CATALOG = {
+  catalogVersion: 1,
+  app: "sample",
+  tools: [
+    { name: "sample_byte_count", readOnly: true, description: "Count a stored document's bytes and lines.", inputSchema: { type: "object", properties: {} } },
+    { name: "sample_stamp", readOnly: false, description: "Append a stamp line, saving a new version.", inputSchema: { type: "object", properties: { text: { type: "string" } }, required: ["text"] } },
+  ],
+};
+
+async function registerSample(w: McpWorld, opts: { catalog?: boolean; manifest?: Json; id?: string } = {}) {
+  const repo = createAppsRepository(createSqlExecutor(w.env.PLATFORM_DB!));
+  const id = opts.id ?? "sample";
+  const manifest = { ...SAMPLE_MANIFEST, id, ...(opts.manifest ?? {}) };
+  await repo.registerApp({ id, name: id, manifest, manifestHash: id, contractsVersion: "0.4.0", status: "available", registeredBy: "test", fileTypes: [], now: new Date() });
+  if (opts.catalog !== false) await repo.putToolCatalog({ appId: id, catalog: { ...SAMPLE_CATALOG, app: id }, catalogHash: id, toolCount: 2, registeredBy: "test", now: new Date() });
+  return repo;
+}
+
+describe("app tools through the registry (FC5)", () => {
+  beforeEach(() => resetCatalogCaches());
+
+  it("tool_search lists the drive's tools and every available app's catalog, with app and executors", async () => {
     const w = setup();
+    w.env.JOBS_WORKER = fakeJobs(["RUNNER_SAMPLE"]).fetcher;
+    await registerSample(w);
+    const all = (await w.call(KEY_A, "tool_search", {})).structuredContent;
+    const keys = all.tools.map((t: Json) => `${t.app}:${t.name}`);
+    expect(keys).toContain("drive:drive_search");
+    expect(keys).not.toContain("drive:tool_call");
+    expect(all.tools.find((t: Json) => t.name === "sample_stamp")).toEqual({ app: "sample", name: "sample_stamp", readOnly: false, executors: ["cloud"] });
+    expect(all.tools.find((t: Json) => t.name === "doc_get")).toMatchObject({ app: "drive", executors: ["core"], readOnly: true });
+    expect(all.count).toBe(all.tools.length);
+    const found = (await w.call(KEY_A, "tool_search", { query: "stamp line" })).structuredContent.tools;
+    expect(found[0]).toMatchObject({ app: "sample", name: "sample_stamp", inputSchema: { required: ["text"] } });
+    expect((await w.call(KEY_A, "tool_search", { app: "sample" })).structuredContent.count).toBe(2);
+  });
+
+  it("offers an app's tools only where they can run: catalog uploaded, runner bound, app on in the org", async () => {
+    const w = setup();
+    const jobs = fakeJobs([]);
+    w.env.JOBS_WORKER = jobs.fetcher;
+    const repo = await registerSample(w, { catalog: false });
+    const appTools = async (key: string) => ((await w.call(key, "tool_search", {})).structuredContent.tools as Json[]).filter((t) => t.app !== "drive");
+    expect(await appTools(KEY_A)).toEqual([]); // no catalog yet
+    await repo.putToolCatalog({ appId: "sample", catalog: SAMPLE_CATALOG, catalogHash: "h", toolCount: 2, registeredBy: "test", now: new Date() });
+    resetCatalogCaches();
+    expect(await appTools(KEY_A)).toEqual([]); // jobs-worker has no RUNNER_SAMPLE
+    w.env.JOBS_WORKER = fakeJobs(["RUNNER_SAMPLE"]).fetcher;
+    resetCatalogCaches();
+    expect(await appTools(KEY_A)).toHaveLength(2);
+    await repo.setOrgApp({ orgId: ORG_A, appId: "sample", enabled: false, updatedBy: "test", now: new Date() });
+    expect(await appTools(KEY_A)).toEqual([]); // org choices are read on every call
+    expect(await appTools(KEY_B)).toHaveLength(2); // another org still has it
+    // A session-only app (FC7's relay) is listed, but tool_call cannot run it here yet.
+    await registerSample(w, { id: "draw", manifest: { tools: { catalog: "https://x-{env}.dev/t.json", executors: ["session"] }, jobs: undefined, bindings: {} } });
+    resetCatalogCaches();
+    const draw = (await appTools(KEY_B)).filter((t) => t.app === "draw");
+    expect(draw.map((t) => t.executors)).toEqual([["session"], ["session"]]);
     const doc = await upload(w, "Draft.pdf", 1);
-    expect((await w.call(KEY_A, "tool_search", {})).structuredContent).toMatchObject({ count: 0, tools: [] });
-    expect((await w.call(KEY_A, "tool_search", { query: "rotate pages" })).structuredContent.tools).toEqual([]);
-    expect((await w.call(KEY_A, "tool_call", { documentId: doc, tool: "page_rotate" })).structuredContent.error.code).toBe("invalid_arguments");
-    const status = await w.call(KEY_A, "job_status", { jobId: `job_${"0".repeat(32)}` });
-    expect(status.structuredContent.error.code).toBe("unavailable");
+    expect((await w.call(KEY_A, "tool_call", { documentId: doc, app: "draw", name: "sample_stamp", arguments: { text: "x" } })).structuredContent.error.code).toBe("session_required");
+  });
+
+  it("tool_call runs an app tool as the app's tool job, as the principal, and returns a read-only tool's result", async () => {
+    const w = setup();
+    const jobs = fakeJobs(["RUNNER_SAMPLE"]);
+    w.env.JOBS_WORKER = jobs.fetcher;
+    await registerSample(w);
+    const doc = await upload(w, "Draft.pdf", 1);
+    const counted = (await w.call(KEY_A, "tool_call", { documentId: doc, name: "sample_byte_count" })).structuredContent;
+    expect(counted).toMatchObject({ app: "sample", tool: "sample_byte_count", job: { status: "succeeded" }, result: { bytes: 42 } });
+    expect(jobs.created[0]).toEqual({ path: `${A}/jobs`, body: { app: "sample", operation: "tool", documentIds: [doc], options: { tool: "sample_byte_count", args: {} }, output: "files" }, actor: SP_A });
+    // Pagewell's argument names still work; a writing tool saves a version unless asked for a document.
+    await w.call(KEY_A, "tool_call", { documentId: doc, tool: "sample_stamp", args: { text: "hi" } });
+    expect(jobs.created[1]!.body).toMatchObject({ options: { tool: "sample_stamp", args: { text: "hi" } }, output: "version" });
+    await w.call(KEY_A, "tool_call", { documentId: doc, name: "sample_stamp", arguments: { text: "hi" }, output: "document" });
+    expect(jobs.created[2]!.body.output).toBe("document");
+
+    const code = async (args: Json) => (await w.call(KEY_A, "tool_call", { documentId: doc, ...args })).structuredContent.error?.code;
+    expect(await code({ name: "nope" })).toBe("invalid_arguments");
+    expect(await code({ name: "doc_get" })).toBe("invalid_arguments");
+    expect(await code({ name: "sample_byte_count", output: "version" })).toBe("invalid_arguments");
+    expect(await code({ name: "sample_stamp", arguments: [1] })).toBe("invalid_arguments");
+    expect(await code({ name: "sample_stamp", app: "other" })).toBe("invalid_arguments");
+    expect(jobs.created).toHaveLength(3);
+  });
+
+  it("asks which app when two apps share a tool name, and audits the app tool by name only", async () => {
+    const w = setup();
+    w.env.JOBS_WORKER = fakeJobs(["RUNNER_SAMPLE", "RUNNER_TWIN"]).fetcher;
+    await registerSample(w);
+    await registerSample(w, { id: "twin", manifest: { bindings: { runner: "fruit-core-twin-{env}" } } });
+    const doc = await upload(w, "Draft.pdf", 1);
+    const both = await w.call(OAUTH_ALICE, "tool_call", { documentId: doc, name: "sample_byte_count" });
+    expect(both.structuredContent.error.code).toBe("invalid_arguments");
+    expect(both.structuredContent.error.message ?? both.content[0]!.text).toMatch(/sample, twin/);
+    expect((await w.call(OAUTH_ALICE, "tool_call", { documentId: doc, app: "twin", name: "sample_byte_count" })).structuredContent.app).toBe("twin");
+    const audit = w.files.db.prepare("SELECT description FROM events_audit_entries WHERE category = 'mcp' ORDER BY rowid DESC LIMIT 1").get() as Json;
+    expect(audit.description).toBe('Agent "Claude" called tool_call (twin:sample_byte_count)');
+    const event = w.files.db.prepare("SELECT payload FROM events_event_log WHERE type = 'agent.tool_called' ORDER BY rowid DESC LIMIT 1").get() as Json;
+    expect(JSON.parse(event.payload)).toMatchObject({ actor: "agent:Claude", appTool: { app: "twin", name: "sample_byte_count" } });
+  });
+
+  it("another org's key cannot run a tool on this org's document", async () => {
+    const w = setup();
+    const jobs = fakeJobs(["RUNNER_SAMPLE"]);
+    w.env.JOBS_WORKER = jobs.fetcher;
+    await registerSample(w);
+    const doc = await upload(w, "Draft.pdf", 1);
+    await w.call(KEY_B, "tool_call", { documentId: doc, name: "sample_byte_count" });
+    // The job is asked for in the caller's own org, where the document does not exist (jobs-worker answers not_found).
+    expect(jobs.created[0]!.path).toBe(`/v1/organizations/${toPublic("org", ORG_B)}/jobs`);
   });
 });

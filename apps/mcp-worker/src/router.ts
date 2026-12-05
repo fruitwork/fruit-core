@@ -8,6 +8,7 @@ import { generateRequestId, newToken } from "./ids.js";
 import { platformFor, PlatformError } from "./platform.js";
 import { authorizationServer, authorize, consoleRoute, oauthRepo, protectedResource, register, resolveAccessToken, revoke, token as tokenEndpoint } from "./oauth.js";
 import { recordCall } from "./record.js";
+import { loadAppTools } from "./catalogs.js";
 import { isSettingsRoute, settingsRoute } from "./settings.js";
 import { TOOL_BY_NAME, TOOLS, ToolInputError, type Tool } from "./tools.js";
 
@@ -90,6 +91,15 @@ const toolError = (code: string, message: string, extra: Record<string, unknown>
   return { result: { content: [{ type: "text", text: `${code}: ${message}` }], structuredContent: data, isError: true }, ok: false, code };
 };
 
+/** The app tool a tool_call named, for the audit record (names only, never arguments). */
+function appToolOf(tool: string, args: Record<string, unknown>): { app: string | null; name: string } | null {
+  if (tool !== "tool_call") return null;
+  const name = typeof args.name === "string" ? args.name : typeof args.tool === "string" ? args.tool : null;
+  if (!name || !/^[a-z][a-z0-9_]{0,63}$/.test(name)) return null;
+  const app = typeof args.app === "string" && /^[a-z][a-z0-9-]{1,30}$/.test(args.app) ? args.app : null;
+  return { app, name };
+}
+
 const hex = (bytes: number) => Array.from(crypto.getRandomValues(new Uint8Array(bytes)), (b) => b.toString(16).padStart(2, "0")).join("");
 
 async function argsHash(args: Record<string, unknown>): Promise<string> {
@@ -136,7 +146,7 @@ async function callTool(env: Env, executor: SqlExecutor | null, principal: Princ
     if (state !== "approved") return toolError("confirmation_invalid", "That confirmation is unknown, used, expired, or for a different call. Call again without it to get a new one.");
   }
   try {
-    return success(await tool.run({ principal, platform: platformFor(env, principal, requestId) }, args));
+    return success(await tool.run({ principal, platform: platformFor(env, principal, requestId), appTools: () => loadAppTools(env, executor, principal) }, args));
   } catch (e) {
     if (e instanceof ToolInputError) return toolError("invalid_arguments", e.message);
     if (e instanceof PlatformError) {
@@ -243,7 +253,7 @@ export async function route(request: Request, env: Env, now: Date = new Date(), 
       const args = rawArgs as Record<string, unknown>;
       const executor = env.PLATFORM_DB ? createSqlExecutor(primaryDb(env) as never) : null;
       const outcome = await callTool(env, executor, principal, tool, args, requestId, now);
-      await recordCall(executor, principal, { tool: tool.name, ok: outcome.ok, code: outcome.code, documentIds: documentIdsOf(args), requestId, callKey: `${requestId}:${String(id)}`, now });
+      await recordCall(executor, principal, { tool: tool.name, ok: outcome.ok, code: outcome.code, documentIds: documentIdsOf(args), requestId, callKey: `${requestId}:${String(id)}`, now, appTool: appToolOf(tool.name, args) });
       return rpcResult(id, outcome.result);
     }
     default:

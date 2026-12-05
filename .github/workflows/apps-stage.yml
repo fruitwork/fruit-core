@@ -24,7 +24,7 @@ jobs:
     name: app registry on stage
     if: github.event_name == 'workflow_dispatch' || github.event.workflow_run.conclusion == 'success'
     runs-on: ubuntu-latest
-    timeout-minutes: 10
+    timeout-minutes: 25
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
@@ -34,3 +34,8 @@ jobs:
         run: node tooling/e2e/apps-stage.mjs --api https://fruit-core-api-edge-stage.fruitwork.workers.dev
       - name: tooling/e2e/jobs-stage.mjs
         run: node tooling/e2e/jobs-stage.mjs --api https://fruit-core-api-edge-stage.fruitwork.workers.dev
+      # FC5: the MCP gateway over the registry's catalogs (the sample's tools run in its runner).
+      - name: tooling/e2e/mcp-stage.mjs
+        run: node tooling/e2e/mcp-stage.mjs --api https://fruit-core-api-edge-stage.fruitwork.workers.dev
+      - name: tooling/e2e/mcp-conformance.mjs
+        run: node tooling/e2e/mcp-conformance.mjs --api https://fruit-core-api-edge-stage.fruitwork.workers.dev

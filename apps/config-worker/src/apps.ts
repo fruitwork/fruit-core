@@ -1,4 +1,5 @@
 // The app registry (FC3): GET /v1/apps, GET /v1/apps/{appId}, PUT /v1/admin/apps/{appId}/manifest,
+// PUT /v1/admin/apps/{appId}/catalog (FC5: the app's tool catalog, after its manifest),
 // GET /v1/organizations/{org}/apps and PATCH /v1/organizations/{org}/apps/{appId}.
 //
 // The edge reaches these over the CONFIG_WORKER binding (no public route). It tells this worker two
@@ -19,6 +20,7 @@ import {
   type PublicOrgApp,
 } from "@fruit/contracts/apps";
 import type { PolicyResource } from "@fruit/contracts/policy";
+import { validateToolCatalog } from "@fruit/contracts/tools";
 import { createAppsRepository, type AppsRepository, type StoredApp } from "@saas/db/apps";
 import { createEventsRepository, type EventsRepository } from "@saas/db/events";
 import { createSqlExecutor } from "@saas/db/d1";
@@ -33,11 +35,12 @@ import { authorizeViaPolicy } from "./policy-client.js";
 export const APPS_RE = /^\/v1\/apps$/;
 export const APP_RE = /^\/v1\/apps\/([a-z][a-z0-9-]{1,30})$/;
 export const APP_MANIFEST_RE = /^\/v1\/admin\/apps\/([^/]+)\/manifest$/;
+export const APP_CATALOG_RE = /^\/v1\/admin\/apps\/([^/]+)\/catalog$/;
 export const ORG_APPS_RE = /^\/v1\/organizations\/([^/]+)\/apps$/;
 export const ORG_APP_RE = /^\/v1\/organizations\/([^/]+)\/apps\/([^/]+)$/;
 
 export function isAppsRoute(pathname: string): boolean {
-  return [APPS_RE, APP_RE, APP_MANIFEST_RE, ORG_APPS_RE, ORG_APP_RE].some((re) => re.test(pathname));
+  return [APPS_RE, APP_RE, APP_MANIFEST_RE, APP_CATALOG_RE, ORG_APPS_RE, ORG_APP_RE].some((re) => re.test(pathname));
 }
 
 export interface AppsDeps {
@@ -165,6 +168,39 @@ export async function handleAppsRoute(
     });
     console.log(JSON.stringify({ msg: "app.registered", appId, identity, hash, requestId }));
     return successResponse({ app: toPublicApp(stored, environment, edgeBindings(request)), changed: true }, requestId, existing ? 200 : 201);
+  }
+
+  // ── The tool catalog (FC5): the app's deploy identity, after its manifest ──
+  m = pathname.match(APP_CATALOG_RE);
+  if (m) {
+    if (request.method !== "PUT") return errorResponse("unsupported", "Method not allowed", 405, requestId);
+    const identity = request.headers.get("x-deploy-identity");
+    if (!identity) return errorResponse("unauthenticated", "A deploy identity is required", 401, requestId);
+    const appId = m[1]!;
+    const app = await deps.repo.getApp(appId);
+    if (!app) return errorResponse("not_found", "Register the app's manifest first", 404, requestId);
+    if (!(app.manifest as AppManifest).tools) return errorResponse("conflict", "The app's manifest declares no tools", 409, requestId);
+    let body: unknown;
+    try {
+      body = await request.json();
+    } catch {
+      return errorResponse("bad_request", "Invalid JSON body", 400, requestId);
+    }
+    const result = validateToolCatalog(body, appId);
+    if (!result.ok) {
+      console.log(JSON.stringify({ msg: "app.catalog_refused", appId, identity, errors: result.errors.length, requestId }));
+      return new Response(
+        JSON.stringify({ error: { code: "validation_failed", message: "The tool catalog is not valid", requestId, details: { catalog: result.errors.slice(0, 50) } } }),
+        { status: 422, headers: { "content-type": "application/json", "x-request-id": requestId } },
+      );
+    }
+    const hash = await sha256Hex(canonicalJson(result.catalog));
+    const existing = await deps.repo.getToolCatalog(appId);
+    const summary = (c: { catalogHash: string; toolCount: number; updatedAt: string }) => ({ appId, tools: c.toolCount, catalogHash: c.catalogHash, updatedAt: c.updatedAt });
+    if (existing && existing.catalogHash === hash) return successResponse({ catalog: summary(existing), changed: false }, requestId);
+    const stored = await deps.repo.putToolCatalog({ appId, catalog: result.catalog, catalogHash: hash, toolCount: result.catalog.tools.length, registeredBy: identity, now: now() });
+    console.log(JSON.stringify({ msg: "app.catalog_registered", appId, identity, hash, tools: stored.toolCount, requestId }));
+    return successResponse({ catalog: summary(stored), changed: true }, requestId, existing ? 200 : 201);
   }
 
   // ── Per-org enablement: org members read, org admins write ─

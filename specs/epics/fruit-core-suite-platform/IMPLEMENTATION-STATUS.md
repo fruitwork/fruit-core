@@ -8,8 +8,8 @@ As-built ≠ intent. This file records what actually shipped, and every place th
 | FC1 — import | ✅ done 2026-12-05 (FC-3): stage suites green (see "FC1 stage verification") | #6 (R2 bucket), #7, #9, #10 |
 | FC2 — contracts release | merged (FC-4); ✅ once the `contracts-v0.1.0` tag's release run is green (WAITING W1) | #8 |
 | FC3 — registry + launcher | ✅ done 2026-12-05 (FC-5): `apps-stage` green on main (4c5e043) | #11 |
-| FC4 — generic jobs | in review (FC-6) | FC-6 PR |
-| FC5 — MCP gateway | | |
+| FC4 — generic jobs | ✅ done 2026-12-05 (FC-6): `apps-stage` and `jobs-stage` green on main (3cec8e4, [run](https://github.com/fruitwork/fruit-core/actions/runs/47498426124)) | #12 |
+| FC5 — MCP gateway | in review (FC-7) | FC-7 PR |
 | FC6 — domain + one session | | |
 | FC7 — live-session relay | | |
 | FC8 — credits | | |
@@ -26,8 +26,8 @@ The brief asked for `cirrus-baseline` `baseline-v28` (Pagewell's). The registry 
 
 - **Three-way merge, not a copy.** Pagewell's files were merged onto the v29 bootstrap with Pagewell's own v28 bootstrap commit (`ef64264`) as the base, so v29's wiring stays and Pagewell's changes apply on top. Every non-identical file is listed in `import/RECONCILE.md`.
 - **Sign leaves core in FC1, not FP4.** The e-sign contracts, repository, SDK client, edge facade and the three sign migrations were left out of the import (the generator now routes them to fruit-pdf); `250`, `251`, `301` stay reserved in the migrations manifest. Envelope routes 404 on core until fruit-pdf serves them (FP4) through `/v1/apps/pdf/*` (FC3).
-- **No jobs binding until FC4.** `JOBS_WORKER` is unbound on the edge, ai-worker and mcp-worker; their code already answers 503 (or skips text extraction on upload) without it. Upload-time text extraction, `job_status` and `tool_call` are unavailable on stage until FC4. *FC4 binds it on the edge; ai-worker and mcp-worker stay unbound until FC5, and text extraction waits for the PDF runner (FP3).*
-- **Empty tool catalog until FC5.** `@fruit/contracts/engine-tools` keeps its type but ships `[]`; `tool_search` finds nothing and `tool_call` refuses every name. `sign_request` and `pdf_run` are gone from MCP (11 tools).
+- **No jobs binding until FC4.** `JOBS_WORKER` is unbound on the edge, ai-worker and mcp-worker; their code already answers 503 (or skips text extraction on upload) without it. Upload-time text extraction, `job_status` and `tool_call` are unavailable on stage until FC4. *FC4 binds it on the edge; FC5 binds it on mcp-worker; ai-worker stays unbound, and text extraction waits for the PDF runner (FP3).*
+- **Empty tool catalog until FC5.** `@fruit/contracts/engine-tools` keeps its type but ships `[]`; `tool_search` finds nothing and `tool_call` refuses every name. `sign_request` and `pdf_run` are gone from MCP (11 tools). *FC5 replaces it with the registry's catalogs; `engine-tools` is deprecated.*
 - **The editor origin is fruit-pdf's** (`fruit-pdf-web-<env>`, fruit-pdf design §2) in the edge's CORS, the console, review-worker and the site.
 - **Brand check forbids Pagewell** as well as ArtCraft and PdfCraft (`pnpm brand:check`).
 - **Migration checksums `200`–`306` recomputed** after the comment renames; none was ever applied to fruit-core's D1 (FC-K).
@@ -53,7 +53,7 @@ Run from a cloud session against `fruit-core-api-edge-stage.fruitwork.workers.de
 Cross-org isolation is asserted in each suite (another org's key/session gets `not_found` on every imported route the suite touches).
 
 - **The e2e defaults followed the editor's move.** `drive-stage` and `prod-smoke` defaulted to `fruit-core-editor-web-*` (and prod-smoke to Pagewell's workers.dev subdomain); both now use `fruit-pdf-web-<env>` on `fruitwork`. The site's smoke grepped for the old editor origin and failed after #7; fixed in #9.
-- **`mcp-stage` expects 11 tools.** Its `sign_request` and `pdf_run` checks became checks that `tool_search` finds no app tools yet, `tool_call` refuses an unknown tool, and `job_status` answers `unavailable` (FC3–FC5 bring them back from the registry).
+- **`mcp-stage` expects 11 tools.** Its `sign_request` and `pdf_run` checks became checks that `tool_search` finds no app tools yet, `tool_call` refuses an unknown tool, and `job_status` answers `unavailable` (FC3–FC5 bring them back from the registry). *FC5 replaced those with the sample app's tools through the registry.*
 - **First deploy race.** On #7's merge, ai-worker and review-worker deployed in parallel with the new files-worker and Cloudflare refused their `FILES_WORKER` binding (10143). One re-run of the failed jobs cleared it; files-worker exists on stage and prod now.
 
 ### FC2 — contracts release (FC-4)
@@ -93,3 +93,15 @@ Cross-org isolation is asserted in each suite (another org's key/session gets `n
 - **Migration `308_jobs_generic`** rebuilds `jobs_jobs` with `app_id` (existing rows become `pdf`) and a free-form operation (1–40 characters).
 - **Contracts 0.3.0.** Jobs and the runner protocol change the published types, so the packages, the crate and `CONTRACTS_VERSION` move together; released by `contracts-v0.3.0` after merge (WAITING W1).
 - **`reuse.test.ts` folded into `runner.test.ts`** (the warm per-org instance is checked there).
+
+### FC5 — MCP gateway (FC-7)
+
+- **Catalogs are uploaded, not fetched.** The manifest's `tools.catalog` still names where the app publishes its catalog, but a Worker cannot fetch another Worker's workers.dev URL on the same account, so the app's deploy identity uploads the same document after its manifest: `PUT /v1/admin/apps/{appId}/catalog` (edge: same OIDC check as the manifest; config-worker: the app must be registered and declare `tools`). Core validates it with `@fruit/contracts/tools` (`{catalogVersion: 1, app, tools: [{name, readOnly, description, inputSchema}]}`, at most 500 tools and 512 KiB, every error with its path) and stores it whole (`apps_tool_catalogs`, migration `309_apps_tool_catalogs`); an identical upload changes nothing.
+- **The gateway reads the registry from D1**, not through config-worker: mcp-worker already holds `PLATFORM_DB`. An app's tools are offered when it is available, on in the org, declares `tools`, and has a stored catalog; `cloud` only when jobs-worker binds `RUNNER_<ID>` (its `/health`) and the manifest declares the `tool` operation. Registry and catalogs are cached a minute per isolate; org choices are read on every call, so turning an app off hides its tools at once.
+- **Cloud tools are the app's `tool` job.** A manifest whose tools list the cloud executor must declare `jobs.operations` `tool` with exactly one input (new manifest check). `tool_call {documentId, name, app?, arguments, output?}` (Pagewell's `tool`/`args` still accepted) creates `POST /jobs {app, operation: "tool", options: {tool, args}, output}` as the principal (read-only → `files`, otherwise `version`, or `document` on request), waits up to 20 s and returns a read-only tool's `result.json`. Two apps with one tool name need `app`. Session-only tools answer `session_required` until FC7.
+- **`tool_search` covers the drive's tools too** (`app: "drive"`, `executors: ["core"]`), as the design's done-when asks; `tool_call` sends a drive tool back to be called directly. Compact mode is unchanged: 9 drive tools + `tool_search` + `tool_call`.
+- **Audit `actor: agent:<client>`.** `agent.tool_called` payloads carry `actor` and, for `tool_call`, the app tool's app and name (`appTool`); the description reads `called tool_call (sample:sample_stamp)`. Arguments are still never stored.
+- **No new confirmations.** App tools keep Pagewell's rule: a writing tool saves a new version and keeps the old one, so it runs without a round-trip; `doc_share` still needs a person's approval.
+- **mcp-worker binds `JOBS_WORKER`** on stage and prod (and depends on jobs-worker), so `job_status` works there too.
+- **The stage proof is the sample app's catalog** (`tooling/e2e/fixtures/sample-tools.json`: `sample_byte_count`, `sample_stamp`), registered by `apps-stage.mjs` and run by the stub runner's new `tool` operation. `mcp-stage.mjs` and `mcp-conformance.mjs` now run in `apps-stage.yml` after `jobs-stage.mjs` on every main deploy. fruit-pdf's 111-tool catalog joins once its runner is deployed (fruit-pdf WAITING W4).
+- **Contracts 0.4.0** (`@fruit/contracts/tools`, the manifest's `tool` rule); the packages, the crate and `CONTRACTS_VERSION` move together; released by `contracts-v0.4.0` after merge (WAITING W1).

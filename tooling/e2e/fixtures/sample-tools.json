@@ -1,0 +1,35 @@
+{
+  "catalogVersion": 1,
+  "app": "sample",
+  "tools": [
+    {
+      "name": "sample_byte_count",
+      "readOnly": true,
+      "description": "Count a stored document's bytes and lines, and report its sha256 (the sample app's read-only tool).",
+      "inputSchema": {
+        "type": "object",
+        "properties": {},
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "sample_stamp",
+      "readOnly": false,
+      "description": "Append a short stamp line to the end of a document, saving a new version (the sample app's writing tool).",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "text": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 80
+          }
+        },
+        "required": [
+          "text"
+        ],
+        "additionalProperties": false
+      }
+    }
+  ]
+}

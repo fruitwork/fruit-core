@@ -24,6 +24,7 @@ const sample = (): AppManifest => ({
     pages: [{ id: "about", title: "About Sample", url: "https://fruit-core-site-{env}.fruitwork.workers.dev/sample/" }],
   },
   bindings: { runner: "fruit-core-stub-runner-worker-{env}" },
+  tools: { catalog: "https://fruit-core-site-{env}.fruitwork.workers.dev/sample/tools.json", executors: ["cloud"] },
   permissions: ["files.read"],
   jobs: {
     operations: [
@@ -31,6 +32,7 @@ const sample = (): AppManifest => ({
       { name: "copies", inputs: { min: 1, max: 5 }, outputs: ["document"] },
       { name: "stats", inputs: { min: 1, max: 50 }, outputs: ["files"] },
       { name: "fail", inputs: { min: 1, max: 1 }, outputs: ["files"] },
+      { name: "tool", inputs: { min: 1, max: 1 }, outputs: ["files", "version", "document"] },
     ],
   },
 });
@@ -53,6 +55,7 @@ const pdf = (): AppManifest => ({
   tools: { catalog: "https://fruit-pdf-web-{env}.fruitwork.workers.dev/tools.json", executors: ["cloud", "session"] },
   prices: { runnerSecond: 1, ocrPage: 2 },
   permissions: ["files.read", "files.write", "jobs.run"],
+  jobs: { operations: [{ name: "tool", inputs: { min: 1, max: 1 }, outputs: ["files", "version", "document"] }] },
 });
 
 const errorsOf = (m: unknown) => {
@@ -102,11 +105,22 @@ describe("app manifest contract (FC3)", () => {
     expect(errorsOf(noDoc)).toEqual(["routes.editor"]);
   });
 
-  it("ties features together: an opening type needs an editor, the cloud executor a runner", () => {
+  it("ties features together: an opening type needs an editor, the cloud executor a runner and the tool operation", () => {
     const m = pdf();
     delete m.routes.editor;
     m.bindings = {};
-    expect(errorsOf(m).sort()).toEqual(["bindings.runner", "routes.editor"]);
+    // bindings.runner twice: once for the cloud executor, once for the jobs it declares.
+    expect(errorsOf(m).sort()).toEqual(["bindings.runner", "bindings.runner", "routes.editor"]);
+    const noOp = pdf();
+    delete noOp.jobs;
+    expect(errorsOf(noOp)).toEqual(["jobs.operations"]);
+    const wide = pdf();
+    wide.jobs = { operations: [{ name: "tool", inputs: { min: 1, max: 2 }, outputs: ["files"] }] };
+    expect(errorsOf(wide)).toEqual(["jobs.operations"]);
+    const sessionOnly = pdf();
+    sessionOnly.tools = { catalog: sessionOnly.tools!.catalog, executors: ["session"] };
+    delete sessionOnly.jobs;
+    expect(errorsOf(sessionOnly)).toEqual([]);
   });
 
   it("checks prices and permissions", () => {
@@ -147,7 +161,7 @@ describe("app manifest contract (FC3)", () => {
   });
 
   it("checks the jobs catalog (FC4): names, input ranges, outputs, and a runner to run them", () => {
-    const op = (o: Record<string, unknown>) => ({ ...sample(), jobs: { operations: [{ name: "echo", inputs: { min: 1, max: 1 }, outputs: ["version"], ...o }] } });
+    const op = (o: Record<string, unknown>) => ({ ...sample(), tools: undefined, jobs: { operations: [{ name: "echo", inputs: { min: 1, max: 1 }, outputs: ["version"], ...o }] } });
     expect(errorsOf(op({}))).toEqual([]);
     expect(errorsOf(op({ name: "Echo" }))).toEqual(["jobs.operations[0].name"]);
     expect(errorsOf(op({ inputs: { min: 2, max: 1 } }))).toEqual(["jobs.operations[0].inputs"]);
@@ -157,11 +171,11 @@ describe("app manifest contract (FC3)", () => {
     expect(errorsOf(op({ outputs: ["pdf"] }))).toEqual(["jobs.operations[0].outputs"]);
     expect(errorsOf(op({ inputs: { min: 1, max: 2 } }))).toEqual(["jobs.operations[0].outputs"]); // version needs one input
     expect(errorsOf(op({ extra: true }))).toEqual(["jobs.operations[0].extra"]);
-    const twice = { ...sample(), jobs: { operations: [sample().jobs!.operations[0], sample().jobs!.operations[0]] } };
+    const twice = { ...sample(), tools: undefined, jobs: { operations: [sample().jobs!.operations[0], sample().jobs!.operations[0]] } };
     expect(errorsOf(twice)).toEqual(["jobs.operations[1].name"]);
-    expect(errorsOf({ ...sample(), jobs: { operations: [] } })).toEqual(["jobs.operations"]);
-    expect(errorsOf({ ...sample(), jobs: [] })).toEqual(["jobs"]);
-    expect(errorsOf({ ...sample(), bindings: {} })).toEqual(["bindings.runner"]);
+    expect(errorsOf({ ...sample(), tools: undefined, jobs: { operations: [] } })).toEqual(["jobs.operations"]);
+    expect(errorsOf({ ...sample(), tools: undefined, jobs: [] })).toEqual(["jobs"]);
+    expect(errorsOf({ ...sample(), bindings: {} })).toEqual(["bindings.runner", "bindings.runner"]);
     expect(appJobOperation(sample(), "copies")).toEqual({ name: "copies", inputs: { min: 1, max: 5 }, outputs: ["document"] });
     expect(appJobOperation(sample(), "nope")).toBeNull();
     expect(appJobOperation(pdf(), "ocr")).toBeNull();
