@@ -12,6 +12,7 @@ import { fromPublic, generateRequestId } from "./ids.js";
 import { ModelError, modelsFor } from "./model.js";
 import { streamAnswer } from "./stream.js";
 import { asksToday, dailyLimit } from "./quota.js";
+import { AI_COSTS, holdAiCredits } from "./credits.js";
 import { isSpacesRoute, spacesRoute } from "./spaces.js";
 import { textRequester } from "./jobs.js";
 import { AI_OFF_MESSAGE, aiDisabled } from "./org-ai.js";
@@ -121,22 +122,30 @@ export async function route(request: Request, env: Env, now: Date = new Date()):
 
   const [limit, used] = await askQuota!;
   if (limit !== null && used >= limit) return fail("quota_exceeded", `This organization has used its ${limit} questions for today`, 402, requestId, { limit, used });
+  // FC8: the question is paid for in credits, held now, charged with the answer.
+  const hold = await holdAiCredits(env, executor, orgPublic, person.subjectId, AI_COSTS.ask, requestId, now);
+  if (!hold.ok) return fail(hold.code, hold.message, hold.status, requestId);
+  const failed = async (e: unknown, rid: string) => {
+    await hold.release();
+    return askFailure(e, rid);
+  };
 
   const models = modelsFor(env);
   const requestText = textRequester(env, orgPublic, person, requestId);
   const deps = { orgId, drive: driveFor(env, orgPublic, person, requestId), models, repo: createAiRepository(executor), now, ...(requestText ? { requestText } : {}) };
   const finish = async (out: Awaited<ReturnType<typeof ask>>): Promise<AskResponse> => {
+    await hold.settle();
     await record(executor, orgId, orgPublic, person, requestId, now, { documents: out.documents, sources: out.sources, citations: out.citations.length, tokens: out.tokens, model: models.chatModel });
     return { answer: out.answer, citations: out.citations, withoutText: out.withoutText, usage: { asksToday: used + 1, asksDailyLimit: limit } };
   };
 
   // Streaming (PW-94): asked with Accept: text/event-stream, the answer comes as server-sent events.
-  if ((request.headers.get("accept") ?? "").includes("text/event-stream")) return streamAnswer(requestId, (onDelta) => ask(deps, input, onDelta), finish, askFailure, ok);
+  if ((request.headers.get("accept") ?? "").includes("text/event-stream")) return streamAnswer(requestId, (onDelta) => ask(deps, input, onDelta), finish, failed, ok, hold.release);
 
   try {
     return ok(await finish(await ask(deps, input)), requestId);
   } catch (e) {
-    return askFailure(e, requestId);
+    return failed(e, requestId);
   }
 }
 
@@ -169,29 +178,34 @@ async function agentRoute(env: Env, executor: SqlExecutor, orgId: string, orgPub
     asksToday(executor, orgPublic, now, "ai_agent_steps"),
   ]);
   if (limit !== null && used >= limit) return fail("quota_exceeded", `This organization has used its ${limit} assistant steps for today`, 402, requestId, { limit, used });
+  const hold = await holdAiCredits(env, executor, orgPublic, person.subjectId, AI_COSTS.agentStep, requestId, now);
+  if (!hold.ok) return fail(hold.code, hold.message, hold.status, requestId);
   const models = modelsFor(env);
+  let out;
   try {
-    const out = await agentStep({ drive: driveFor(env, orgPublic, person, requestId), models }, { documentId: b.documentId, messages, context });
-    const metering = createMeteringRepository(executor);
-    try {
-      await metering.recordUsage({ id: crypto.randomUUID(), orgId: orgPublic, metric: "ai_agent_steps", quantity: 1, idempotencyKey: `ai-agent:${requestId}`, recordedAt: now, metadata: { model: models.chatModel } });
-      if (out.tokens > 0) await metering.recordUsage({ id: crypto.randomUUID(), orgId: orgPublic, metric: "ai_tokens", quantity: out.tokens, idempotencyKey: `ai-agent-tokens:${requestId}`, recordedAt: now, metadata: { model: models.chatModel } });
-      await createEventsRepository(executor).appendEventWithAudit({
-        event: { id: crypto.randomUUID(), type: "ai.agent_step", version: 1, source: "ai-worker", occurredAt: now, actorType: person.subjectType, actorId: person.subjectId, orgId, subjectKind: "document", subjectId: fromPublic("doc", b.documentId)!, requestId, payload: { tools: out.message.tool_calls.map((c) => c.name), dropped: out.dropped, model: models.chatModel } },
-        audit: { id: crypto.randomUUID(), category: "ai", description: out.message.tool_calls.length ? `The assistant proposed ${out.message.tool_calls.map((c) => c.name).join(", ")}` : "The assistant answered" },
-      });
-    } catch {
-      console.warn(JSON.stringify({ level: "warn", msg: "agent metering or audit failed", requestId }));
-    }
-    const res: AgentStepResponse = { message: out.message, usage: { stepsToday: used + 1, stepsDailyLimit: limit } };
-    return ok(res, requestId);
+    out = await agentStep({ drive: driveFor(env, orgPublic, person, requestId), models }, { documentId: b.documentId, messages, context });
   } catch (e) {
+    await hold.release();
     if (e instanceof AgentError) return fail(e.code, e.message, e.code === "not_found" ? 404 : 422, requestId, { fields: e.fields });
     if (e instanceof ModelError) return fail("ai_unavailable", "The assistant is not available right now; try again shortly", 503, requestId);
     if (e instanceof DriveError) return fail("internal_error", "Service unavailable", 503, requestId);
     console.error(JSON.stringify({ level: "error", msg: "agent step failed", requestId }));
     return fail("internal_error", "Something went wrong", 500, requestId);
   }
+  await hold.settle();
+  const metering = createMeteringRepository(executor);
+  try {
+    await metering.recordUsage({ id: crypto.randomUUID(), orgId: orgPublic, metric: "ai_agent_steps", quantity: 1, idempotencyKey: `ai-agent:${requestId}`, recordedAt: now, metadata: { model: models.chatModel } });
+    if (out.tokens > 0) await metering.recordUsage({ id: crypto.randomUUID(), orgId: orgPublic, metric: "ai_tokens", quantity: out.tokens, idempotencyKey: `ai-agent-tokens:${requestId}`, recordedAt: now, metadata: { model: models.chatModel } });
+    await createEventsRepository(executor).appendEventWithAudit({
+      event: { id: crypto.randomUUID(), type: "ai.agent_step", version: 1, source: "ai-worker", occurredAt: now, actorType: person.subjectType, actorId: person.subjectId, orgId, subjectKind: "document", subjectId: fromPublic("doc", b.documentId)!, requestId, payload: { tools: out.message.tool_calls.map((c) => c.name), dropped: out.dropped, model: models.chatModel } },
+      audit: { id: crypto.randomUUID(), category: "ai", description: out.message.tool_calls.length ? `The assistant proposed ${out.message.tool_calls.map((c) => c.name).join(", ")}` : "The assistant answered" },
+    });
+  } catch {
+    console.warn(JSON.stringify({ level: "warn", msg: "agent metering or audit failed", requestId }));
+  }
+  const res: AgentStepResponse = { message: out.message, usage: { stepsToday: used + 1, stepsDailyLimit: limit } };
+  return ok(res, requestId);
 }
 
 /** The daily sweep: index rows for versions no longer current, or documents deleted, go. */

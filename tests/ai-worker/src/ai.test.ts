@@ -346,3 +346,41 @@ describe("the organization's AI switch (PW-93)", () => {
     expect((await w.ask(ALICE, A, { question: "Who is the invoice from?", documentIds: [inv.id] })).status).toBe(200);
   });
 });
+
+describe("AI is paid in credits (FC8)", () => {
+  const balance = (w: AiWorld, org = A) => w.files.db.prepare("SELECT balance FROM metering_credit_accounts WHERE org_id = ?").get(org) as { balance: number } | undefined;
+  const open = (w: AiWorld) => (w.files.db.prepare("SELECT COUNT(*) AS n FROM metering_credit_reservations WHERE state = 'open'").get() as { n: number }).n;
+
+  it("a question costs a credit, charged with the answer, under the app ai and the asker", async () => {
+    const w = setup({ "credits.monthly_grant": 10 });
+    const invoice = await upload(w, A, ALICE, "Invoice Acme.pdf", INVOICE);
+    expect((await w.ask(ALICE, A, { question: "total?", documentIds: [invoice.id] })).status).toBe(200);
+    expect(balance(w)).toEqual({ balance: 9 });
+    expect(w.files.db.prepare("SELECT app_id, actor, charged, state FROM metering_credit_reservations").all()).toEqual([{ app_id: "ai", actor: ALICE, charged: 1, state: "settled" }]);
+  });
+
+  it("out of credits: 402 insufficient_credits and the model is never called", async () => {
+    const w = setup({ "credits.monthly_grant": 0 });
+    const invoice = await upload(w, A, ALICE, "Invoice Acme.pdf", INVOICE);
+    const prompts = w.ai.prompts.length;
+    const res = await w.ask(ALICE, A, { question: "total?", documentIds: [invoice.id] });
+    expect([res.status, (await json(res)).error.code]).toEqual([402, "insufficient_credits"]);
+    expect(w.ai.prompts.length).toBe(prompts);
+    const step = await w.agent(ALICE, A, { documentId: invoice.id, messages: [{ role: "user", content: "rotate page 1" }] });
+    expect([step.status, (await json(step)).error.code]).toEqual([402, "insufficient_credits"]);
+  });
+
+  it("no answer, no charge: the model away, or stopping mid-stream, gives the credit back", async () => {
+    const w = setup({ "credits.monthly_grant": 10 });
+    const invoice = await upload(w, A, ALICE, "Invoice Acme.pdf", INVOICE);
+    w.ai.failing = true;
+    expect((await w.ask(ALICE, A, { question: "total?", documentIds: [invoice.id] })).status).toBe(503);
+    w.ai.failing = false;
+    w.ai.streamFailAfter = 2;
+    const res = await w.askStream(ALICE, A, { question: "Who is the invoice from?", documentIds: [invoice.id] });
+    await res.text();
+    w.ai.streamFailAfter = null;
+    expect(balance(w)).toEqual({ balance: 10 });
+    expect(open(w)).toBe(0);
+  });
+});

@@ -12,6 +12,7 @@ import type { Env } from "./env.js";
 import { fromPublic, toPublic } from "./ids.js";
 import { ModelError, modelsFor } from "./model.js";
 import { asksToday, dailyLimit } from "./quota.js";
+import { AI_COSTS, holdAiCredits } from "./credits.js";
 import { isOrgAdmin } from "@saas/shared/org-admin";
 import { AI_OFF_MESSAGE, aiDisabled } from "./org-ai.js";
 import { streamAnswer } from "./stream.js";
@@ -253,8 +254,17 @@ export async function spacesRoute(request: Request, env: Env, executor: SqlExecu
     if (await aiDisabled(executor, orgId)) return fail("ai_disabled", AI_OFF_MESSAGE, 403, requestId);
     const [limit, used] = await Promise.all([dailyLimit(env, orgPublic, requestId), asksToday(executor, orgPublic, now)]);
     if (limit !== null && used >= limit) return fail("quota_exceeded", `This organization has used its ${limit} questions for today`, 402, requestId);
+    const hold = await holdAiCredits(env, executor, orgPublic, subjectId, AI_COSTS.summary, requestId, now);
+    if (!hold.ok) return fail(hold.code, hold.message, hold.status, requestId);
     try {
-      const summary = await summarize(env, executor, space, drive, now);
+      let summary: string;
+      try {
+        summary = await summarize(env, executor, space, drive, now);
+      } catch (e) {
+        await hold.release();
+        throw e;
+      }
+      await hold.settle();
       await meterAsk(executor, orgPublic, requestId, now, 0, modelsFor(env).chatModel);
       const updated = await repo.update(orgId, space.id, { summary: summary || null }, now);
       return ok({ space: await publicSpace(updated!, drive) }, requestId);
@@ -380,6 +390,9 @@ async function guestRoute(request: Request, env: Env, executor: SqlExecutor, rep
   const midnight = new Date(Date.UTC(now.getUTCFullYear(), now.getUTCMonth(), now.getUTCDate()));
   const [limit, used, spaceUsed] = await Promise.all([dailyLimit(env, orgPublic, requestId), asksToday(executor, orgPublic, now), repo.askedSince(space.orgId, space.id, midnight)]);
   if ((limit !== null && used >= limit) || spaceUsed >= SPACE_LIMITS.asksDaily) return fail("quota_exceeded", "This space has answered all the questions it can today; try again tomorrow", 402, requestId);
+  // FC8: a visitor's question is paid by the space's organization, in credits.
+  const hold = await holdAiCredits(env, executor, orgPublic, null, AI_COSTS.ask, requestId, now);
+  if (!hold.ok) return hold.status === 402 ? fail("quota_exceeded", "This space has answered all the questions it can for now; try again later", 402, requestId) : fail(hold.code, hold.message, hold.status, requestId);
   const models = modelsFor(env);
   const failure = (e: unknown, rid: string): Response => {
     if (e instanceof AskError) return notFound(rid);
@@ -388,24 +401,32 @@ async function guestRoute(request: Request, env: Env, executor: SqlExecutor, rep
     throw e;
   };
   let docs: string[];
+  const failed = async (e: unknown, rid: string) => {
+    await hold.release();
+    return failure(e, rid);
+  };
   try {
     // Only the space's documents the creator may still share.
     docs = (await sharedDocumentsOf(space, drive)).map((d) => d.id);
   } catch (e) {
-    return failure(e, requestId);
+    return failed(e, requestId);
   }
-  if (!docs.length) return ok({ answer: "This space has no documents to read right now.", citations: [] } satisfies GuestAskResponse, requestId);
+  if (!docs.length) {
+    await hold.release();
+    return ok({ answer: "This space has no documents to read right now.", citations: [] } satisfies GuestAskResponse, requestId);
+  }
   const run = (onDelta?: (text: string) => Promise<void>) => ask({ orgId: space.orgId, drive, models, repo: createAiRepository(executor), now }, { question, documentIds: docs, assistantPrompt: space.assistantPrompt }, onDelta);
   const finish = async (out: Awaited<ReturnType<typeof ask>>): Promise<GuestAskResponse> => {
+    await hold.settle();
     await meterAsk(executor, orgPublic, requestId, now, out.tokens, models.chatModel);
     await view("asked", null, { cited: out.citations.map((c) => ({ doc: fromPublic("doc", c.documentId), page: c.page })) });
     return { answer: out.answer, citations: out.citations };
   };
   // Streamed (PW-96), as Ask in the editor: delta events, then done with the same answer.
-  if ((request.headers.get("accept") ?? "").includes("text/event-stream")) return streamAnswer(requestId, run, finish, failure, ok);
+  if ((request.headers.get("accept") ?? "").includes("text/event-stream")) return streamAnswer(requestId, run, finish, failed, ok, hold.release);
   try {
     return ok(await finish(await run()), requestId);
   } catch (e) {
-    return failure(e, requestId);
+    return failed(e, requestId);
   }
 }
