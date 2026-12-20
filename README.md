@@ -1,5 +1,11 @@
 # Fruit.work
 
+<!-- orunbase:about:start -->
+> **Built with [Orunbase](https://orunbase.com)**, the foundation for your software factory. This product started from an Orunbase baseline, a well-architected starting point for its stack and business logic. Its standards, guardrails and pipelines are written down as intent with [orun](https://github.com/sourceplane/orun), platform discipline as code, so coding agents get full context and work within the platform's standards.
+>
+> [Orunbase baselines](https://orunbase.com/baselines/) · [orun docs](https://orun.dev/)
+<!-- orunbase:about:end -->
+
 **Fruit.work: one login, one drive and one MCP endpoint for a suite of professional tools.**
 
 `fruit-core` is the platform every Fruit app shares: sign-in and organisations, members and roles, a drive with versions, sharing, links and guests, live review and comments, Ask across documents with citations, Spaces, one remote MCP endpoint for agents, jobs, credits, the app registry, the launcher and console, and the `fruit.work` site. Apps — [Fruit PDF](https://github.com/fruitwork/fruit-pdf) first — plug in through a manifest (`fruit-app.yaml`), service bindings and versioned contracts (`@fruit/contracts`, `@fruit/sdk`, `@fruit/app-sdk`, the `fruit-host` crate). They keep no users, orgs, files or comments of their own.
